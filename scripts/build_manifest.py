@@ -15,7 +15,7 @@ import pandas as pd
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from is_mlph.data.images import BENIGN  # noqa: E402
+from is_mlph.data.images import BENIGN, SIZE_MATCH, size_match_op  # noqa: E402
 from is_mlph.data.masks import load_mask  # noqa: E402
 from is_mlph.data.sources import sagid_source_id  # noqa: E402
 from is_mlph.utils.config import ROOT, load_config  # noqa: E402
@@ -90,6 +90,13 @@ def add_benign(edits: pd.DataFrame) -> pd.DataFrame:
                                  query_path=refs["ref_path"], mask_path="", mask_kind="", generator="none",
                                  edit_type="none", edit_area_fraction=0.0,
                                  query_w=refs["ref_w"], query_h=refs["ref_h"], aspect_diff=0.0))
+    # one more benign variant per reference, resized like one of its edits (see DECISIONS.md)
+    ops = [size_match_op(r.ref_id, (r.ref_w, r.ref_h), (r.query_w, r.query_h)) for r in refs.itertuples()]
+    sizes = [tuple(int(v) for v in op.split(":")[1].split("x")) for op in ops]
+    parts.append(refs.assign(image_id=refs["ref_id"] + "#" + SIZE_MATCH, op=ops, label="benign",
+                             query_path=refs["ref_path"], mask_path="", mask_kind="", generator="none",
+                             edit_type="none", edit_area_fraction=0.0, query_w=[s[0] for s in sizes],
+                             query_h=[s[1] for s in sizes], aspect_diff=0.0))
     return pd.concat(parts, ignore_index=True)
 
 

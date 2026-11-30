@@ -61,7 +61,17 @@ Planned:
    those masks for localization.
 
 Status: step 1 is in `is_mlph/data/images.py` (`canonical()`, long side at most 512, never enlarged).
-Steps 2 and 3 are open. For step 4, no pair in the partial manifest differs in shape by more than 2%
+Step 2: each reference has a 7th benign variant, `size_match`, resized to the size of one of its edits
+before `canonical()`. The spec asks for six, and this one is extra. If that edit has the size of the
+reference, a repeatable scale from 0.4 to 0.9 is used. Only the first edit of each reference is matched,
+so other edit sizes are not covered. The earlier variants are unchanged (tested), so the cached features
+stay valid. Step 3: the control has run on partial data (see `RESULTS.md`) and must be repeated on the
+final manifest. **The risk is reduced, not removed.** Rules that follow from it:
+- Train with all 7 benign variants, and report detection against `size_match` separately.
+- Report the sharpness-only score as a baseline on the same test pairs. If IS-MLPH does not clearly beat
+  it, do not claim that it detects the edit itself.
+
+For step 4, no pair in the partial manifest differs in shape by more than 2%
 (largest log aspect difference 0.015). Equal shape does not prove the content lines up, so step 4 is
 still open too. Share of edits with the same size as their reference: SAGI-D 0.276 (first 225 edits),
 MagicBrush turn 1 0.004, MagicBrush later turns 1.000, OpenSDI 1.000.

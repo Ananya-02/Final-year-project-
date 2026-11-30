@@ -4,6 +4,7 @@ This removes most of the "smaller image means edited" shortcut. It cannot remove
 made at low resolution has lost detail), so the image-size control in DECISIONS.md is still needed.
 """
 import io
+import zlib
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -62,6 +63,34 @@ def noise(img: Image.Image, sigma: float = 4.0, seed: int = 0) -> Image.Image:
     arr = np.asarray(img, dtype=np.float32)
     arr = arr + np.random.default_rng(seed).normal(0, sigma, arr.shape)
     return Image.fromarray(np.clip(np.round(arr), 0, 255).astype(np.uint8))
+
+
+SIZE_MATCH = "size_match"
+
+
+def size_match_op(ref_id: str, ref_size: tuple[int, int], edit_size: tuple[int, int]) -> str:
+    """Op name such as 'size_match:512x341': resize the reference to the size of one of its edits.
+
+    If that edit has the size of the reference, a repeatable scale from 0.4 to 0.9 (chosen from the id)
+    is used instead, so that the variant is not simply a copy of the reference.
+    """
+    w, h = edit_size
+    if tuple(edit_size) == tuple(ref_size):
+        scale = 0.4 + 0.5 * (zlib.crc32(ref_id.encode()) % 1000) / 999
+        w, h = (max(1, round(v * scale)) for v in ref_size)
+    return f"{SIZE_MATCH}:{w}x{h}"
+
+
+def make_variant(img: Image.Image, op: str, base: Image.Image | None = None) -> Image.Image:
+    """Canonical image for one op. size_match works on the raw image, before canonical(), as edits do.
+
+    base may hold canonical(img) if it is already available.
+    """
+    if op.startswith(SIZE_MATCH + ":"):
+        size = tuple(int(v) for v in op.split(":")[1].split("x"))
+        return canonical(img.convert("RGB").resize(size, Image.Resampling.LANCZOS))
+    base = canonical(img) if base is None else base
+    return base if op == "none" else BENIGN[op](base)
 
 
 # Applied after canonical(). The spec asks for six variants. It names eight operations, so JPEG 70 and

@@ -13,7 +13,8 @@
 - [x] Partial manifest (`data/manifest_partial.parquet`)
 - [ ] TGIF/TGIF2 capped stream
 - [ ] DISC21 source, or a recorded fallback
-- [ ] Size-shortcut control and alignment check
+- [x] `size_match` benign variant; size and sharpness control on the partial manifest
+- [ ] Repeat the control on the final manifest; content alignment check
 - [ ] Final manifest (`data/manifest.parquet`), after the SAGI-D download finishes
 - [ ] JPEG and crop distance tables. The own set is missing, so any other images used must be named.
 - [ ] `run.ps1`, `data/DATASETS.md`, `RESULTS.md`, first git commit

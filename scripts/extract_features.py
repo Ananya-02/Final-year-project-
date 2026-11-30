@@ -17,7 +17,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.data.feature_cache import FeatureCache  # noqa: E402
-from is_mlph.data.images import BENIGN, canonical, model_input  # noqa: E402
+from is_mlph.data.images import canonical, make_variant, model_input  # noqa: E402
 from is_mlph.utils.config import ROOT, load_config  # noqa: E402
 
 
@@ -38,10 +38,11 @@ def load_group(path: str, wanted: list[tuple[str, str]]) -> tuple[list[tuple[str
     """Open one file once and make every version of it that is needed, at model input size."""
     try:
         with Image.open(ROOT / path) as im:
+            im.load()
             base = canonical(im)
+            return [(item, model_input(make_variant(im, op, base))) for item, op in wanted], None
     except OSError as exc:
         return [], f"{path}: {exc}"
-    return [(item, model_input(base if op == "none" else BENIGN[op](base))) for item, op in wanted], None
 
 
 def run(items: pd.DataFrame, cache: FeatureCache, extract, shard: int, batch: int, workers: int) -> dict:
