@@ -10,8 +10,9 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Base-paper style JPEG/crop test on 200 SAGI-D training photos (the own set is missing)
 - [x] `run.ps1`, `README.md`, `data/DATASETS.md`, `RESULTS.md`
 - [ ] SAGI-D subset (`logs/sagid_download.log`)
-- [ ] TGIF2 subset (`logs/tgif2_download.log`), then compare outside_diff with the control before use
-- [ ] DISC21 sample (`logs/disc21_download.log`); the licence must be checked by the user
+- [x] TGIF2 subset: 2,997 edits, pairs checked, black-filled edits found (removed in the final manifest)
+- [x] DISC21 sample: 3,000 images, all readable
+- [ ] DISC21 licence: must be checked by the user and their supervisor
 - [ ] Final manifest (stage 1)
 - [ ] Final size and sharpness control (stage 1), content alignment check
 

@@ -145,6 +145,23 @@ so the "SAM masks vs token clusters" ablation is not run. The "no object branch"
   AUC as the tie-break. That threshold is fitted on the same validation pairs, so the validation score
   is optimistic and must not be reported as a result. `train.py` does not load test rows.
 
+## Failed edits filled with black
+- **TGIF2 pair check:** all 2,997 edits of 333 photos have an original, a mask and matching sizes. The
+  mean difference outside the mask (0-255, at 128x128) is at most 0.18 for real pairs and at least
+  26.39 for mismatched pairs, so the files match. This says nothing about the area inside the mask.
+- On the contact sheet (`outputs/checks/tgif2_pairs.jpg`), 4 of 12 edits had a solid black masked area.
+  All 4 were in the rows with the largest outside differences, so they do not show how common it is.
+  The cause is unknown. A black box is easy to detect and would make the scores too high.
+- **Rule** (`is_mlph/data/quality.py`): a real edit is removed if at least 80% of the inner masked area
+  is black in the query and at most 50% of it is black in the reference. It uses pixels only and never
+  a model score. `build_manifest.py` applies it to every dataset and prints the number removed.
+  Harmless copies are not checked.
+- **How the cut-off was set:** the first version (95%) failed its own soft-edge test before any TGIF2
+  edit was counted. It now ignores the outer ring of the mask. With 95% it found 191 edits. No edit was
+  between 50% and 80%. Three versions of photo 377113 were at 91.4%. They were viewed and are solid
+  black shapes, so the cut-off was moved to 80%. This used TGIF2 **test** images, but no model had been
+  evaluated on them. Edits that fail in another way are not found by this rule.
+
 ## Overlap between datasets
 - `is_mlph/data/sources.py` gives each photo one id in all datasets. SAGI-D has no photo in two splits,
   even when the RAISE `_Q<number>` suffix is ignored.

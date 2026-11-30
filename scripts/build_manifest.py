@@ -17,6 +17,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.data.images import BENIGN, SIZE_MATCH, size_match_op  # noqa: E402
 from is_mlph.data.masks import load_mask  # noqa: E402
+from is_mlph.data.quality import black_shares, is_black_fill  # noqa: E402
 from is_mlph.data.sources import sagid_source_id  # noqa: E402
 from is_mlph.utils.config import ROOT, load_config  # noqa: E402
 
@@ -110,14 +111,35 @@ def harmless_rows(edits: list[dict]) -> tuple[list[dict], int]:
 def measure(row: dict) -> dict | None:
     """Add sizes, the shape difference and the edited area. None if a file cannot be read."""
     try:
+        mask = load_mask(row["mask_path"], row["mask_kind"])
         with Image.open(row["ref_path"]) as a, Image.open(row["query_path"]) as b:
             (rw, rh), (qw, qh) = a.size, b.size
-        area = float(load_mask(row["mask_path"], row["mask_kind"]).mean())
+            # only real edits can be failed generations; harmless copies are not edits
+            black = is_black_fill(*black_shares(a, b, mask)) if row["kind"] == "edit" else False
+        area = float(mask.mean())
     except OSError as exc:
         print(f"unreadable, left out: {row['image_id']} ({exc})")
         return None
-    return {**row, "ref_w": rw, "ref_h": rh, "query_w": qw, "query_h": qh, "edit_area_fraction": area,
+    return {**row, "black_fill": black, "ref_w": rw, "ref_h": rh, "query_w": qw, "query_h": qh, "edit_area_fraction": area,
             "aspect_diff": abs(math.log((qw / qh) / (rw / rh)))}
+
+
+def drop_black_fills(edits: pd.DataFrame) -> pd.DataFrame:
+    """Remove edits filled with black (see quality.py), and print the counts for every dataset.
+
+    Harmless copies of a photo that has no real edit left are removed too. Otherwise the photo would
+    have harmless pairs but no benign pairs.
+    """
+    real = edits[edits["kind"] == "edit"]
+    counts = real.groupby(["dataset", "split", "edit_type"])["black_fill"].agg(["sum", "size"])
+    print("edits removed because the masked area is filled with black (sum) out of all (size):")
+    print(counts[counts["sum"] > 0].to_string() if (counts["sum"] > 0).any() else "none")
+    kept = edits[~edits["black_fill"].astype(bool)]
+    with_edit = set(kept.loc[kept["kind"] == "edit", "ref_id"])
+    kept = kept[kept["ref_id"].isin(with_edit)]
+    print(f"black-filled edits removed: {int(real['black_fill'].sum())}; photos left without any edit: "
+          f"{real['ref_id'].nunique() - len(with_edit)}")
+    return kept.drop(columns="black_fill").reset_index(drop=True)
 
 
 def add_benign(edits: pd.DataFrame) -> pd.DataFrame:
@@ -179,7 +201,7 @@ def main() -> None:
 
     with ThreadPoolExecutor(4) as pool:
         measured = [r for r in pool.map(measure, real_edits + harmless) if r is not None]
-    edits = pd.DataFrame(measured)
+    edits = drop_black_fills(pd.DataFrame(measured))
     for col in ("ref_path", "query_path", "mask_path"):
         edits[col] = [Path(p).relative_to(ROOT).as_posix() for p in edits[col]]
 

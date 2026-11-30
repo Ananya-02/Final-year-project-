@@ -7,10 +7,10 @@ download or final check had not finished when this was written. Final counts com
 | Dataset | Role | Source | Licence | Status |
 |---|---|---|---|---|
 | SAGI-D | train, val, test | Kaggle `giakop/sagi-d`, version 8 | CC BY 4.0 | capped download running |
-| TGIF2 | external test | public share linked by `IDLabMedia/tgif-dataset` | CC BY-SA 4.0 | capped download running |
+| TGIF2 | external test | public share linked by `IDLabMedia/tgif-dataset` | CC BY-SA 4.0 | downloaded, 2,997 edits of 333 photos before failed edits are removed |
 | MagicBrush | external test | `osunlp/MagicBrush`, test split only | CC BY 4.0 | done, 1,053 edits of 535 photos |
 | OpenSDI | external test | `nebula/OpenSDI_test`, FLUX split | CC BY-SA 4.0 | done, 423 pairs |
-| DISC21 | distractors, test only | official `references_0.zip` | **NOT VERIFIED** | capped download running |
+| DISC21 | distractors, test only | official `references_0.zip` | **NOT VERIFIED** | downloaded, 3,000 images, all opened without errors |
 | Own set | reproduction | 43 originals and 172 inpaintings | user's own | **not found** |
 | TGIF (2024) | not used | same share as TGIF2 | CC BY-SA 4.0 | only its object masks are used, for TGIF2 |
 
@@ -21,8 +21,9 @@ download or final check had not finished when this was written. Final counts com
   set are removed. Photos that are in the TGIF2 test subset are also removed from train and val.
 - **TGIF2:** FLUX.1 Fill spliced edits only, with `segm`, `bbox` and `random` masks and 3 variations
   each, for 333 of the 343 test photos. At most 2,997 edits and 9 per photo. Random-mask edits are not
-  assumed to be harmless. Fully regenerated images and other generators are not included. Pairs need a
-  check of the difference outside the mask before use.
+  assumed to be harmless. Fully regenerated images and other generators are not included. All 2,997
+  pairs passed the check outside the mask. Edits whose masked area is simply black are failed edits and
+  are removed when the manifest is built (see `DECISIONS.md`), so the number used is below 2,997.
 - **MagicBrush:** its card says benchmark data must not be used for training. The transparent part of
   `mask_img` is the edited area. In the examples viewed, edited images had a watermark and the
   first-turn originals did not, so turn 1 and later turns are reported separately.
