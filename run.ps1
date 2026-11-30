@@ -74,6 +74,9 @@ if ($Stage -eq 'stage2') {
         exit 1
     }
     Invoke-Step 'train_main' 'train.py' @('--run', 'main')
+    # reduced reimplementation; it has to be scored before the first evaluation
+    Invoke-Step 'madphash_train' 'madphash_lite.py' @('train')
+    Invoke-Step 'madphash_score' 'madphash_lite.py' @('score')
     Invoke-Step 'eval_main' 'evaluate.py' @('--run', 'main')
     Invoke-Step 'eval_robustness' 'evaluate_extra.py' @('--run', 'main', 'robustness')
     Invoke-Step 'eval_distractors' 'evaluate_extra.py' @('--run', 'main', 'distractors')

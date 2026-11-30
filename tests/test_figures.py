@@ -25,7 +25,8 @@ def check(path):
 
 
 def test_every_method_has_a_name_and_only_is_mlph_has_a_colour():
-    assert set(fg.NAMES) == {"hash_score", "head_score", *BITS}
+    assert set(fg.NAMES) == {"hash_score", "head_score", "madphash_lite", *BITS}
+    assert "reduced" in fg.NAMES["madphash_lite"]
     assert all(fg.colour(m) == fg.BASELINE for m in BITS)
 
 

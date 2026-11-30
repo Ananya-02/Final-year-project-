@@ -18,6 +18,7 @@ from sklearn.metrics import confusion_matrix, f1_score
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from is_mlph.baselines.madphash_lite import STORED_BITS  # noqa: E402
 from is_mlph.baselines.scoring import BITS, NOT_AVAILABLE  # noqa: E402
 from is_mlph.data.compact import load_compact  # noqa: E402
 from is_mlph.data.feature_cache import FeatureCache  # noqa: E402
@@ -99,6 +100,16 @@ def main() -> None:
 
     methods = OURS + list(BITS)
     bits = {**BITS, **{m: net.cfg.total_bits for m in OURS}}
+    # optional baseline: used only if every evaluated pair has a score
+    mad = sorted((cache_dir / "madphash_scores").glob("part_*.parquet"))
+    if mad:
+        res = res.merge(pd.concat([pd.read_parquet(p) for p in mad]), on="image_id", how="left",
+                        validate="one_to_one")
+        if res["madphash_lite"].isna().any():
+            raise SystemExit("MADPHash-lite scores are incomplete. Run madphash_lite.py score again.")
+        methods.append("madphash_lite")
+        bits["madphash_lite"] = STORED_BITS
+    print(f"MADPHash-lite (reduced reimplementation) included: {bool(mad)}")
     thresholds = validation_thresholds(res[res["set"] == "sagi_d_val"], methods)
     out = ROOT / cfg["paths"]["outputs"] / "eval" / args.run
     out.mkdir(parents=True, exist_ok=True)

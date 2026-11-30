@@ -19,7 +19,8 @@ BLUES = LinearSegmentedColormap.from_list("blues", ["#ffffff", "#cce3fd", "#84b9
 NAMES = {"hash_score": "IS-MLPH hash", "head_score": "IS-MLPH decision head", "blockhash": "Blockhash",
          "rhash": "rHash", "iscc": "ISCC", "photodna_approx": "PhotoDNA approximation", "pdq": "PDQ",
          "dino_cls_sign": "DINOv2 CLS signs (untrained)",
-         "dino_patch_sign": "DINOv2 patch signs (untrained)", "sharpness": "Sharpness only"}
+         "dino_patch_sign": "DINOv2 patch signs (untrained)",
+         "madphash_lite": "MADPHash-lite (reduced)", "sharpness": "Sharpness only"}
 ORDER = list(NAMES)
 
 plt.rcParams.update({

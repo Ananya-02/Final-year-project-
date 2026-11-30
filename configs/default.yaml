@@ -64,6 +64,14 @@ whitebox:                 # PGD on pixels, all values out of 255
   step: 1
   steps: 20
 
+madphash_lite:            # reduced reimplementation; fixed before any test result was seen
+  photos: 800
+  epochs: 3
+  batch: 8                # photos per step, 3 images each
+  lr: 0.0003
+  weight_decay: 0.0001
+  max_hours: 6
+
 paths:
   data: data
   cache: cache
