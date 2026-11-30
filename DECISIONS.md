@@ -36,10 +36,18 @@
   ZIP streams without a listed size, at about 1.9 MB/s. The `tgif-images` ZIP starts with
   `orig_training.tar.gz` and the `tgif-flux` ZIP with `flux1filldev-fr_testing.tar.gz`. Only early
   archives are practical to reach, and the parts used must be listed in `data/DATASETS.md`.
-- **OpenSDI test, FLUX split:** 5,000 partial-fake and 5,000 partial-real ids, of which 427 are in both.
-  A shared id is not proof of a shared photo, so the pairs need an image check first.
+- **SAGI-D full copy:** the user started a full download in their Downloads folder, then chose to
+  cancel it and rely on this project's capped download. Nothing in Downloads is used or changed.
+- **OpenSDI test, FLUX split:** CC BY-SA 4.0. 5,000 partial-fake and 5,000 partial-real ids, of which
+  427 are in both. `check_opensdi_pairs.py` compared each pair outside the edit mask at 64x64
+  (mean absolute difference, 0-255). 423 pairs could be scored: same-id median 0.48, maximum 13.00;
+  shuffled control median 75.61, minimum 38.41. The ranges do not overlap, so the 423 pairs are
+  treated as the same photo. 4 pairs were excluded because the mask leaves 5% or less of the image to
+  compare. All 423 are FLUX edits, so this set cannot compare generators, and it is far below the
+  planned 3,000 images.
 - **MagicBrush:** CC BY 4.0. Its card says benchmark data must not be used for training, so the test
-  split is used for testing only.
+  split is used for testing only. Downloaded: 1,053 test rows, 3.07 GB. Its edits can start from an
+  earlier edit (turn 2 and later), so rows are grouped by `img_id`.
 - **DISC21:** no direct download link found yet.
 
 ## Risk: image size as a shortcut (open, must be fixed before training)

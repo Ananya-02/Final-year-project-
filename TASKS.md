@@ -6,8 +6,9 @@
 - [x] Downloader and its offline tests written
 - [ ] SAGI-D capped download complete (check `logs/sagid_download.log`)
 - [x] Classical baselines and their tests written (Blockhash, rHash, ISCC, PhotoDNA approximation, PDQ)
-- [ ] OpenSDI: image check of the 427 shared ids
-- [ ] MagicBrush test subset
+- [x] OpenSDI: numeric check of the 427 shared ids (423 usable pairs)
+- [ ] OpenSDI: look at the contact sheet `outputs/checks/opensdi_pairs.jpg`
+- [x] MagicBrush test split (1,053 rows)
 - [ ] TGIF/TGIF2 capped stream
 - [ ] DISC21 source, or a recorded fallback
 - [ ] Size-shortcut control and alignment check
@@ -16,8 +17,8 @@
 - [ ] `run.ps1`, `data/DATASETS.md`, `RESULTS.md`, first git commit
 
 ## Later phases (not started)
-- [ ] Phase 1: feature, object and CLIP caches
-- [ ] Phase 2: model
+- [ ] Phase 1: feature, object and CLIP caches (the 20-image DINOv2 smoke test is done)
+- [ ] Phase 2: model (code and tests are done; CPU training speed is not measured yet)
 - [ ] Phase 3: training
 - [ ] Phase 4: remaining baselines
 - [ ] Phase 5: evaluation
