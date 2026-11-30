@@ -5,7 +5,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from is_mlph.data.sources import coco_id, sagid_source_id  # noqa: E402
+from is_mlph.data.sources import sagid_source_id  # noqa: E402
 from is_mlph.utils.config import ROOT, load_config  # noqa: E402
 
 
@@ -25,12 +25,9 @@ def report(name: str, df: pd.DataFrame, magicbrush: set[str]) -> None:
 
 
 def main() -> None:
-    import pyarrow.parquet as pq
-
     data = ROOT / load_config()["paths"]["data"]
-    magicbrush: set[str] = set()
-    for f in sorted((data / "magicbrush" / "data").glob("test-*.parquet")):
-        magicbrush |= {coco_id(v) for v in pq.read_table(f, columns=["img_id"])["img_id"].to_pylist()}
+    # source_id was made with coco_id() when the images were extracted
+    magicbrush = set(pd.read_csv(data / "magicbrush" / "pairs.csv")["source_id"])
     print(f"MagicBrush test photos: {len(magicbrush)}")
 
     report("full SAGI-D index", pd.read_csv(data / "sagi_d" / "sagid.csv"), magicbrush)

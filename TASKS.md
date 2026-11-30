@@ -1,30 +1,48 @@
 # Tasks
 
-## Phase 0: setup, reproduction, data audit (in progress)
-- [x] Python, Git, .venv, packages, repository layout
-- [x] SAGI-D access check and 20-edit smoke test
-- [x] Downloader and its offline tests written
-- [ ] SAGI-D capped download complete (check `logs/sagid_download.log`)
-- [x] Classical baselines and their tests written (Blockhash, rHash, ISCC, PhotoDNA approximation, PDQ)
-- [x] OpenSDI: numeric check of the 427 shared ids (423 usable pairs)
-- [x] OpenSDI: looked at the contact sheet `outputs/checks/opensdi_pairs.jpg` (8 pairs)
-- [x] MagicBrush test split (1,053 rows), mask format found (transparent = edited)
-- [x] Photo overlap check across SAGI-D and MagicBrush, manifest builder and leakage tests written
-- [x] Partial manifest (`data/manifest_partial.parquet`)
-- [ ] TGIF/TGIF2 capped stream
-- [ ] DISC21 source, or a recorded fallback
-- [x] `size_match` benign variant; size and sharpness control on the partial manifest
-- [ ] Repeat the control on the final manifest; content alignment check
-- [ ] Final manifest (`data/manifest.parquet`), after the SAGI-D download finishes
-- [ ] JPEG and crop distance tables. The own set is missing, so any other images used must be named.
-- [ ] `run.ps1`, `data/DATASETS.md`, `RESULTS.md`, first git commit
+A ticked box means the step is finished. Code that is written but has not run on the final data is not ticked.
 
-## Later phases (not started)
-- [ ] Phase 1: feature, object and CLIP caches (the 20-image DINOv2 smoke test is done)
-- [ ] Phase 2: model (code and tests are done; CPU training speed is not measured yet)
-- [ ] Phase 3: training
-- [ ] Phase 4: remaining baselines
-- [ ] Phase 5: evaluation
-- [ ] Phase 6: ablations
-- [ ] Phase 7: reporting
-- [ ] Phase 8 (optional): CPU diffusion attacker
+## Phase 0: setup, reproduction, data audit
+- [x] Python, Git, .venv, packages, repository layout, first commits
+- [x] Classical baselines and tests
+- [x] MagicBrush test split (1,053 edits) and OpenSDI pairs (423), both checked
+- [x] Photo overlap check, manifest builder and leakage tests
+- [x] Base-paper style JPEG/crop test on 200 SAGI-D training photos (the own set is missing)
+- [x] `run.ps1`, `README.md`, `data/DATASETS.md`, `RESULTS.md`
+- [ ] SAGI-D subset (`logs/sagid_download.log`)
+- [ ] TGIF2 subset (`logs/tgif2_download.log`), then compare outside_diff with the control before use
+- [ ] DISC21 sample (`logs/disc21_download.log`); the licence must be checked by the user
+- [ ] Final manifest (stage 1)
+- [ ] Final size and sharpness control (stage 1), content alignment check
+
+## Phase 1: caches and labels
+- [x] Feature cache, token clusters, CLIP deltas and label rule: code and tests
+- [ ] Harmless VAE copies (`logs/make_harmless.log`)
+- [ ] Trial of every step on partial data (`logs/train_smoke.log`)
+- [ ] Final features, CLIP deltas and labels (stage 1)
+- [ ] Look at labelled training examples, then write `data/labels_checked.txt`
+
+## Phases 2 and 3: model and training
+- [x] Model, losses and resumable training: code and tests on made-up data
+- [ ] Measured training speed
+- [ ] Main model (stage 2)
+
+## Phase 4: baselines
+- [x] Scoring code: 5 classical hashes, 2 DINOv2 sign hashes, sharpness
+- [ ] Final baseline scores (stage 1)
+- [x] NeuralHash: not available, recorded
+- [ ] MADPHash-lite (optional)
+
+## Phases 5 and 6: evaluation and ablations (stage 2)
+- [x] Code and tests: detection, area, hardest-of-N, localization, robustness, distractors, white-box
+- [ ] Results of the main model
+- [ ] 7 ablations, the 16-bit cell run and 3 other hash sizes
+- [ ] Sensitivity check with the median label rule (not written yet)
+
+## Phase 7: reporting
+- [x] Figure code, with the layout checked on made-up data
+- [ ] Final figures, looked at after they are made
+- [ ] `RESULTS.md` with all measured values, then a final check of `README.md` against them
+
+## Phase 8 (optional)
+- [ ] CPU diffusion attacker: time one image first and skip it if that takes over 4 minutes
