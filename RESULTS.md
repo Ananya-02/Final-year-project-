@@ -19,6 +19,27 @@ trained yet, so there are no detection, robustness or localization results.**
 
 Default model size: 443,564 trainable parameters (hash network 433,480, decision head 10,084).
 
+## Classical hashes: closest AI edit against benign changes (base-paper style test)
+- Script: `scripts/reproduce_base.py`. Tables: `outputs/base_repro/`.
+- **Not a reproduction of the mid-sem results.** Data: 200 SAGI-D **training** photos with 463 edits
+  (142 photos with 2 edits, 53 with 3, 5 with 4), chosen at random with the fixed seed from the photos
+  downloaded by then. The base paper aimed for 16 variants per image.
+- All images are canonical (long side at most 512). Crops are scaled from 1024 pixels, so crop 1 and
+  crop 2 are the same crop on a 512-pixel image and must be reported as one setting.
+- The last four columns are shares of the 200 photos.
+
+| Method | Median closest edit | Median crop10 | Closest edit is 0 | Closest edit < crop10 | Closest edit <= crop10 | Closest edit <= JPEG 80 |
+|---|---|---|---|---|---|---|
+| Blockhash | 12.000 | 8.00 | 0.075 | 0.310 | 0.385 | 0.085 |
+| rHash | 21.000 | 12.00 | 0.020 | 0.255 | 0.315 | 0.020 |
+| PDQ | 43.000 | 24.00 | 0.000 | 0.200 | 0.230 | 0.000 |
+| PhotoDNA approximation | 240.797 | 65.78 | 0.000 | 0.065 | 0.065 | 0.000 |
+| ISCC (base-paper description) | 8.000 | 2.00 | 0.005 | 0.055 | 0.190 | 0.005 |
+
+Mean distances for every JPEG quality and crop are in `mean_jpeg.csv` and `mean_crop.csv`. Bit hashes
+use Hamming distance (256 bits, ISCC 64) and the PhotoDNA approximation uses Euclidean distance, so
+distances must not be compared between methods.
+
 ## Preliminary control: can size or sharpness alone separate edits from benign variants?
 - Script: `scripts/check_shortcuts.py --manifest data/manifest_partial.parquet`. Table:
   `outputs/checks/shortcuts_manifest_partial.csv`. **Partial data; to be repeated on the final manifest.**

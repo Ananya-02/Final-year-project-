@@ -68,6 +68,32 @@ def opensdi_rows() -> list[dict]:
             for r in pd.read_csv(base / "pairs.csv", dtype={"id": str}).itertuples()]
 
 
+def harmless_rows(edits: list[dict]) -> tuple[list[dict], int]:
+    """Two VAE copies per SAGI-D photo that is in the manifest. Returns (rows, photos without copies).
+
+    The mask is the one make_harmless.py used. For the full copy it only sets the CLIP crop, so that
+    its delta is measured on the same area as the spliced copy and one real edit.
+    """
+    from scripts.make_harmless import is_done, plan
+
+    photos = {r["ref_path"]: r for r in edits}
+    jobs = plan(pd.read_csv(DATA / "sagi_d" / "selection.csv"),
+                DATA / "sagi_d" / "raw" / "datasets" / CFG["sagid"]["handle"], DATA / "harmless")
+    rows, missing = [], 0
+    for job in jobs:
+        base = photos.get(job["ref"])
+        if base is None:        # removed because of overlap, or not downloaded yet
+            continue
+        if not is_done(job):
+            missing += 1
+            continue
+        for kind in ("full", "spliced"):
+            rows.append({**base, "image_id": f"{base['ref_id']}!vae_{kind}", "query_path": job[kind],
+                         "mask_path": job["mask"], "mask_kind": "white", "generator": "sd_vae_ft_mse",
+                         "edit_type": f"vae_{kind}", "kind": "harmless"})
+    return rows, missing
+
+
 def measure(row: dict) -> dict | None:
     """Add sizes, the shape difference and the edited area. None if a file cannot be read."""
     try:
@@ -82,8 +108,11 @@ def measure(row: dict) -> dict | None:
 
 
 def add_benign(edits: pd.DataFrame) -> pd.DataFrame:
-    """Every reference gets all benign variants. They are made from ref_path, so no files are stored."""
-    refs = edits.drop_duplicates("ref_id")
+    """Every reference gets all benign variants. They are made from ref_path, so no files are stored.
+
+    edits may also hold harmless copies. They keep kind 'harmless' and never set the size_match size.
+    """
+    refs = edits[edits["kind"] == "edit"].drop_duplicates("ref_id").assign(kind="benign")
     parts = [edits.assign(op="none", label="pending")]
     for op in BENIGN:
         parts.append(refs.assign(image_id=refs["ref_id"] + "#" + op, op=op, label="benign",
@@ -123,8 +152,14 @@ def main() -> None:
     if missing and not args.partial:
         raise SystemExit("The SAGI-D subset is not complete. Finish the download, or use --partial.")
 
+    real_edits = [{**r, "kind": "edit"} for r in sagid + external]
+    harmless, no_copies = harmless_rows(real_edits[:len(sagid)])
+    print(f"harmless copies: {len(harmless)}, SAGI-D photos without copies yet: {no_copies}")
+    if no_copies and not args.partial:
+        raise SystemExit("The harmless copies are not complete. Finish make_harmless.py, or use --partial.")
+
     with ThreadPoolExecutor(4) as pool:
-        measured = [r for r in pool.map(measure, sagid + external) if r is not None]
+        measured = [r for r in pool.map(measure, real_edits + harmless) if r is not None]
     edits = pd.DataFrame(measured)
     for col in ("ref_path", "query_path", "mask_path"):
         edits[col] = [Path(p).relative_to(ROOT).as_posix() for p in edits[col]]
@@ -134,9 +169,10 @@ def main() -> None:
     out = DATA / ("manifest_partial.parquet" if args.partial else "manifest.parquet")
     df.to_parquet(out, index=False)
     print(f"leakage check passed; wrote {out.name} with {len(df)} rows")
-    print(df.groupby(["dataset", "split", "label"]).agg(rows=("image_id", "size"),
-                                                        photos=("source_id", "nunique")))
+    print(df.groupby(["dataset", "split", "kind"]).agg(rows=("image_id", "size"),
+                                                       photos=("source_id", "nunique")))
 
+    edits = edits[edits["kind"] == "edit"].copy()
     print("\nedits: size and shape of reference and query, and edited area")
     edits["same_size"] = (edits["ref_w"] == edits["query_w"]) & (edits["ref_h"] == edits["query_h"])
     edits["first_turn"] = edits["turn"] == 1

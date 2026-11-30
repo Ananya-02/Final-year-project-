@@ -71,7 +71,10 @@ class HashNet(nn.Module):
     def __init__(self, cfg: HashConfig | None = None) -> None:
         super().__init__()
         self.cfg = cfg = cfg or HashConfig()
-        self.norm = nn.LayerNorm(cfg.dim)
+        # LayerNorm split in two: the fixed part is fixed_norm(), and these two are its trained part.
+        # The trained part is linear, so it gives the same result before or after averaging tokens.
+        self.norm_scale = nn.Parameter(torch.ones(cfg.dim))
+        self.norm_bias = nn.Parameter(torch.zeros(cfg.dim))
         self.global_proj = nn.Linear(cfg.dim, cfg.hidden)
         self.object_proj = nn.Linear(cfg.dim, cfg.hidden) if cfg.use_object else None
         self.local_proj = nn.Linear(cfg.dim, cfg.hidden) if cfg.use_local else None
@@ -102,21 +105,44 @@ class HashNet(nn.Module):
         means = member.transpose(1, 2) @ patches / member.sum(1).clamp(min=1).unsqueeze(-1)
         return member @ means
 
-    def forward(self, tokens: torch.Tensor, object_ids: torch.Tensor | None = None) -> dict:
-        cfg = self.cfg
-        tokens = self.norm(tokens.float())
+    @torch.no_grad()
+    def compact(self, tokens: torch.Tensor, object_ids: torch.Tensor | None = None) -> torch.Tensor:
+        """Everything forward_compact needs: [B, 1 + 2 * grid * grid, dim].
+
+        Order: CLS, local cells, object cells. It has no trained parameters, so it can be computed once.
+        The object cells are zero when object_ids is None. Patches with id -1 also count as zero.
+        """
+        cells = self.cfg.grid ** 2
+        tokens = F.layer_norm(tokens.float(), (tokens.shape[-1],))
         patches = tokens[:, 1:]
-        g = F.gelu(self.global_proj(tokens[:, 0]))
+        local = self.to_grid(patches).reshape(len(tokens), cells, -1)
+        if object_ids is None:
+            objects = torch.zeros_like(local)
+        else:
+            objects = self.to_grid(self.object_vectors(patches, object_ids)).reshape(len(tokens), cells, -1)
+        return torch.cat([tokens[:, :1], local, objects], 1)
+
+    def forward(self, tokens: torch.Tensor, object_ids: torch.Tensor | None = None) -> dict:
+        if self.cfg.use_object and object_ids is None:
+            raise ValueError("object_ids are needed when use_object is True")
+        return self.forward_compact(self.compact(tokens, object_ids))
+
+    def forward_compact(self, compact: torch.Tensor) -> dict:
+        cfg = self.cfg
+        cells = cfg.grid ** 2
+        x = compact.float() * self.norm_scale + self.norm_bias
+
+        def as_grid(part: torch.Tensor) -> torch.Tensor:
+            return part.reshape(len(x), cfg.grid, cfg.grid, -1)
+
+        g = F.gelu(self.global_proj(x[:, 0]))
         parts = [g[:, None, None, :].expand(-1, cfg.grid, cfg.grid, -1)]
         if self.object_proj is not None:
-            if object_ids is None:
-                raise ValueError("object_ids are needed when use_object is True")
-            objects = self.to_grid(self.object_vectors(patches, object_ids))
-            parts.append(F.gelu(self.object_proj(objects)))
+            parts.append(F.gelu(self.object_proj(as_grid(x[:, 1 + cells:1 + 2 * cells]))))
         context_parts = list(parts)
         local = None
         if self.local_proj is not None:
-            local = F.gelu(self.local_proj(self.to_grid(patches)))
+            local = F.gelu(self.local_proj(as_grid(x[:, 1:1 + cells])))
             parts.append(local)
 
         if self.concat is not None:

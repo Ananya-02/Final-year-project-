@@ -55,6 +55,21 @@ def test_separate_photos_pass_and_two_test_sets_may_share_one():
     bm.check_leakage(frame(("train", "a"), ("val", "b"), ("test", "c"), ("external_test", "c")))
 
 
+def test_benign_rows_come_from_real_edits_and_not_from_harmless_copies():
+    base = {"ref_id": "r", "source_id": "s", "split": "train", "ref_path": "r.png", "query_path": "q.png",
+            "mask_path": "m.png", "mask_kind": "white", "generator": "g", "edit_type": "sp",
+            "edit_area_fraction": 0.2, "ref_w": 1000, "ref_h": 800, "aspect_diff": 0.0}
+    rows = pd.DataFrame([
+        {**base, "image_id": "r!vae_full", "kind": "harmless", "query_w": 512, "query_h": 410},
+        {**base, "image_id": "e1", "kind": "edit", "query_w": 640, "query_h": 512}])
+    out = bm.add_benign(rows)
+    assert out["kind"].value_counts().to_dict() == {"benign": 7, "harmless": 1, "edit": 1}
+    assert out["image_id"].is_unique
+    match = out[out["op"].str.startswith("size_match")]
+    assert match["op"].tolist() == ["size_match:640x512"]  # the size of the real edit
+    assert (out.loc[out["kind"] == "benign", "label"] == "benign").all()
+
+
 @pytest.mark.parametrize("name", ["manifest_partial.parquet", "manifest.parquet"])
 def test_real_manifest_has_no_leakage(name):
     path = ROOT / "data" / name

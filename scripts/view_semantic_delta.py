@@ -17,7 +17,7 @@ def main() -> None:
     cfg = load_config()
     scores = pd.read_csv(ROOT / cfg["paths"]["cache"] / "semantic_delta_raw_smoke.csv")
     df = pd.read_parquet(ROOT / "data" / "manifest_partial.parquet")
-    rows = scores.merge(df[df["op"] == "none"], on="image_id", validate="one_to_one")
+    rows = scores.merge(df[df["kind"] == "edit"], on="image_id", validate="one_to_one")
     if not ((rows["dataset"] == "sagi_d") & (rows["split"] == "train")).all():
         raise SystemExit("only SAGI-D training edits may be viewed here")
     rows = rows[rows["delta_raw"].notna()].sort_values("delta_raw")

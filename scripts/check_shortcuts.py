@@ -77,6 +77,7 @@ def main() -> None:
     seed = load_config()["seed"]
 
     df = pd.read_parquet(ROOT / args.manifest)
+    df = df[df["kind"] != "harmless"].copy()  # this control compares real edits with benign variants
     df["set"] = df["dataset"].where(df["dataset"] != "magicbrush",
                                     np.where(df["turn"] == 1, "magicbrush turn 1", "magicbrush later turns"))
     rng = np.random.default_rng(seed)
