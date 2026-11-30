@@ -46,6 +46,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--labels", default="data/labeled.parquet")
     ap.add_argument("--limit", type=int, default=0, help="code check: this many validation photos")
+    ap.add_argument("--scores", default="baseline_scores", help="output folder inside cache/")
     args = ap.parse_args()
     cfg = load_config()
     feat = cfg["features"]
@@ -54,7 +55,7 @@ def main() -> None:
 
     df = pd.read_parquet(ROOT / args.labels)
     df = df[df["split"] != "train"]
-    folder = cache_dir / "baseline_scores"
+    folder = cache_dir / args.scores
     if args.limit:
         df = df[df["split"] == "val"]
         df = df[df["ref_id"].isin(df["ref_id"].drop_duplicates().head(args.limit))]

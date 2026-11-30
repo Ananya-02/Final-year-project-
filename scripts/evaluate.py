@@ -61,6 +61,7 @@ def main() -> None:
     ap.add_argument("--run", required=True)
     ap.add_argument("--labels", default="data/labeled.parquet")
     ap.add_argument("--bootstrap", type=int, default=1000)
+    ap.add_argument("--scores", default="baseline_scores", help="baseline folder inside cache/")
     args = ap.parse_args()
 
     torch.set_num_threads(max(1, psutil.cpu_count(logical=False) - 1))
@@ -89,7 +90,7 @@ def main() -> None:
     res, maps, targets = run_model(df, net, head, lc,
                                    lambda ids: load_compact(ids, cache, net, cfg["objects"]["k"]), grids)
 
-    parts = sorted((cache_dir / "baseline_scores").glob("part_*.parquet"))
+    parts = sorted((cache_dir / args.scores).glob("part_*.parquet"))
     if not parts:
         raise SystemExit("no baseline scores were found. Run score_baselines.py first.")
     base = pd.concat([pd.read_parquet(p) for p in parts])

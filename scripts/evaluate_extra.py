@@ -76,8 +76,11 @@ def open_canonical(path: Path) -> Image.Image:
         return im_ops.canonical(im)
 
 
+LABELS_FILE = "data/labeled.parquet"   # changed only by --labels (practice run)
+
+
 def test_photos() -> pd.DataFrame:
-    df = pd.read_parquet(ROOT / "data" / "labeled.parquet")
+    df = pd.read_parquet(ROOT / LABELS_FILE)
     df = df[(df["dataset"] == "sagi_d") & (df["split"] == "test") & (df["kind"] == "benign")]
     return df.drop_duplicates("ref_id")[["ref_id", "ref_path", "source_id"]].reset_index(drop=True)
 
@@ -151,7 +154,9 @@ def main() -> None:
     ap.add_argument("--run", required=True)
     ap.add_argument("what", choices=["robustness", "distractors"])
     ap.add_argument("--limit", type=int, default=0, help="photos (default 200) or DISC21 images (default 3000)")
+    ap.add_argument("--labels", default=LABELS_FILE)
     args = ap.parse_args()
+    globals()["LABELS_FILE"] = args.labels
     torch.set_num_threads(max(1, psutil.cpu_count(logical=False) - 1))
 
     out = ROOT / "outputs" / "eval" / args.run

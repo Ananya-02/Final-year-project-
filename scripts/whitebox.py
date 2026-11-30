@@ -91,6 +91,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--edits", type=int, default=MAX_EDITS)
+    ap.add_argument("--labels", default="data/labeled.parquet")
     args = ap.parse_args()
     torch.set_num_threads(max(1, psutil.cpu_count(logical=False) - 1))
 
@@ -98,7 +99,7 @@ def main() -> None:
     wb = scorer.cfg["whitebox"]
     out = ROOT / "outputs" / "eval" / args.run
     thresholds = json.loads((out / "thresholds.json").read_text(encoding="utf-8"))
-    df = pd.read_parquet(ROOT / "data" / "labeled.parquet")
+    df = pd.read_parquet(ROOT / args.labels)
     df = df[(df["dataset"] == "sagi_d") & (df["split"] == "test") & (df["label"] == "semantic_edit")]
     # one random edit per photo, so the photos are independent of each other
     df = df.sample(frac=1, random_state=scorer.cfg["seed"]).drop_duplicates("source_id")
