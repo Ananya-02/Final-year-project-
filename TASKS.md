@@ -1,0 +1,26 @@
+# Tasks
+
+## Phase 0: setup, reproduction, data audit (in progress)
+- [x] Python, Git, .venv, packages, repository layout
+- [x] SAGI-D access check and 20-edit smoke test
+- [x] Downloader and its offline tests written
+- [ ] SAGI-D capped download complete (check `logs/sagid_download.log`)
+- [x] Classical baselines and their tests written (Blockhash, rHash, ISCC, PhotoDNA approximation, PDQ)
+- [ ] OpenSDI: image check of the 427 shared ids
+- [ ] MagicBrush test subset
+- [ ] TGIF/TGIF2 capped stream
+- [ ] DISC21 source, or a recorded fallback
+- [ ] Size-shortcut control and alignment check
+- [ ] Manifest (parquet) and leakage test
+- [ ] JPEG and crop distance tables. The own set is missing, so any other images used must be named.
+- [ ] `run.ps1`, `data/DATASETS.md`, `RESULTS.md`, first git commit
+
+## Later phases (not started)
+- [ ] Phase 1: feature, object and CLIP caches
+- [ ] Phase 2: model
+- [ ] Phase 3: training
+- [ ] Phase 4: remaining baselines
+- [ ] Phase 5: evaluation
+- [ ] Phase 6: ablations
+- [ ] Phase 7: reporting
+- [ ] Phase 8 (optional): CPU diffusion attacker

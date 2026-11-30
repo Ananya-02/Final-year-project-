@@ -1,0 +1,58 @@
+# Decisions and deviations
+
+## Machine (measured 2026-11-30)
+- The spec describes an AMD Ryzen laptop with 32 GB RAM. This PC has an **Intel i7-13700
+  (16 cores, 24 threads), 15.7 GB RAM (about 6 GB free when checked), Intel UHD 770, no CUDA**.
+- Free disk at the start: C: 393 GB, D: 476.1 GB. The project still targets under about 30 GB.
+- Consequence: feature caches are read in small parts instead of being loaded into RAM whole.
+- Device Guard reported user-mode code integrity status 0 (not enforced for normal programs).
+  No package was blocked. No security setting was changed.
+- Python and Git were missing. Python 3.12.10 and Git 2.56.1 were installed with winget,
+  `--scope user`. Git's installer said it would ask for administrator rights, but Git is in
+  the user folder.
+- Installed and import-checked: torch 2.15.0+cpu, transformers 5.24.1, cv2 5.1.0, pdqhash.
+
+## Process
+- The spec asks for review stops after Phase 0 and after the Phase 2 smoke test. The user also wrote
+  "DO NOT ASK ME ANYTHING", so the work continues through these points. Results are still recorded.
+- Grouping the 95,839-row SAGI-D index with PowerShell `Group-Object` gave no result before the user
+  interrupted it. The pandas version took 0.21 s. Heavy data work is done in Python.
+
+## Datasets (availability checks, 2026-11-30)
+- **Own set (43 originals, 172 inpaintings): not found.** A filename search covered Downloads, Desktop,
+  Documents, Pictures and D:. The mid-sem numbers are not reused as measured results. If the images are
+  placed in `data/own/`, the reproduction can be run on them.
+- **SAGI-D:** Kaggle `giakop/sagi-d`, version 8, CC BY 4.0, 194.8 GB in full. Hand-built image URLs
+  returned 404. The official `kagglehub` client downloads single files without a login.
+  The index has 95,839 edits of 77,885 sources, and no source is in more than one split.
+  70,360 sources have one edit and 7,525 have 2 to 4, so hardest-of-N is limited to N of 4 or less
+  here. Multi-edit sources are over-sampled (`multi_variant_share`), so the subset does not have the
+  natural SAGI-D distribution.
+- **SAGI-D smoke test (20 edits):** 60 files, 0 failures, 79.9 MB, 62.3 s. The estimate for 5,000 edits
+  was 17.2 GB and 3.72 h, so the caps were cut to 2,900 train / 500 val / 700 test. A 15 GB limit is
+  enforced in code (files in flight can exceed it slightly). Files from the first smoke test that are
+  not in the new `selection.csv` stay on disk but are not used.
+- **TGIF/TGIF2:** CC BY-SA 4.0. WebDAV returned 401 and was not pursued. The public share links return
+  ZIP streams without a listed size, at about 1.9 MB/s. The `tgif-images` ZIP starts with
+  `orig_training.tar.gz` and the `tgif-flux` ZIP with `flux1filldev-fr_testing.tar.gz`. Only early
+  archives are practical to reach, and the parts used must be listed in `data/DATASETS.md`.
+- **OpenSDI test, FLUX split:** 5,000 partial-fake and 5,000 partial-real ids, of which 427 are in both.
+  A shared id is not proof of a shared photo, so the pairs need an image check first.
+- **MagicBrush:** CC BY 4.0. Its card says benchmark data must not be used for training, so the test
+  split is used for testing only.
+- **DISC21:** no direct download link found yet.
+
+## Risk: image size as a shortcut (open, must be fixed before training)
+In the smoke test every mask had the size of its edit, but only 5 of 20 triplets had one common size.
+Several originals were much larger than their edits. A model could learn "smaller means edited".
+Planned:
+1. Put references, benign variants and edits through the same resize steps.
+2. Give benign variants the same range of size changes that the edits have.
+3. Report a control that predicts the label from image size alone.
+4. Check alignment where the shapes differ slightly (for example 427x640 and 424x640) before using
+   those masks for localization.
+
+## Baselines
+- Blockhash, rHash and ISCC follow the base paper's short descriptions. ISCC is not iscc-core.
+- PhotoDNA is proprietary. `PhotoDNAApprox` is a Sobel approximation written without the mid-sem code.
+  Its distances must not be compared with the slide values or the base paper's PhotoDNA values.

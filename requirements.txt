@@ -1,0 +1,23 @@
+# Install torch first from the CPU index:
+#   .venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# then:
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+transformers
+open_clip_torch
+huggingface_hub
+datasets
+scikit-learn
+scipy
+opencv-python
+pillow
+numpy
+pandas
+pyarrow
+pyyaml
+tqdm
+matplotlib
+psutil
+pytest
+requests
+pypdf
+kagglehub

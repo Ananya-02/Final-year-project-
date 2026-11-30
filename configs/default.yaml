@@ -1,0 +1,18 @@
+seed: 2522
+
+paths:
+  data: data
+  cache: cache
+  outputs: outputs
+
+sagid:
+  handle: giakop/sagi-d/versions/8   # pinned so the download is reproducible
+  workers: 4
+  max_consecutive_failures: 12       # stop instead of hammering the server
+  max_total_gb: 15                   # enforced by the downloader, counts files already on disk
+  # number of edited images per official split
+  # (was 3600/600/800; the smoke test estimated 17.2 GB for that, see DECISIONS.md)
+  caps: {train: 2900, val: 500, test: 700}
+  # share of each cap filled from sources with 2 or more edits (needed for hardest-of-N);
+  # the rest comes from single-edit sources, which adds source diversity
+  multi_variant_share: 0.6
