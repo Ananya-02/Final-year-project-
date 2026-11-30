@@ -19,7 +19,8 @@ A ticked box means the step is finished. Code that is written but has not run on
 ## Phase 1: caches and labels
 - [x] Feature cache, token clusters, CLIP deltas and label rule: code and tests
 - [ ] Harmless VAE copies (`logs/make_harmless.log`)
-- [ ] Trial of every step on partial data (`logs/train_smoke.log`)
+- [x] Trial of features, CLIP, labels and 2 training epochs on partial data; partial label sheets viewed
+- [ ] Practice run of the evaluation scripts on validation photos (`logs/practice_run.log`)
 - [ ] Final features, CLIP deltas and labels (stage 1)
 - [ ] Look at labelled training examples, then write `data/labels_checked.txt`
 

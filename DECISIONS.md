@@ -145,6 +145,23 @@ so the "SAM masks vs token clusters" ablation is not run. The "no object branch"
   AUC as the tie-break. That threshold is fitted on the same validation pairs, so the validation score
   is optimistic and must not be reported as a result. `train.py` does not load test rows.
 
+## Label check on partial data (the final labels still need their own check)
+Partial rule, from 520 harmless copies and 1,192 edits in SAGI-D train: tau 0.0790 (raw), median 0.1366.
+932 training edits were semantic_edit and 260 were ambiguous. The median rule would call 596 of the
+1,192 edits harmless_regen. These numbers will change with the final data.
+
+36 training examples were viewed, 12 on each of three sheets picked by fixed rules
+(`outputs/checks/labels_partial_*.jpg`). The other three sheets were not viewed at this stage.
+- **semantic_edit, closest to tau:** all 12 show a visible change. Some change mainly the scenery or
+  background, so "semantic_edit" does not always mean that a main object changed.
+- **ambiguous, closest to tau:** many are real content changes (a different tie, different luggage, a
+  mountain covered in forest). They are left out and are not called harmless. Leaving out real edits
+  can make the test easier than real use, so the number left out is reported for every set.
+- **harmless copies with the highest deltas (0.10 to 0.18):** the main content was kept in all 12. Small
+  details such as label text and faces changed. All are above tau, so CLIP alone would call them
+  semantic. They keep their label because of how they were made.
+No cut-off on this score separates the two groups completely. The labels are therefore still imperfect.
+
 ## Failed edits filled with black
 - **TGIF2 pair check:** all 2,997 edits of 333 photos have an original, a mask and matching sizes. The
   mean difference outside the mask (0-255, at 128x128) is at most 0.18 for real pairs and at least
