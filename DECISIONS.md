@@ -84,7 +84,15 @@ low ones: a car was removed (0.042, the lowest), a skier was replaced (0.080), f
 (0.182), and a dog became a cat (0.189, just above the median). With this rule, real content changes
 would be trained and scored as harmless. 20 edits show the problem, but not how often it happens.
 
-Planned instead (not built yet):
+VAE smoke test (4 SAGI-D training photos, `outputs/checks/vae_smoke.jpg`): the main content was kept.
+Small text changed in the full copies (a scrambled watermark, and a number plate that looks different),
+so this class means "AI processing without a deliberate edit", not "nothing changed". Whole-image CLIP
+deltas were 0.0267, 0.0089, 0.0423 and 0.0349. They are not comparable with the mask-crop deltas of the
+edits, and they are not used for tau. The removed-car edit scored 0.0422 on its mask crop, so even a tau
+set from mask crops may leave out real edits. `scripts/make_harmless.py` makes one full and one spliced
+copy per SAGI-D photo. The full run was estimated at 3.86 h.
+
+The approach, in four parts (only the copies in part 1 are being made so far, the rest is not built):
 1. **harmless_regen** = Stable Diffusion VAE round trips of original photos (no prompt, no content
    edit): some of the full image, and some spliced into the mask of a real edit, so that AI traces
    inside a mask do not imply semantic_edit. The VAE can change small faces and text, so examples are

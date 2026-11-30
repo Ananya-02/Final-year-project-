@@ -22,6 +22,9 @@ Windows 11, i7-13700, 15.7 GB RAM, no GPU. Use `.venv\Scripts\python.exe`. Git i
 - When that download is done: run `scripts/build_manifest.py`, then `scripts/extract_features.py`.
   Features for the partial manifest go in the same cache (`logs/extract_partial.log`), and ids that
   are already cached are skipped. Never run two copies of `extract_features.py` at the same time.
+- `scripts/make_harmless.py --follow` makes the harmless VAE copies (`logs/make_harmless.log`). It can
+  be rerun, but check that no copy is already running. Read "Labels: the median rule is not used" in
+  `DECISIONS.md` before any labelling. Do not train until the labels are done.
 - MagicBrush masks: the transparent area is the edit. Report turn 1 separately (watermark).
 - Read "Risk: image size as a shortcut" in `DECISIONS.md` before building features or training.
 - The user's own 43 + 172 images are missing (expected in `data/own/`).

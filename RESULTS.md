@@ -13,6 +13,10 @@ trained yet, so there are no detection, robustness or localization results.**
 | DINOv2-S/14 at 224, model step only | 13.45 images/s | 20-image smoke test |
 | Full feature extraction (reading, benign variants, model) | 25.32 images/s | 13,573 images, 536.0 s, 0 failures, 0.69 GB RAM at the end |
 
+| CLIP ViT-B/16 semantic delta | 2.31 edits/s | 20 edits, with feature extraction also running |
+| Stable Diffusion VAE round trip, long side 512 | 5.9 s per image | mean of 3 photos after 1 warm-up photo, lowest free RAM seen between images 6.2 GB |
+| Token clustering (K=6, 4 threads) | 656 images/s | one batch of 20 images, VAE test also running |
+
 Default model size: 443,564 trainable parameters (hash network 433,480, decision head 10,084).
 
 ## Preliminary control: can size or sharpness alone separate edits from benign variants?
