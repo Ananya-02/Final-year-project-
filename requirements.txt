@@ -21,3 +21,4 @@ pytest
 requests
 pypdf
 kagglehub
+diffusers

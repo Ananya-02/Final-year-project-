@@ -76,6 +76,40 @@ For step 4, no pair in the partial manifest differs in shape by more than 2%
 still open too. Share of edits with the same size as their reference: SAGI-D 0.276 (first 225 edits),
 MagicBrush turn 1 0.004, MagicBrush later turns 1.000, OpenSDI 1.000.
 
+## Labels: the median rule is not used for the main labels
+The spec's default is semantic_edit if semantic_delta >= the median SAGI-D delta, else harmless_regen.
+All 20 SAGI-D **training** edits of the CLIP smoke test were viewed (`outputs/checks/
+semantic_delta_smoke.jpg`, raw median 0.1865). The highest deltas were clear changes, but so were many
+low ones: a car was removed (0.042, the lowest), a skier was replaced (0.080), food became a strawberry
+(0.182), and a dog became a cat (0.189, just above the median). With this rule, real content changes
+would be trained and scored as harmless. 20 edits show the problem, but not how often it happens.
+
+Planned instead (not built yet):
+1. **harmless_regen** = Stable Diffusion VAE round trips of original photos (no prompt, no content
+   edit): some of the full image, and some spliced into the mask of a real edit, so that AI traces
+   inside a mask do not imply semantic_edit. The VAE can change small faces and text, so examples are
+   checked by eye. Each copy stays in the split of its photo.
+2. **tau** comes from the CLIP deltas of the harmless SAGI-D training copies (planned: 95th percentile).
+   Like the edits, these deltas must use the mask box crop. The smoke test uses the whole image, so its
+   values must not be used for tau.
+3. Edits at or above tau are **semantic_edit**. Edits below tau are **ambiguous**. They are left out of
+   training, tuning and the 3-class scores, and their number is reported.
+4. The median rule is reported separately for comparison, as a sensitivity check.
+
+Limits: a VAE round trip is a narrower kind of harmless regeneration than a full diffusion
+regeneration, so results on this class must be described that way. TGIF2 random-mask edits can also
+change content, so they are not automatically harmless either. CLIP can miss real changes, so the
+semantic_edit labels are still imperfect.
+
+## Object branch: token clusters for every image, no MobileSAM
+The spec uses MobileSAM masks on reference images only (at most 2,000). A hash must be computed in the
+same way for every image. With masks on references only, references and queries would be processed
+differently, and the model could react to that instead of the edit. MobileSAM on every image would be
+consistent, but it would take much longer on this CPU, so it was not installed and its speed was not
+measured. The spec's fallback is used for **every** image instead: k-means with K=6 on that image's own
+DINOv2 patch tokens (`is_mlph/data/objects.py`), without random choices. Only one object source exists,
+so the "SAM masks vs token clusters" ablation is not run. The "no object branch" ablation is kept.
+
 ## Overlap between datasets
 - `is_mlph/data/sources.py` gives each photo one id in all datasets. SAGI-D has no photo in two splits,
   even when the RAISE `_Q<number>` suffix is ignored.

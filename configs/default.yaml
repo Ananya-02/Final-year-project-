@@ -7,6 +7,17 @@ features:
   shard: 256     # images per saved file; a restart repeats at most this much work
   workers: 4     # threads that read files and make benign variants
 
+clip:                    # used only for semantic_delta, never as a hash feature
+  model: ViT-B-16-quickgelu   # the OpenAI weights were trained with QuickGELU
+  pretrained: openai
+  batch: 8
+
+objects:
+  k: 6                   # k-means clusters of each image's own patch tokens
+
+harmless:                # VAE round trips used as the harmless_regen class, see DECISIONS.md
+  vae: stabilityai/sd-vae-ft-mse
+
 paths:
   data: data
   cache: cache
