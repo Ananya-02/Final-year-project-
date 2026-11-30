@@ -18,6 +18,16 @@ objects:
 harmless:                # VAE round trips used as the harmless_regen class, see DECISIONS.md
   vae: stabilityai/sd-vae-ft-mse
 
+tgif2:                   # external test only
+  photos: 333            # up to 9 edits each (3 mask types x 3 variations), so at most 2997 edits
+
+disc21:                  # distractors, test only; licence NOT verified, see DECISIONS.md
+  url: https://dl.fbaipublicfiles.com/image_similarity_challenge/public/references_0.zip
+  count: 3000
+  workers: 4
+  max_hours: 6
+  max_gb: 3
+
 labels:
   harmless_percentile: 95   # tau: this percentile of the harmless SAGI-D training deltas
 

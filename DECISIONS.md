@@ -48,7 +48,18 @@
 - **MagicBrush:** CC BY 4.0. Its card says benchmark data must not be used for training, so the test
   split is used for testing only. Downloaded: 1,053 test rows, 3.07 GB. Its edits can start from an
   earlier edit (turn 2 and later), so rows are grouped by `img_id`.
-- **DISC21:** no direct download link found yet.
+- **DISC21: licence NOT verified.** Official direct links are on the dataset page that the authors'
+  GitHub repository points to. They work without a login and support partial downloads
+  (`references_0.zip`: 8,793,906,998 bytes). The licence link on that page returns 404. Meta's page
+  says that the YFCC100M source images were filtered to "the broadest licenses", without naming one.
+  Other images come from Casual Conversations, which may have its own terms. The GitHub repository is
+  CC BY-NC 4.0, and nothing found says whether that covers the images.
+  Decision: the spec names DISC21 and Meta offers it to researchers, so about 3,000 reference images are
+  used **on this PC only, as test distractors**. They are never used for training or tuning, and they
+  are kept out of git, figures and the report. **The user and their supervisor must check the licence before
+  submission or publication.** If it cannot be confirmed, delete `data/disc21`, its cached features and
+  the DISC21 results. The two Hugging Face copies (`kampau/disc21-*`) listed no images and had no licence
+  tag, so they are not used.
 
 ## Risk: image size as a shortcut (open, must be fixed before training)
 In the smoke test every mask had the size of its edit, but only 5 of 20 triplets had one common size.

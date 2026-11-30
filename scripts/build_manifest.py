@@ -68,6 +68,19 @@ def opensdi_rows() -> list[dict]:
             for r in pd.read_csv(base / "pairs.csv", dtype={"id": str}).itertuples()]
 
 
+def tgif2_rows() -> list[dict]:
+    """Empty when the pairs are not ready. The final build refuses that (see main)."""
+    base = DATA / "tgif2"
+    if not (base / "pairs.csv").is_file():
+        return []
+    return [{"dataset": "tgif2", "split": "external_test", "source_id": r.source_id,
+             "ref_id": f"tgif2/{r.photo}_ref", "image_id": f"tgif2/{r.name}",
+             "ref_path": base / "files" / r.ref, "query_path": base / "files" / r.query,
+             "mask_path": base / "files" / r.mask, "mask_kind": "white", "generator": "flux1filldev",
+             "edit_type": f"sp_{r.mask_type}", "turn": 1}
+            for r in pd.read_csv(base / "pairs.csv").itertuples(index=False)]
+
+
 def harmless_rows(edits: list[dict]) -> tuple[list[dict], int]:
     """Two VAE copies per SAGI-D photo that is in the manifest. Returns (rows, photos without copies).
 
@@ -146,7 +159,13 @@ def main() -> None:
     ap.add_argument("--partial", action="store_true")
     args = ap.parse_args()
 
-    external = magicbrush_rows() + opensdi_rows()
+    tgif2 = tgif2_rows()
+    print(f"TGIF2 edits: {len(tgif2)}")
+    if not tgif2 and not args.partial:
+        # without this list, SAGI-D training photos could also be TGIF2 test photos
+        raise SystemExit("The TGIF2 pairs are missing, so the overlap cannot be checked. "
+                         "Finish download_tgif2.py, or use --partial.")
+    external = magicbrush_rows() + opensdi_rows() + tgif2
     sagid, missing = sagid_rows({r["source_id"] for r in external})
     print(f"SAGI-D edits with all files: {len(sagid)}, still missing: {missing}")
     if missing and not args.partial:
