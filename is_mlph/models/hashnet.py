@@ -107,7 +107,11 @@ class HashNet(nn.Module):
 
     @torch.no_grad()
     def compact(self, tokens: torch.Tensor, object_ids: torch.Tensor | None = None) -> torch.Tensor:
-        """Everything forward_compact needs: [B, 1 + 2 * grid * grid, dim].
+        """compact_with_grad without gradients, for cached features."""
+        return self.compact_with_grad(tokens, object_ids)
+
+    def compact_with_grad(self, tokens: torch.Tensor, object_ids: torch.Tensor | None = None) -> torch.Tensor:
+        """Everything forward_compact needs: [B, 1 + 2 * grid * grid, dim]. Gradients reach the tokens.
 
         Order: CLS, local cells, object cells. It has no trained parameters, so it can be computed once.
         The object cells are zero when object_ids is None. Patches with id -1 also count as zero.

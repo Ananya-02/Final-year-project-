@@ -25,6 +25,10 @@ class DinoBackbone:
         x = torch.from_numpy(arr).permute(0, 3, 1, 2) / 255.0
         return (x - self.mean) / self.std
 
+    def tokens_from_pixels(self, pixels: torch.Tensor) -> torch.Tensor:
+        """Differentiable. pixels: [N, 3, size, size] from 0 to 1, before normalisation (white-box test)."""
+        return self.model(pixel_values=(pixels - self.mean) / self.std).last_hidden_state
+
     @torch.inference_mode()
     def extract(self, images: list[Image.Image]) -> np.ndarray:
         """Returns fp16 [N, 1 + grid*grid, dim]. Index 0 is CLS. The model itself runs in fp32."""

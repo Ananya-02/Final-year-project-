@@ -59,6 +59,11 @@ train:
   weight_decay: 0.01
   grad_clip: 1.0
 
+whitebox:                 # PGD on pixels, all values out of 255
+  eps: 8
+  step: 1
+  steps: 20
+
 paths:
   data: data
   cache: cache
