@@ -1,0 +1,2 @@
+# Without the local branch, only the object clusters make one cell differ from another.
+model: {use_local: false}

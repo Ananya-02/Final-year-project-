@@ -1,0 +1,2 @@
+# 256 global + 64 cells x 16 bits = 1280. The default model is the 640-bit point.
+model: {global_bits: 256, cell_bits: 16}

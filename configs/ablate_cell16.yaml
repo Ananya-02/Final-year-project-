@@ -1,0 +1,2 @@
+# 16 bits per cell with the default global code: 128 + 64 x 16 = 1152 bits. The default uses 8.
+model: {cell_bits: 16}

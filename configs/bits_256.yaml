@@ -1,0 +1,2 @@
+# 128 global + 64 cells x 2 bits = 256
+model: {cell_bits: 2}

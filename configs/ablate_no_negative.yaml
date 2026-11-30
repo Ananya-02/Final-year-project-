@@ -1,0 +1,2 @@
+# Extra ablation: the different-photo term is an addition to the spec, so its effect is measured.
+loss: {weights: {negative: 0.0}}

@@ -1,0 +1,2 @@
+# The semantic margin is always m0 and does not grow with the semantic delta.
+loss: {scaled_margin: false}

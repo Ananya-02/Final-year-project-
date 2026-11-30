@@ -1,0 +1,2 @@
+# harmless_regen counts as "not a semantic edit". The order loss still uses all three groups.
+train: {classes: 2}

@@ -118,6 +118,22 @@ measured. The spec's fallback is used for **every** image instead: k-means with 
 DINOv2 patch tokens (`is_mlph/data/objects.py`), without random choices. Only one object source exists,
 so the "SAM masks vs token clusters" ablation is not run. The "no object branch" ablation is kept.
 
+## Training choices that differ from the spec
+- **Compact features:** the fixed part of the normalisation, the 8x8 averages and the object averages
+  are computed once when training starts. They are kept in RAM and not stored on disk. Tests show the
+  same hash values as the full calculation, apart from rounding (fp16 can flip a bit very close to 0).
+- **Hardest-of-N:** the hardest edit is chosen at every step with the current weights, instead of every
+  few epochs. This is possible because all semantic edits of a photo (at most 4) are in the same batch.
+- **Extra loss term:** `negative` keeps the hashes of different photos at least `negative_margin` apart,
+  because no other term directly does this. It has its own ablation (`ablate_no_negative`).
+- **Benign limit in L_hard:** the hardest edit is compared with the largest benign distance of the same
+  photo, among the benign variants sampled for that batch.
+- **Localization target:** only semantic edits have one. Benign and harmless pairs have an all-zero
+  target, so AI traces without a content change count as false alarms.
+- **Model selection:** the best epoch has the highest validation TPR at 1% FPR of the head score, with
+  AUC as the tie-break. That threshold is fitted on the same validation pairs, so the validation score
+  is optimistic and must not be reported as a result. `train.py` does not load test rows.
+
 ## Overlap between datasets
 - `is_mlph/data/sources.py` gives each photo one id in all datasets. SAGI-D has no photo in two splits,
   even when the RAISE `_Q<number>` suffix is ignored.

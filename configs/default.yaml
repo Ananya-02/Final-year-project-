@@ -18,6 +18,37 @@ objects:
 harmless:                # VAE round trips used as the harmless_regen class, see DECISIONS.md
   vae: stabilityai/sd-vae-ft-mse
 
+labels:
+  harmless_percentile: 95   # tau: this percentile of the harmless SAGI-D training deltas
+
+model:
+  hidden: 192
+  global_bits: 128
+  cell_bits: 8
+  use_object: true
+  use_local: true
+  gated: true
+
+loss:
+  margin_a: 0.1
+  m0: 0.1
+  m1: 0.4
+  scaled_margin: true
+  top_fraction: 0.1
+  global_weight: 0.5
+  negative_margin: 0.3      # different photos should be at least this far apart (extra term)
+  weights: {pull: 1.0, order: 1.0, hard: 1.0, negative: 0.5, cls: 1.0, loc: 1.0, balance: 0.1}
+
+train:
+  classes: 3                # 2: harmless_regen counts as "not a semantic edit" (ablation)
+  refs_per_batch: 32
+  benign_per_ref: 3         # random choice out of 7 each time; all harmless copies and edits are used
+  epochs: 40
+  patience: 8
+  lr: 0.001
+  weight_decay: 0.01
+  grad_clip: 1.0
+
 paths:
   data: data
   cache: cache
