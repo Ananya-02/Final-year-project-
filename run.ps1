@@ -84,6 +84,10 @@ if ($Stage -eq 'stage2') {
         Invoke-Step "train_$($c.BaseName)" 'train.py' @('--run', $c.BaseName, '--config', $c.FullName)
         Invoke-Step "eval_$($c.BaseName)" 'evaluate.py' @('--run', $c.BaseName)
     }
+    # sensitivity check with the spec's median rule: its own labels, model and evaluation
+    Invoke-Step 'median_labels' 'make_median_labels.py'
+    Invoke-Step 'train_median_rule' 'train.py' @('--run', 'median_rule', '--labels', 'data/labeled_median.parquet')
+    Invoke-Step 'eval_median_rule' 'evaluate.py' @('--run', 'median_rule', '--labels', 'data/labeled_median.parquet')
     Invoke-Step 'figures' 'make_figures.py' @('--run', 'main')
     Write-Output 'stage 2 finished.'
     exit 0
