@@ -64,8 +64,10 @@ def test_gradient_version_gives_the_same_values_and_reaches_the_tokens():
 
 def test_edits_missed_before_the_attack_are_not_counted_as_attack_successes():
     res = pd.DataFrame({"attack": "a", "method": "m", "before": [0.1, 0.9, 0.9, 0.9],
-                        "after": [0.1, 0.2, 0.8, 0.5]})
+                        "after": [0.1, 0.2, 0.8, 0.5],
+                        "soft_before": [0.4] * 4, "soft_after": [0.1] * 4})
     row = summarise(res, {"m": 0.5}).iloc[0]  # a score of exactly 0.5 is not flagged
     assert row["missed_before"] == 1 and row["missed_after"] == 3
     assert row["caught_before"] == 3 and row["newly_evades"] == 2
     assert row["new_evasion_rate"] == pytest.approx(2 / 3)
+    assert row["soft_drop"] == pytest.approx(0.75)

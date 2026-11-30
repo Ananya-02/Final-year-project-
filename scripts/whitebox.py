@@ -83,7 +83,10 @@ def summarise(res: pd.DataFrame, thresholds: dict[str, float]) -> pd.DataFrame:
                      "missed_before": int(before.sum()), "missed_after": int(after.sum()),
                      "caught_before": int(caught.sum()), "newly_evades": int((caught & after).sum()),
                      "new_evasion_rate": float(after[caught].mean()) if caught.any() else np.nan,
-                     "mean_score_before": g["before"].mean(), "mean_score_after": g["after"].mean()})
+                     "mean_score_before": g["before"].mean(), "mean_score_after": g["after"].mean(),
+                     # the smooth distance the attack lowers, to show whether the attack itself worked
+                     "mean_soft_before": g["soft_before"].mean(), "mean_soft_after": g["soft_after"].mean(),
+                     "soft_drop": 1 - g["soft_after"].mean() / max(g["soft_before"].mean(), 1e-12)})
     return pd.DataFrame(rows)
 
 
@@ -111,6 +114,8 @@ def main() -> None:
         before = attack.exact(ref, query)
         for name, distance in attack.distances(ref).items():
             adv = pgd_minimise(query, distance, wb["eps"] / 255, wb["step"] / 255, wb["steps"])
+            with torch.no_grad():   # the value that the attack really lowers
+                soft_before, soft_after = float(distance(query)), float(distance(adv))
             change = float((adv - query).abs().max()) * 255
             if change > wb["eps"] + 0.01:
                 raise SystemExit(f"the change limit was broken: {change}")
@@ -119,6 +124,7 @@ def main() -> None:
             for method in (("hash_score", "head_score") if name == "is_mlph" else ("dino_cls_sign",)):
                 rows.append({"image_id": row.image_id, "source_id": row.source_id, "attack": name,
                              "method": method, "before": before[method], "after": after[method],
+                             "soft_before": soft_before, "soft_after": soft_after,
                              "max_pixel_change": change})
         print(f"{n}/{len(df)} {(time.perf_counter() - start) / n:.1f}s per edit (both attacks)", flush=True)
 
@@ -128,6 +134,10 @@ def main() -> None:
     table.to_csv(out / "whitebox.csv", index=False)
     print(f"\neps={wb['eps']}/255 step={wb['step']}/255 steps={wb['steps']}, 224x224 input")
     print(table.round(4).to_string(index=False))
+    print("soft_drop is the relative fall of the smooth distance that the attack lowers. If it is small, "
+          "the attack was too weak to test the hash. If it is large but the exact score hardly changes, "
+          "the attack did not carry over to the bits. Low evasion is not proof of security in either "
+          "case, because a stronger or different attack may succeed.")
     print(f"DONE {time.perf_counter() - start:.1f}s")
 
 
