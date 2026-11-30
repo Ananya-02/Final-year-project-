@@ -1,5 +1,12 @@
 seed: 2522
 
+features:
+  model: facebook/dinov2-small
+  size: 224
+  batch: 16
+  shard: 256     # images per saved file; a restart repeats at most this much work
+  workers: 4     # threads that read files and make benign variants
+
 paths:
   data: data
   cache: cache

@@ -60,6 +60,41 @@ Planned:
 4. Check alignment where the shapes differ slightly (for example 427x640 and 424x640) before using
    those masks for localization.
 
+Status: step 1 is in `is_mlph/data/images.py` (`canonical()`, long side at most 512, never enlarged).
+Steps 2 and 3 are open. For step 4, no pair in the partial manifest differs in shape by more than 2%
+(largest log aspect difference 0.015). Equal shape does not prove the content lines up, so step 4 is
+still open too. Share of edits with the same size as their reference: SAGI-D 0.276 (first 225 edits),
+MagicBrush turn 1 0.004, MagicBrush later turns 1.000, OpenSDI 1.000.
+
+## Overlap between datasets
+- `is_mlph/data/sources.py` gives each photo one id in all datasets. SAGI-D has no photo in two splits,
+  even when the RAISE `_Q<number>` suffix is ignored.
+- 4 train and 2 val edits in the SAGI-D subset use photos from the MagicBrush test set. They are
+  removed in `build_manifest.py`. One SAGI-D test photo is also in MagicBrush. It is kept, because
+  neither copy is used for training or tuning.
+- `check_leakage()` uses these ids, not file paths, and stops the build if it finds an overlap.
+
+## MagicBrush
+- `mask_img` is an RGBA copy of the photo. The **transparent** area is the edit, not the white area.
+- The edited images viewed have a small coloured watermark in the bottom-right corner, and the
+  first-turn originals viewed do not. It could work as a shortcut, so turn 1 and later turns are
+  reported separately. In later turns the reference is an earlier edit, so both images should have it
+  (seen in the two later-turn rows viewed, not checked for all rows).
+- The contact sheet showed 5 rows. They are examples, not proof for the whole set.
+
+## OpenSDI: contact sheet
+- 8 pairs were viewed: the 4 with the largest difference and 4 random ones. All show the same photo.
+  Some masks cover nearly the whole image, so results are grouped by edited area.
+
+## Feature cache
+- The default model has 443,564 trainable parameters (hash network 433,480, decision head 10,084).
+- DINOv2-S speed on 20 images, with a download running: 13.45 images/s for the model step in the first
+  smoke test, and 22.63 images/s for the full extraction script. These were two short runs on
+  different images, so the difference is not a like-for-like speed-up.
+- Features for the partial manifest are extracted first. Later runs add only new ids. **The cache does
+  not notice code changes.** If `images.py` or the preprocessing in `backbone.py` changes, delete the
+  cache folder and extract again.
+
 ## Baselines
 - Blockhash, rHash and ISCC follow the base paper's short descriptions. ISCC is not iscc-core.
 - PhotoDNA is proprietary. `PhotoDNAApprox` is a Sobel approximation written without the mid-sem code.

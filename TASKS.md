@@ -7,12 +7,14 @@
 - [ ] SAGI-D capped download complete (check `logs/sagid_download.log`)
 - [x] Classical baselines and their tests written (Blockhash, rHash, ISCC, PhotoDNA approximation, PDQ)
 - [x] OpenSDI: numeric check of the 427 shared ids (423 usable pairs)
-- [ ] OpenSDI: look at the contact sheet `outputs/checks/opensdi_pairs.jpg`
-- [x] MagicBrush test split (1,053 rows)
+- [x] OpenSDI: looked at the contact sheet `outputs/checks/opensdi_pairs.jpg` (8 pairs)
+- [x] MagicBrush test split (1,053 rows), mask format found (transparent = edited)
+- [x] Photo overlap check across SAGI-D and MagicBrush, manifest builder and leakage tests written
+- [x] Partial manifest (`data/manifest_partial.parquet`)
 - [ ] TGIF/TGIF2 capped stream
 - [ ] DISC21 source, or a recorded fallback
 - [ ] Size-shortcut control and alignment check
-- [ ] Manifest (parquet) and leakage test
+- [ ] Final manifest (`data/manifest.parquet`), after the SAGI-D download finishes
 - [ ] JPEG and crop distance tables. The own set is missing, so any other images used must be named.
 - [ ] `run.ps1`, `data/DATASETS.md`, `RESULTS.md`, first git commit
 

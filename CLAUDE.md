@@ -19,6 +19,10 @@ Windows 11, i7-13700, 15.7 GB RAM, no GPU. Use `.venv\Scripts\python.exe`. Git i
 ## Status: Phase 0 in progress, no results yet
 - `scripts/download_sagid.py` downloads the capped SAGI-D subset. Check `logs/sagid_download.log`, and
   make sure no copy is running before you rerun it. Finished files are skipped.
+- When that download is done: run `scripts/build_manifest.py`, then `scripts/extract_features.py`.
+  Features for the partial manifest go in the same cache (`logs/extract_partial.log`), and ids that
+  are already cached are skipped. Never run two copies of `extract_features.py` at the same time.
+- MagicBrush masks: the transparent area is the edit. Report turn 1 separately (watermark).
 - Read "Risk: image size as a shortcut" in `DECISIONS.md` before building features or training.
 - The user's own 43 + 172 images are missing (expected in `data/own/`).
 

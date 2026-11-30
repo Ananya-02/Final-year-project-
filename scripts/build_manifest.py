@@ -1,0 +1,145 @@
+"""Build the manifest (parquet) and run the leakage checks.
+
+python scripts/build_manifest.py --partial   # files downloaded so far -> data/manifest_partial.parquet
+python scripts/build_manifest.py             # needs the finished SAGI-D subset -> data/manifest.parquet
+
+Edits get the label 'pending' here. Phase 1 replaces it with harmless_regen or semantic_edit.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import argparse
+import math
+import sys
+
+import pandas as pd
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from is_mlph.data.images import BENIGN  # noqa: E402
+from is_mlph.data.masks import load_mask  # noqa: E402
+from is_mlph.data.sources import sagid_source_id  # noqa: E402
+from is_mlph.utils.config import ROOT, load_config  # noqa: E402
+
+CFG = load_config()
+DATA = ROOT / CFG["paths"]["data"]
+TRAIN_SPLITS = ("train", "val")
+
+
+def sagid_rows(external: set[str]) -> tuple[list[dict], int]:
+    """Returns the rows and the number of edits whose files are not on disk yet."""
+    root = DATA / "sagi_d" / "raw" / "datasets" / CFG["sagid"]["handle"]
+    df = pd.read_csv(DATA / "sagi_d" / "selection.csv")
+    df["source_id"] = df["src_path"].map(sagid_source_id)
+    overlap = df["split"].isin(TRAIN_SPLITS) & df["source_id"].isin(external)
+    print(f"SAGI-D: removed {int(overlap.sum())} train/val edits whose photo is in an external test set")
+    rows, missing = [], 0
+    for r in df[~overlap].itertuples():
+        ref, query, mask = (root / p.replace("\\", "/").split("/", 1)[1]
+                            for p in (r.src_path, r.img_path, r.mask_path))
+        if not (ref.is_file() and query.is_file() and mask.is_file()):
+            missing += 1
+            continue
+        rows.append({"dataset": "sagi_d", "split": r.split, "source_id": r.source_id,
+                     "ref_id": f"sagid/{ref.stem}", "image_id": f"sagid/{query.stem}",
+                     "ref_path": ref, "query_path": query, "mask_path": mask, "mask_kind": "white",
+                     "generator": f"{r.inpainting_model}|{r.diffusion_model}", "edit_type": r.type, "turn": 1})
+    return rows, missing
+
+
+def magicbrush_rows() -> list[dict]:
+    base = DATA / "magicbrush"
+    rows = []
+    for r in pd.read_csv(base / "pairs.csv").itertuples():
+        # from turn 2 on, the reference is an earlier edit, so each row gets its own reference id
+        rows.append({"dataset": "magicbrush", "split": "external_test", "source_id": r.source_id,
+                     "ref_id": f"magicbrush/{r.name}_ref", "image_id": f"magicbrush/{r.name}",
+                     "ref_path": base / "files" / r.source_img, "query_path": base / "files" / r.target_img,
+                     "mask_path": base / "files" / r.mask_img, "mask_kind": "alpha",
+                     "generator": "magicbrush", "edit_type": "instruction", "turn": r.turn_index})
+    return rows
+
+
+def opensdi_rows() -> list[dict]:
+    base = DATA / "opensdi"
+    return [{"dataset": "opensdi", "split": "external_test", "source_id": f"opensdi_{r.id}",
+             "ref_id": f"opensdi/{r.id}_ref", "image_id": f"opensdi/{r.id}",
+             "ref_path": base / r.real, "query_path": base / r.fake, "mask_path": base / r.mask,
+             "mask_kind": "white", "generator": "flux", "edit_type": "partial", "turn": 1}
+            for r in pd.read_csv(base / "pairs.csv", dtype={"id": str}).itertuples()]
+
+
+def measure(row: dict) -> dict | None:
+    """Add sizes, the shape difference and the edited area. None if a file cannot be read."""
+    try:
+        with Image.open(row["ref_path"]) as a, Image.open(row["query_path"]) as b:
+            (rw, rh), (qw, qh) = a.size, b.size
+        area = float(load_mask(row["mask_path"], row["mask_kind"]).mean())
+    except OSError as exc:
+        print(f"unreadable, left out: {row['image_id']} ({exc})")
+        return None
+    return {**row, "ref_w": rw, "ref_h": rh, "query_w": qw, "query_h": qh, "edit_area_fraction": area,
+            "aspect_diff": abs(math.log((qw / qh) / (rw / rh)))}
+
+
+def add_benign(edits: pd.DataFrame) -> pd.DataFrame:
+    """Every reference gets all benign variants. They are made from ref_path, so no files are stored."""
+    refs = edits.drop_duplicates("ref_id")
+    parts = [edits.assign(op="none", label="pending")]
+    for op in BENIGN:
+        parts.append(refs.assign(image_id=refs["ref_id"] + "#" + op, op=op, label="benign",
+                                 query_path=refs["ref_path"], mask_path="", mask_kind="", generator="none",
+                                 edit_type="none", edit_area_fraction=0.0,
+                                 query_w=refs["ref_w"], query_h=refs["ref_h"], aspect_diff=0.0))
+    return pd.concat(parts, ignore_index=True)
+
+
+def check_leakage(df: pd.DataFrame) -> None:
+    """Raises if a source photo used for training or tuning appears in any other split or dataset."""
+    if df["image_id"].duplicated().any():
+        raise ValueError("duplicate image_id values")
+    ids = {split: set(g["source_id"]) for split, g in df.groupby("split")}
+    for split in TRAIN_SPLITS:
+        for other, values in ids.items():
+            shared = ids.get(split, set()) & values if other != split else set()
+            if shared:
+                raise ValueError(f"{len(shared)} photos are in both {split} and {other}: {sorted(shared)[:5]}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--partial", action="store_true")
+    args = ap.parse_args()
+
+    external = magicbrush_rows() + opensdi_rows()
+    sagid, missing = sagid_rows({r["source_id"] for r in external})
+    print(f"SAGI-D edits with all files: {len(sagid)}, still missing: {missing}")
+    if missing and not args.partial:
+        raise SystemExit("The SAGI-D subset is not complete. Finish the download, or use --partial.")
+
+    with ThreadPoolExecutor(4) as pool:
+        measured = [r for r in pool.map(measure, sagid + external) if r is not None]
+    edits = pd.DataFrame(measured)
+    for col in ("ref_path", "query_path", "mask_path"):
+        edits[col] = [Path(p).relative_to(ROOT).as_posix() for p in edits[col]]
+
+    df = add_benign(edits)
+    check_leakage(df)
+    out = DATA / ("manifest_partial.parquet" if args.partial else "manifest.parquet")
+    df.to_parquet(out, index=False)
+    print(f"leakage check passed; wrote {out.name} with {len(df)} rows")
+    print(df.groupby(["dataset", "split", "label"]).agg(rows=("image_id", "size"),
+                                                        photos=("source_id", "nunique")))
+
+    print("\nedits: size and shape of reference and query, and edited area")
+    edits["same_size"] = (edits["ref_w"] == edits["query_w"]) & (edits["ref_h"] == edits["query_h"])
+    edits["first_turn"] = edits["turn"] == 1
+    print(edits.groupby(["dataset", "first_turn"]).agg(
+        edits=("image_id", "size"), same_size=("same_size", "mean"),
+        shape_diff_over_2pct=("aspect_diff", lambda s: (s > 0.02).mean()),
+        max_shape_diff=("aspect_diff", "max"),
+        median_area=("edit_area_fraction", "median"),
+        area_over_half=("edit_area_fraction", lambda s: (s > 0.5).mean())).round(3).to_string())
+
+
+if __name__ == "__main__":
+    main()
