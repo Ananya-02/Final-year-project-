@@ -218,3 +218,21 @@ results. The check used partial data and no test pairs.
 - Blockhash, rHash and ISCC follow the base paper's short descriptions. ISCC is not iscc-core.
 - PhotoDNA is proprietary. `PhotoDNAApprox` is a Sobel approximation written without the mid-sem code.
   Its distances must not be compared with the slide values or the base paper's PhotoDNA values.
+
+## Optional Phase 8: CPU diffusion attacker
+Written before any test image was made. It runs only after everything else works, and may be skipped.
+- Model: `stable-diffusion-v1-5/stable-diffusion-inpainting`, pinned to one revision (licence
+  creativeml-openrail-m, no login needed). Settings are in `configs/default.yaml` under `diffusion`:
+  384x384, 10 DPM-Solver multistep steps, guidance 7.5, at most 60 SAGI-D test photos and 4 seeds.
+- It uses the real mask and prompt of one random semantic edit per photo. 11.4% of the rows in the full
+  SAGI-D index have no prompt. In this subset, 664 of the 700 test edits (380 photos) have one, before
+  the labels are applied.
+- Timing uses one **training** photo. More than 240 s per image means the phase is skipped. If all the
+  images would take more than 6 h, fewer photos are used.
+- The result is put back into the photo inside the mask only. Images are made as 384x384 squares, so the
+  edited area is resampled, and this can change its sharpness.
+- The model's safety checker stays on. Blocked images are counted and not used. Black-filled images and
+  images with a CLIP delta below tau do not count as semantic edits.
+- Thresholds and tau are read from the saved files. For each method, the attacker picks the image with
+  the lowest score. It does not steer the generation, so this is weaker than an attack that optimises
+  the latents.

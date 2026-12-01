@@ -13,7 +13,7 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] TGIF2 subset: 2,997 edits, pairs checked, black-filled edits found (removed in the final manifest)
 - [x] DISC21 sample: 3,000 images, all readable
 - [ ] DISC21 licence: must be checked by the user and their supervisor
-- [ ] Final manifest (stage 1)
+- [x] Final manifest: 42,159 rows, leakage check passed, 23 overlap and 195 black-filled edits removed
 - [x] Content alignment check on 300 SAGI-D training pairs
 - [ ] Final size and sharpness control (stage 1)
 
@@ -50,4 +50,5 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [ ] `RESULTS.md` with all measured values, then a final check of `README.md` against them
 
 ## Phase 8 (optional)
-- [ ] CPU diffusion attacker: time one image first and skip it if that takes over 4 minutes
+- [x] Code and tests (`scripts/diffusion_attack.py`), no model downloaded yet
+- [ ] Time one training photo first and skip this phase if it takes over 4 minutes

@@ -72,6 +72,17 @@ madphash_lite:            # reduced reimplementation; fixed before any test resu
   weight_decay: 0.0001
   max_hours: 6
 
+diffusion:                # optional Phase 8, new test edits made on this CPU
+  model: stable-diffusion-v1-5/stable-diffusion-inpainting
+  revision: 8a4288a76071f7280aedbdb3253bdb9e9d5d84bb
+  size: 384
+  steps: 10               # DPM-Solver multistep
+  guidance: 7.5
+  photos: 60
+  seeds: 4
+  max_seconds_per_image: 240   # skipped if one image takes longer
+  max_hours: 6                 # fewer photos if all of them would take longer
+
 paths:
   data: data
   cache: cache
