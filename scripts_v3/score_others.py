@@ -47,6 +47,7 @@ class Others:
         """images: the canonical reference first, then the queries. One row per query.
 
         v2_map holds v2's 8x8 edit map as 64 bytes (0 to 255 for 0 to 1), for the localization comparison.
+    v2_class is the class with the highest score (0 benign, 1 harmless, 2 semantic edit).
         """
         tokens = self.v2.tokens(images)
         n, grid = len(images) - 1, self.v2.net.cfg.grid
@@ -60,8 +61,9 @@ class Others:
         out = pd.DataFrame(rows)
         out["v2_hash"], out["v2_head"] = ours["hash_score"], ours["head_score"]
         out["madphash_lite"] = (h[1:] - h[:1]).norm(dim=1).numpy()
+        out["v2_class"] = ours["prob"].argmax(1)
         out["v2_map"] = [np.round(m * 255).astype(np.uint8).tobytes() for m in ours["loc_prob"]]
-        return out[[*METHODS, "v2_map"]]
+        return out[[*METHODS, "v2_class", "v2_map"]]
 
 
 def photo_images(group: pd.DataFrame, models: dict) -> tuple[list[str], list]:
