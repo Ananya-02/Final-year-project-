@@ -16,6 +16,12 @@ localizes the edit from the two stored hashes alone. Base paper: `base_paper.pdf
 Windows 11, i7-13700, 15.7 GB RAM, no GPU. Use `.venv\Scripts\python.exe`. Git is at
 `%LOCALAPPDATA%\Programs\Git\cmd\git.exe` and may not be on PATH in an open terminal.
 
+## Post-hoc rule
+The first test results were read on 2026-12-01 at about 14:53. Any later change to the method is post-hoc
+and must be labelled that way, even if it is chosen on validation data. A new claim needs test photos that
+have not been evaluated. Never pick an ablation as the new main model because of its test score. The main
+results stay in the report. See the end of `DECISIONS.md`.
+
 ## Status: stage 1 is done, stage 2 is running or has run
 Done: all data, the final manifest and labels, the label check (`data/labels_checked.txt`) and the main
 model's training. Look at `logs/stage2.log` to see how far stage 2 got. Validation scores are not results.

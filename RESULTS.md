@@ -1,7 +1,8 @@
 # Results
 
-Only values measured in this project. Each section names its data and script. **No model has been
-trained yet, so there are no detection, robustness or localization results.**
+Only values measured in this project. Each section names its data and script. The tables for the trained
+models are in the block between the AUTO markers. `scripts/summarise_results.py` makes that block from the
+saved files.
 
 ## Not available
 - Reproduction on the user's 43 originals and 172 inpaintings: the images were not found, so it was not
