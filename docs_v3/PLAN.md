@@ -133,3 +133,21 @@ validation images, including the strong changes (blur 2, resize 25%, crops, nois
   shown to lower its own target. Weak gradients must not look like robustness.
 - Timing with nothing else running: 0.92 s per step with 15 threads for `g16_1152`. Three runs at once were
   only about 12% faster, so runs are trained one at a time. No run of the fixed list is left out.
+
+
+## Attack test settings (2026-12-02, fixed before the `feature_attack` run was trained)
+- **What the small trials showed (validation, seed 2522, no results to report):** on 3 edits at 8/255, all four
+  attacks lowered their target on the trained v3 model for every edit, and every detection was evaded. The earlier
+  problem with the head attack came from an almost untrained model. On the 5 edits of 14 that v2 caught, every
+  attack lowered its target, already at 2/255. v2 and v3 both look weak against this attack. The scores before
+  the attack are the same as in normal scoring.
+- **Validation settings:** 30 random edits with masks (one per photo, seed 2522), limits 2/255 and 8/255, 10 steps,
+  four attacks, and the lowest score of any attack. An edit that both scores of a model already miss is not
+  attacked and stays missed. Both the success rate and the share of all edits still caught are reported.
+- **Exact test for rule 3:** head score at 2/255, the smaller limit. Both models are attacked on the same 30 edits.
+  Only edits that both models catch before the attack count. The difference (`feature_attack` minus the base model,
+  both seed 2522) must have a 95% paired interval over photos that is below 0. Fewer than 10 such edits is not
+  enough evidence, so then it is not adopted. The result at 8/255 is also reported.
+- **Final attacks:** the same settings on 30 edits with masks from the new tests, for v2 and for seed 2522 of both
+  final models. FragFake has no masks and is not attacked. If time allows more edits or seeds, that is decided
+  before the first final attack is run.

@@ -36,6 +36,16 @@ def test_moved_shows_an_attack_that_does_not_lower_its_target():
     assert wb.moved(res).iloc[0]["lowered"] == 0.5
 
 
+def test_an_edit_that_is_already_missed_stays_missed_and_is_not_counted_as_attacked():
+    row = attack_rows("a", wb.NOT_ATTACKED, 8, 0.2, 0.2) | {"before_hash": 0.2, "before_head": 0.2,
+                                                             "objective_before": float("nan"),
+                                                             "objective_after": float("nan")}
+    res = pd.DataFrame([row, attack_rows("b", "head", 8, 0.1, 0.1)])
+    t = wb.summarise(wb.worst_case(res)).set_index("score").loc["head"]
+    assert (t["edits"], t["caught_before"], t["newly_missed"], t["share_caught_before"]) == (2, 1, 1, 0.5)
+    assert wb.moved(res)["edits"].sum() == 1
+
+
 def test_smooth_codes_have_useful_gradients_even_for_very_large_values():
     pre = torch.tensor([[300.0, -200.0, 100.0]], requires_grad=True)
     cell = torch.full((1, 2, 2, 3), -500.0, requires_grad=True)

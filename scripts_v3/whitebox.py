@@ -12,7 +12,8 @@ Four attacks for each model, the same for v2 and v3:
 Each model is attacked at its own input size, 224 for v2 and 448 for v3, with the same L-infinity limit.
 After each attack, the rounded 8-bit image gets both exact scores. For each score and limit, worst_case()
 takes the lowest score of any attack within that limit, and an edit is missed if any of them works.
-moved() shows whether each attack lowered its own target. If it did not, its result says nothing about
+An edit that both scores of a model miss before the attack is not attacked and stays missed. `share_caught`
+counts every edit, so a model is not helped by edits it never caught. moved() shows whether each attack lowered its own target. If it did not, its result says nothing about
 robustness. Low evasion is not proof of security, because a stronger or different attack may succeed.
 """
 from pathlib import Path
@@ -40,6 +41,7 @@ from is_mlph_v3.training import build, soft_distance  # noqa: E402
 
 SCORES = ("hash", "head")
 TARGETS = ("hash", "head", "head_smooth", "both")
+NOT_ATTACKED = "none"     # rows of edits that both scores of a model already miss
 BOTH_WEIGHT = 4.0        # weight of the hash distance (0 to 1) next to the log-odds, as in attack_features
 
 
@@ -164,6 +166,7 @@ def summarise(worst: pd.DataFrame) -> pd.DataFrame:
         before, after = g["before"] > g["cut"], g["after"] > g["cut"]
         rows.append({"model": model, "score": score, "eps": eps, "edits": len(g),
                      "caught_before": int(before.sum()), "caught_after": int(after.sum()),
+                     "share_caught_before": float(before.mean()), "share_caught_after": float(after.mean()),
                      "newly_missed": int((before & ~after).sum()),
                      "attack_success": float((~after[before]).mean()) if before.any() else np.nan})
     return pd.DataFrame(rows)
@@ -171,6 +174,7 @@ def summarise(worst: pd.DataFrame) -> pd.DataFrame:
 
 def moved(res: pd.DataFrame) -> pd.DataFrame:
     """Did each attack lower its own target? `lowered` is the share of edits where it did."""
+    res = res[res["target"] != NOT_ATTACKED]
     out = res.assign(drop=res["objective_before"] - res["objective_after"])
     out["lowered"] = out["drop"] > 1e-6
     return out.groupby(["model", "target", "eps"], sort=False).agg(
@@ -228,6 +232,12 @@ def main() -> None:
         for name, model in models.items():
             ref, query = pixels(ref_img, model.size), pixels(query_img, model.size)
             fixed, before = model.reference(ref), model.exact(ref, query)
+            info = {"image_id": e.image_id, "source_id": e.source_id, "dataset": e.dataset, "model": name,
+                    **{f"before_{s}": before[s] for s in SCORES}, **{f"cut_{s}": cuts[name][s] for s in SCORES}}
+            if all(before[s] <= cuts[name][s] for s in SCORES):      # missed already, so nothing to attack
+                rows += [{**info, "target": NOT_ATTACKED, "eps": eps, **{f"after_{s}": before[s] for s in SCORES},
+                          "objective_before": np.nan, "objective_after": np.nan} for eps in args.eps]
+                continue
             for target in TARGETS:
                 objective = model.objective(fixed, target)
                 for eps in args.eps:
@@ -238,11 +248,7 @@ def main() -> None:
                     after = model.exact(ref, adv)
                     with torch.no_grad():
                         soft = float(objective(query)), float(objective(adv))
-                    rows.append({"image_id": e.image_id, "source_id": e.source_id, "dataset": e.dataset,
-                                 "model": name, "target": target, "eps": eps,
-                                 **{f"before_{s}": before[s] for s in SCORES},
-                                 **{f"after_{s}": after[s] for s in SCORES},
-                                 **{f"cut_{s}": cuts[name][s] for s in SCORES},
+                    rows.append({**info, "target": target, "eps": eps, **{f"after_{s}": after[s] for s in SCORES},
                                  "objective_before": soft[0], "objective_after": soft[1]})
         print(f"{n}/{len(edits)} {(time.perf_counter() - start) / n:.1f}s per edit", flush=True)
     out = ROOT / "outputs" / "v3" / "whitebox"
