@@ -19,6 +19,7 @@ from is_mlph.data.images import BENIGN, size_match_op  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
 from is_mlph_v3.recipes import HARD  # noqa: E402
 from scripts_v3.build_items import number  # noqa: E402
+from scripts_v3.get_data import humanedit_source  # noqa: E402
 
 NEW = ("sagid_fresh", "humanedit", "fragfake")
 SDXL_PHOTOS = 200          # about 7 s per copy on this CPU, so only some photos get one
@@ -63,10 +64,20 @@ def new_photo(name: str, g: pd.DataFrame, sdxl: bool) -> list[dict]:
     return rows
 
 
+# v2 trained on an identical copy of this SAGI-D test photo, saved under another id (found by clean_items.py).
+# It is left out of every v2 and v3 comparison. v2's own saved results are not changed.
+LEAKED_IN_V2 = ("sagid/r555d6be1t_Q83",)
+
+
 def new_tests() -> pd.DataFrame:
+    """Needs clean_tests.py: photos that are not really new are left out."""
+    removed = set(pd.read_csv(ROOT / "outputs" / "v3" / "checks" / "new_tests_removed.csv")["ref_id"])
     rows: list[dict] = []
     for name in NEW:
         df = pd.read_csv(ROOT / "data" / "v3" / name / "pairs.csv", keep_default_na=False)
+        if name == "humanedit":
+            df["source_id"] = df["image_id"].str.split("/").str[1].map(humanedit_source)
+        df = df[~df["ref_id"].isin(removed)]
         refs = sorted(df["ref_id"].unique(), key=lambda r: number("sdxl", r))
         with_sdxl = set(refs[:SDXL_PHOTOS])
         for ref, g in df.groupby("ref_id", sort=True):
@@ -77,7 +88,7 @@ def new_tests() -> pd.DataFrame:
 def old_tests() -> pd.DataFrame:
     """v2's test rows with their original image ids, so v2's saved scores can be joined to them."""
     df = pd.read_parquet(ROOT / "data" / "labeled.parquet")
-    df = df[~df["split"].isin(["train", "val"])].copy()
+    df = df[~df["split"].isin(["train", "val"]) & ~df["ref_id"].isin(LEAKED_IN_V2)].copy()
     magic = np.where(df["turn"] == 1, "magicbrush_turn1", "magicbrush_later")
     df["set"] = np.where(df["dataset"] == "magicbrush", magic, df["dataset"])
     df["recipe"] = np.where(df["kind"] == "benign", "v2:" + df["op"], "file")
@@ -94,7 +105,7 @@ def old_tests() -> pd.DataFrame:
 def check(items: pd.DataFrame, what: str) -> None:
     if items["image_id"].duplicated().any():
         raise SystemExit(f"{what}: duplicate image ids")
-    train = pd.read_parquet(ROOT / "data" / "v3" / "items.parquet")
+    train = pd.read_parquet(ROOT / "data" / "v3" / "items_clean.parquet")
     used = set(train["source_id"]) | set(train["donor_source"])
     if set(items["source_id"]) & used:
         raise SystemExit(f"{what}: a test photo is also used for training or validation")

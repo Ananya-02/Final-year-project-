@@ -223,6 +223,11 @@ def repo_parquet(repo: str, prefix: str) -> list[str]:
                   if f.startswith(prefix) and f.endswith(".parquet"))
 
 
+def humanedit_source(image_id: str) -> str:
+    """Most HumanEdit photos are from Unsplash, but names made only of digits are COCO ids."""
+    return coco_id(image_id) if image_id.isdigit() else f"unsplash_{image_id}"
+
+
 # DALL-E 2 puts a coloured strip in the bottom-right corner (80x16 of 1024 pixels). It is in the edits only,
 # so it would give them away. A slightly larger corner is replaced by the same corner of the reference.
 MARK_W, MARK_H = 96 / 1024, 24 / 1024
@@ -249,12 +254,13 @@ def humanedit(limit: int) -> None:
     if limit:
         picked = picked[::6]
     per_file = int(np.ceil(want / len(picked)))
+    blocked = used_by_v2() | used_by_new_tests("humanedit")
     for f, _, table in row_groups(repo, picked, SEED + 2):
         table = [table[i] for i in np.random.default_rng(SEED + 2).permutation(len(table))]
         taken = 0
         for r in table:
-            source = f"unsplash_{r['IMAGE_ID']}"
-            if source in seen or len(rows) >= want or taken >= per_file:
+            source = humanedit_source(r["IMAGE_ID"])
+            if source in seen or source in blocked or len(rows) >= want or taken >= per_file:
                 continue
             ref, query, mask = (out / f"{r['IMAGE_ID']}_{k}.png" for k in ("ref", "edit", "mask"))
             with Image.open(io.BytesIO(r["MASK_IMG"]["bytes"])) as m:

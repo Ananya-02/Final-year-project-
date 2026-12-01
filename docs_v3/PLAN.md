@@ -70,3 +70,20 @@ All v3 code is in `is_mlph_v3/` and `scripts_v3/`. Its results go to `outputs/v3
 - **Harmless AI copies:** SD VAE (as in v2) and TAESD (MIT, revision 614f7681) in training. The SDXL VAE (MIT,
   revision 6f5909a7) is **kept out of training and tuning**, as a harmless change that the model has not seen.
 - **Ambiguous edits** (below the CLIP limit) are not called harmless or semantic in training.
+
+## Data problems found by comparing images (2026-12-01, before any v3 training)
+- **Training photos close to a test photo:** `clean_items.py` compared all 5,654 training and validation
+  photos with all 3,825 test photos (old and new), and training with validation. It removed 37 photos and
+  465 images (80,428 -> 79,963), including made-up edits that used a removed photo. The limits are wide on
+  purpose. Of the 12 test matches viewed, several are the same scene and a few are only similar photos.
+- **One photo leaked in v2:** the SAGI-D training photo `r281b1860t_Q91` is identical to the SAGI-D test photo
+  `r555d6be1t_Q83` (PDQ 0, CLS cosine 1.000). RAISE gives them different ids, so the id check missed it. Without
+  that photo (4 of the 525 edits), v2's saved scores give: hash TPR 0.8571 -> 0.8580, FPR 0.0079 -> 0.0079,
+  AUC 0.9714 -> 0.9715; head TPR 0.8476 -> 0.8484; MADPHash-lite TPR 0.9448 -> 0.9463. The effect is very
+  small and did not raise v2's score. v2's results are not changed. v3 leaves this photo out of training, and
+  it is left out of every v2 and v3 comparison.
+- **HumanEdit ids:** 54 of its 900 photos have COCO ids, not Unsplash ids. The ids are corrected. One of these
+  photos is also in SAGI-D train, so it leaves the new test.
+- **Are the new tests really new?** `clean_tests.py` also compares the new test photos with every v2 photo and
+  with each other. A match by id or image leaves the new test. A match with a v2 training or validation
+  photo also leaves it, because it would give v2 an unfair advantage. The downloaded files stay as they are.

@@ -37,3 +37,14 @@ def test_the_unseen_harmless_model_is_not_in_training():
 
     source = open(bi.__file__, encoding="utf-8").read()
     assert "sdxl:" not in source and "ai:sdxl" not in source
+
+
+def test_humanedit_numbers_are_coco_ids_and_other_names_are_unsplash():
+    from scripts_v3.get_data import humanedit_source
+
+    assert humanedit_source("000000094061") == "coco_94061"
+    assert humanedit_source("BEwrVP6o0yQ") == "unsplash_BEwrVP6o0yQ"
+
+
+def test_the_photo_that_v2_saw_in_training_is_left_out_of_every_comparison():
+    assert "sagid/r555d6be1t_Q83" in bt.LEAKED_IN_V2
