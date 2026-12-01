@@ -71,12 +71,17 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Features of all training and validation images (79,958 stored, 5 made-up edits not made)
 - [x] Model, training, attack, label review and comparison code, with tests
 - [x] Rule for choosing the final design, committed before the first training run
-- [ ] 19 training runs (`scripts_v3/run_experiments.py`)
-- [ ] Validation scores of v2 and every baseline (`scripts_v3/score_others.py`)
-- [ ] Stronger white-box attacks, with a check that each one lowers its own target
-- [ ] Guard for every test script: `docs_v3/FROZEN.md` must be committed and unchanged. SDXL VAE revision fixed
-- [ ] `scripts_v3/evaluate.py` with tests
+- [ ] 19 training runs (`scripts_v3/run_experiments.py`), started on 2026-12-02 at 02:34. Until they end, do not
+      change `train.py`, `training.py`, `model.py`, `store.py` or `is_mlph/`: each run loads the code when it starts
+- [ ] Validation scores of v2 and every baseline (`score_others.py`, log `logs/v3/score_val.log`). The
+      20-photo smoke test passed
+- [x] Stronger white-box attacks (4 per model, worst case) and a check that each one lowers its target: code and tests
+- [ ] The same attacks run on validation edits with trained models, and checked before any robustness claim
+- [x] Guard for every test script (`is_mlph_v3/frozen.py`): the design and the code must be committed and
+      unchanged. Tried on the real test lists: refused. SDXL VAE revision fixed
+- [x] `screen.py` (the design rule), `predict.py`, `freeze.py` and `evaluate.py`, with tests
 - [ ] Design chosen by the rule, final models trained with 3 seeds, thresholds set, `FROZEN.md` committed
 - [ ] Test features and scores for every method on the same images, then the evaluation and the attacks
-- [ ] Blind label review page made (a person has to fill it in)
+- [x] Blind label review page made: 192 pairs, `outputs/v3/review/review.html` (stays on this PC)
+- [ ] **Needs people:** one or better two reviewers fill it in, without opening `answer_key.csv`
 - [ ] Results and documents, a separate v3 PDF, all tests, checksums, project size and backup of `outputs/`
