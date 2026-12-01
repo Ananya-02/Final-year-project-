@@ -15,7 +15,7 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [ ] DISC21 licence: must be checked by the user and their supervisor
 - [x] Final manifest: 42,159 rows, leakage check passed, 23 overlap and 195 black-filled edits removed
 - [x] Content alignment check on 300 SAGI-D training pairs
-- [ ] Final size and sharpness control (stage 1)
+- [x] Final size and sharpness control (stage 1)
 
 ## Phase 1: caches and labels
 - [x] Feature cache, token clusters, CLIP deltas and label rule: code and tests
@@ -23,22 +23,23 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Trial of features, CLIP, labels and 2 training epochs on partial data; partial label sheets viewed
 - [x] Practice run of the evaluation scripts on validation photos (`logs/practice_run.log`): all 5 steps
       passed. Its scores are not results. White-box now also reports the smooth distance it lowers.
-- [ ] Final features, CLIP deltas and labels (stage 1)
-- [ ] Look at labelled training examples, then write `data/labels_checked.txt`
+- [x] Final features, CLIP deltas and labels (stage 1)
+- [x] All six label sheets viewed by Claude (72 training examples), `data/labels_checked.txt` written;
+      no person has checked them
 
 ## Phases 2 and 3: model and training
 - [x] Model, losses and resumable training: code and tests on made-up data
-- [ ] Measured training speed
-- [ ] Main model (stage 2)
+- [x] Measured training speed: main model 224 s for 15 epochs (early stop, best epoch 7)
+- [x] Main model (stage 2)
 
 ## Phase 4: baselines
 - [x] Scoring code: 5 classical hashes, 2 DINOv2 sign hashes, sharpness
-- [ ] Final baseline scores (stage 1)
+- [x] Final baseline scores (stage 1)
 - [x] NeuralHash: not available, recorded
 - [ ] MADPHash-lite (optional, reduced reimplementation): code done, training and scores in stage 2
 
 ## Phases 5 and 6: evaluation and ablations (stage 2)
-- [x] Code and tests: detection, area, hardest-of-N, localization, robustness, distractors, white-box
+- [x] Code and tests: detection, ambiguous edits, area, hardest-of-N, localization, robustness, distractors, white-box
 - [ ] Results of the main model
 - [ ] 7 ablations, the 16-bit cell run and 3 other hash sizes
 - [ ] Sensitivity check with the median label rule (code and tests done, run in stage 2)

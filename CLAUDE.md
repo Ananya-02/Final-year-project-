@@ -16,29 +16,23 @@ localizes the edit from the two stored hashes alone. Base paper: `base_paper.pdf
 Windows 11, i7-13700, 15.7 GB RAM, no GPU. Use `.venv\Scripts\python.exe`. Git is at
 `%LOCALAPPDATA%\Programs\Git\cmd\git.exe` and may not be on PATH in an open terminal.
 
-## Status: final data is being built, no IS-MLPH results yet
-Done: all code and its tests, MagicBrush, OpenSDI, TGIF2 and DISC21 data, a trial of every step on
-partial data, and a practice run of the evaluation scripts on validation photos. Their scores are NOT
-results. The SAGI-D download is complete and checked (10,573 files), so do not run it again unless
-`logs/sagid_download.log` has lost its DONE line. The harmless copies are complete (2,373 photos, 0 problems). Left: stage 1, the label check, stage 2, then the write-up.
+## Status: stage 1 is done, stage 2 is running or has run
+Done: all data, the final manifest and labels, the label check (`data/labels_checked.txt`) and the main
+model's training. Look at `logs/stage2.log` to see how far stage 2 got. Validation scores are not results.
 
 ### If everything stopped (closed session, restart or sleep)
 1. Check that nothing is running: look for python.exe and run.ps1 processes of this project.
-2. Copy the old logs, because a restart overwrites them.
-3. Before the download restarts, run `scripts/check_after_crash.py --minutes 30`. It moves half-written
-   images away. The downloader skips every file that is not empty, so it would keep damaged ones.
-4. Run in the background, each with its own log (stage 1 looks for these exact log names):
-   - `scripts/download_sagid.py` -> `logs/sagid_download.log`
-   - `scripts/make_harmless.py --follow` -> `logs/make_harmless.log`
-   - then `run.ps1 stage1` -> `logs/stage1.log`. It needs a DONE line in both logs, so start it while
-     those jobs are running or after they have finished.
-5. Check failure notices: a background job that fails must be looked at straight away.
+2. Copy `logs/` first, because a restart overwrites the old logs. Keep every log in place.
+3. Run `run.ps1 stage2` in the background -> `logs/stage2.log`. Trained epochs and saved scores are
+   reused, but the evaluations run again. Do not run stage 1 or the downloads again.
+4. Look at every failure notice straight away.
 
-### After stage 1
-- Run `scripts/view_labels.py` and look at all six sheets (training photos only). If the labels look
-  right, describe the check in `data/labels_checked.txt` and run `run.ps1 stage2`. If not, fix them first.
-- Read `logs/final_manifest.log` for overlap and black-fill counts, and `logs/final_shortcuts.log`.
-- After stage 2: run all tests, look at the figures, and write measured values in `RESULTS.md`.
+### After stage 2
+- Run all tests, look at every figure, and check the AUTO block of `RESULTS.md` and any sharpness warning.
+- Report weak results plainly. Read `all_edits.csv`, because the main tables leave out ambiguous edits
+  (64.6% of the TGIF2 edits).
+- Phase 8 (`scripts/diffusion_attack.py time`, then `generate` and `score`) only if everything else
+  worked. Check disk space first, because the model adds about 2.7 GB.
 
 ### Keep in mind
 - Never run two copies of one script. Never use test results to choose settings.
