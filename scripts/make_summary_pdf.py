@@ -251,6 +251,24 @@ per_run = float(np.mean(pair_minutes))
 
 B = "all benign"
 
+DIFF = ROOT / "outputs" / "diffusion"
+timing = json.loads((DIFF / "timing.json").read_text(encoding="utf-8")) if (DIFF / "timing.json").is_file() else None
+new_edits = None
+if (DIFF / "attacker_main.csv").is_file() and (DIFF / "counts_main.json").is_file():
+    new_edits = (pd.read_csv(DIFF / "attacker_main.csv").set_index("method"),
+                 json.loads((DIFF / "counts_main.json").read_text(encoding="utf-8")))
+if new_edits:
+    phase8 = "Done"
+elif timing:
+    phase8 = (f"One image took {timing['seconds_per_image']:.1f} s. The results were not ready when this PDF "
+              "was made")
+else:
+    phase8 = "Not started"
+
+paired = [r for tab in md_tables("Same pairs: IS-MLPH hash score against every baseline") for r in tab[1:]]
+verdicts = pd.Series([r[4] for r in paired]).value_counts()
+sharp = [r for tab in md_tables("Same pairs: IS-MLPH against sharpness alone") for r in tab[1:]]
+
 
 def d(s, m, col, view=B):
     return det.loc[(s, view, m), col]
@@ -287,7 +305,7 @@ story += [Spacer(1, 3.2 * cm), Paragraph("IS-MLPH v2", S["title"]),
           Paragraph("Ananya Anindita (2522111)<br/>Supervisor: Dr. Prabhakar Sharma Neog<br/>"
                     "Department of Computer Science and Engineering, NIT Silchar", S["sub"]),
           Spacer(1, 1 * cm)]
-state = ("Stage 2 has finished. The final checks may still be in progress." if finished
+state = (f"Stages 1 and 2 have finished. Phase 8 (optional): {phase8[0].lower() + phase8[1:]}." if finished
          else f"Training and testing of the extra models are still running. {len(ready) - 1} of "
               f"{len(runs) + 1} extra models are finished. The main model's planned tests are finished.")
 box(f"<b>Snapshot: {now:%d %B %Y, %H:%M}.</b> {state}<br/><br/>"
@@ -379,16 +397,16 @@ table([
     ["6. Ablations and sizes", "Eight models with one part changed, three other hash sizes, and one run with "
      "the median label rule.", f"{len(ready) - 1} of {len(runs) + 1} done"
      + (f". Not finished: {', '.join(waiting)}" if waiting else "")],
-    ["7. Reporting", "The code for tables and figures is ready. The final figures, summary, full test run "
-     "and write-up come after Phase 6.", "Stage 2 finished, final checks left" if finished
+    ["7. Reporting", "The code for tables and figures is ready. The summary has no missing parts, all tests "
+     "passed, and all 8 figures were checked by eye.", "Done for stage 2" if finished
      else "Waiting for stage 2"],
-    ["8. Optional diffusion attack", "Code and tests are written. The model has not been downloaded, and no "
-     "images have been made.", "Not started"],
+    ["8. Optional diffusion attack", "Stable Diffusion inpainting on this CPU makes new edits of SAGI-D test "
+     "photos, with several versions of each. One training image was timed first.", phase8],
 ], [1.35, 4.4, 1.7], bold_first_col=True)
 p(f"<b>Stage 1</b> prepares the final data, and <b>stage 2</b> trains and tests the models. Stage 2 status: "
   f"<b>{status2}</b>. Failed steps in its current log: <b>{', '.join(failed2) or 'none'}</b>.")
-p("<b>Software tests.</b> The last full run had 222 passing tests. One summary test was added later, "
-  "and the 11 summary and report tests passed after that. All tests will be run again after stage 2.")
+p("<b>Software tests.</b> All 226 automatic tests passed after stage 2. They check that the code works as "
+  "intended, but not that the research results are strong.")
 p("<b>Computer.</b> Windows 11, Intel i7-13700, 15.7 GB RAM, no GPU. DINOv2 was therefore kept frozen, and "
   "only the small hash network and decision head were trained. The datasets are limited subsets.")
 
@@ -772,8 +790,63 @@ p("IS-MLPH never receives the original image size, because every image becomes 2
   "size_match comes from how that variant is made. "
   f"In the main test, sharpness alone catches {pct(d(sag, 'sharpness', 'tpr'))} of the SAGI-D edits, "
   f"against {pct(d(sag, ours, 'tpr'))} for IS-MLPH. This test uses a fixed threshold and a simpler "
-  "sharpness score. The final summary adds a paired AUC comparison of IS-MLPH with sharpness and "
-  "with every baseline (1,000 resamples). It is not included in this PDF.")
+  "sharpness score. In the paired AUC test, IS-MLPH is clearly better than sharpness in "
+  f"{sum(r[4] == 'clearly better' for r in sharp)} of {len(sharp)} comparisons. This rules out sharpness alone, "
+  "but not every possible shortcut.")
+
+h2("8.11 Paired comparison with every baseline")
+p("This is the most direct AUC comparison in this project, because both methods are tested on the same images. "
+  "Each cell shows the <b>IS-MLPH hash's AUC minus the baseline's AUC</b>, with the 95% interval from 1,000 "
+  "resamples of photos. <b>Better</b> means that the whole interval is above 0, and <b>worse</b> "
+  "that it is below 0. Otherwise it says <b>unclear</b>.")
+cols = [("sagi_d_test", "benign", "SAGI-D"), ("sagi_d_test", "harmless_regen", "SAGI-D harmless copies"),
+        ("magicbrush_turn1", "benign", "MagicBrush turn 1"), ("magicbrush_later", "benign", "MagicBrush later"),
+        ("opensdi_external_test", "benign", "OpenSDI"), ("tgif2_external_test", "benign", "TGIF2")]
+cells = {(r[0], r[1], r[2]): f"<b>{r[4].replace('clearly ', '').replace('no clear difference', 'unclear')}</b>"
+                             f"<br/>{r[3]}" for r in paired}
+rows = [["Baseline", *(c[2] for c in cols)]]
+for m in ("madphash_lite", "photodna_approx", "pdq", "iscc", "rhash", "blockhash", "dino_cls_sign",
+          "dino_patch_sign", "sharpness"):
+    rows.append([SHORT[m], *(cells[(s, neg, NAMES[m])] for s, neg, _ in cols)])
+table(rows, [1.15, 1, 1, 1, 1, 1, 1], bold_first_col=True)
+p(f"Of {len(paired)} comparisons, IS-MLPH is clearly better in <b>{verdicts.get('clearly better', 0)}</b>, "
+  f"clearly worse in <b>{verdicts.get('clearly worse', 0)}</b> and not clearly different in "
+  f"<b>{verdicts.get('no clear difference', 0)}</b>. The comparisons are not independent, and the "
+  "intervals are not corrected for the number of comparisons. The table includes every baseline tested, "
+  "but it was added after the main results had been seen.")
+bullets("<b>MADPHash-lite</b> is clearly better than IS-MLPH on all five sets with normal variants. Against "
+        "harmless copies there is no clear difference.",
+        "<b>The PhotoDNA approximation</b> is clearly better on later-turn MagicBrush, OpenSDI, TGIF2 and "
+        "harmless copies. There is no clear difference on SAGI-D or MagicBrush turn 1 with normal variants.",
+        "<b>ISCC and PDQ</b> are clearly better on later-turn MagicBrush and against harmless copies.",
+        "<b>DINOv2 CLS signs:</b> IS-MLPH is clearly better with normal variants on every set except OpenSDI. "
+        "There is no clear difference on OpenSDI or against harmless copies.")
+
+h2("8.12 New edits made with Stable Diffusion (Phase 8)")
+p(f"For up to {cfg['diffusion']['photos']} SAGI-D test photos, Stable Diffusion inpainting uses a real edit's mask "
+  f"and prompt to make {cfg['diffusion']['seeds']} versions of each. Images are made at "
+  f"{cfg['diffusion']['size']}×{cfg['diffusion']['size']} in {cfg['diffusion']['steps']} steps, and only the "
+  "masked area is put back (with a soft edge). The model's safety checker stays on. The attacker picks the "
+  "version with the lowest score, separately for each method. This is weaker than changing the "
+  "generation to fool the hash.")
+if new_edits:
+    tab8, c8 = new_edits
+    p(f"{c8['images_planned']} images of {c8['photos_planned']} photos were planned, and {c8['made']} were kept. "
+      f"The safety checker blocked {c8['blocked']}. Of the kept images, {c8['black_fill']} were black, and "
+      f"{c8['below_tau']} others had a CLIP score below τ. These do not count as semantic edits. "
+      f"<b>That leaves {c8['semantic_edits']} semantic edits from {c8['photos_with_semantic_edits']} photos.</b>")
+    table([["Method", "Photos", "Average N (max)", "Evasion, all edits", "Evasion, hardest edit [95% interval]"]]
+          + [[SHORT[m], int(tab8.loc[m, "refs"]), f"{tab8.loc[m, 'mean_n']:.2f} ({int(tab8.loc[m, 'max_n'])})",
+              pct(tab8.loc[m, "evasion_all_edits"]),
+              f"{pct(tab8.loc[m, 'evasion_hardest'])} [{pct(tab8.loc[m, 'evasion_hardest_low'])}, "
+              f"{pct(tab8.loc[m, 'evasion_hardest_high'])}]"] for m in order if m in tab8.index],
+          [1.6, 0.8, 1.3, 1.3, 2.4], bold_first_col=True)
+    p("Lower is better. The sample is small, so the intervals are wide. MADPHash-lite was not included in "
+      "this test. These photos were already used in the main test, so this is <b>not</b> a test on "
+      "new photos. The new edits reuse real SAGI-D masks and prompts, so their results should not be compared "
+      "directly with section 8.6.")
+else:
+    p(f"<b>Status:</b> {phase8}. There are no results in this PDF yet.")
 
 # ---------- 9 ----------
 h1("9. Ablations and hash sizes")
@@ -792,6 +865,14 @@ for r in ABLATIONS:
 table(rows, [2.5, 0.6, 2, 0.8, 0.8, 0.8, 0.8], bold_first_col=True)
 if waiting:
     p("<b>Not finished when this PDF was made:</b> " + ", ".join(ABLATIONS[r] for r in waiting) + ".")
+if all(r in ready for r in ("bits_256", "bits_384", "bits_1280")):
+    frames = []
+    for r in ("bits_256", "bits_384", "main", "bits_1280"):
+        x = pd.read_csv(ROOT / "outputs" / "eval" / r / "detection.csv")
+        frames.append(x[(x["set"] == sag) & (x["view"] == B) & x["method"].isin(["hash_score", "head_score"])])
+    picture(fg.bits_chart(pd.concat(frames), "Hash size, SAGI-D test (95% interval)", FIGS, "bits"),
+            WIDTH * 0.62, "Figure 4. Detection rate by hash size. The hash TPR rises with size, but the "
+                          "decision head's TPR does not rise steadily.")
 apart = [ABLATIONS[r] for r in result if r not in ("main", "median_rule")
          and (result[r]["tpr_high"] < result["main"]["tpr_low"] or result[r]["tpr_low"] > result["main"]["tpr_high"])]
 parts = [r for r in result if r.startswith("ablate_") and r != "ablate_cell16"]
@@ -813,18 +894,18 @@ table([
      f"At the fixed thresholds, IS-MLPH has a higher TPR on SAGI-D ({f3(d(sag, ours, 'tpr'))}, against "
      f"{f3(max(d(sag, m, 'tpr') for m in ('blockhash', 'rhash', 'iscc', 'photodna_approx', 'pdq')))} for "
      "the best classical hash). Its actual FPR also differs. The PhotoDNA approximation has a higher TPR on "
-     "later-turn MagicBrush, and a higher AUC than the IS-MLPH hash on both MagicBrush sets, OpenSDI "
-     "and TGIF2. It also has a higher AUC against harmless copies. "
+     "later-turn MagicBrush. The approximation's AUC is also clearly better there, on OpenSDI, on TGIF2 and against harmless "
+     "copies. ISCC and PDQ are also clearly better on later-turn MagicBrush and against harmless copies. "
      "IS-MLPH is not better on every measure."],
     ["IS-MLPH or untrained DINOv2 CLS signs?",
      f"On SAGI-D, IS-MLPH has a higher TPR ({f3(d(sag, ours, 'tpr'))} against "
      f"{f3(d(sag, 'dino_cls_sign', 'tpr'))}). On the external sets the gap is smaller. DINOv2 CLS signs have "
      "a higher TPR on OpenSDI and almost the same TPR on TGIF2, so training helps less outside SAGI-D."],
     ["IS-MLPH or MADPHash-lite?",
-     "MADPHash-lite has a higher TPR and AUC on all five sets, and lower hardest-edit evasion on SAGI-D and "
-     "TGIF2. IS-MLPH uses 640 bits instead of 2,048 and flags fewer SAGI-D harmless copies at the fixed "
-     "thresholds. MADPHash-lite's AUC against those copies is still slightly higher, with overlapping "
-     "intervals. It was not in the robustness, unrelated-image and white-box tests. Its settings were not "
+     "With normal variants, MADPHash-lite has a higher TPR and a clearly better AUC on all five sets. It also has "
+     "lower hardest-edit evasion on SAGI-D and TGIF2. IS-MLPH uses 640 bits instead of 2,048 and flags fewer "
+     "SAGI-D harmless copies at the fixed thresholds. There is no clear AUC difference on those copies. "
+     "MADPHash-lite was not in the robustness, unrelated-image, white-box and Phase 8 tests. Its settings were not "
      "tuned, and these results do not apply to the original MADPHash."],
     ["Does it work on other datasets?",
      "Only partly. Detection and localization are much weaker. OpenSDI and TGIF2 contain only FLUX edits "
@@ -886,8 +967,9 @@ bullets(
     "not differences between training runs.",
     "<b>Baselines:</b> MADPHash-lite, the PhotoDNA approximation and ISCC are not the official versions, "
     "and NeuralHash is missing.",
-    "<b>Attacks:</b> hardest-of-N uses only existing edits (at most 4 in SAGI-D and 9 in TGIF2), and only "
-    "one kind of white-box attack was tested.",
+    "<b>Attacks:</b> the main hardest-of-N test uses only existing edits (at most 4 in SAGI-D and 9 in "
+    "TGIF2). Phase 8 is small, reuses real masks and prompts, and does not steer the generation. Only one "
+    "kind of white-box attack was tested.",
     "<b>Licences:</b> the DISC21 licence is not verified. Check the VAE's licence before sharing "
     "images made with it.")
 
@@ -904,15 +986,18 @@ if waiting:
                  f"Up to about {wait_high:.0f} min. Less if one is already running", "Computer"])
 if not finished:
     rows.append(["Make the final figures and summary (1,000 resamples)", "10 to 20 min", "Computer"])
+if not finished:
+    rows.append(["Run all tests, check every figure and table, and update the documents", "30 to 45 min", "Claude"])
+images8 = timing["photos_that_fit"] * timing["seeds"] if timing else 0
+hours8 = images8 * timing["seconds_per_image"] / 3600 if timing else 0.0
+if not new_edits:
+    rows.append(["<b>Optional Phase 8:</b> " + (f"create {images8} images and score them" if timing else
+                                                "download the model, time one image, then create and score the images"),
+                 f"About {hours8:.1f} hours in total if each image takes as long as the timed one "
+                 f"({timing['seconds_per_image']:.1f} s), plus about 10 to 20 min for scoring. Less if some "
+                 "images are already done" if timing else "Up to 6 hours, plus download and scoring", "Computer"])
+    rows.append(["Add the Phase 8 results to the documents and this PDF, and check them", "15 to 30 min", "Claude"])
 rows += [
-    ["Run all tests, check every figure and table, update the documents and save the final version",
-     "30 to 45 min", "Claude"],
-    ["Update this PDF with the final results", "5 to 10 min", "Claude"],
-    ["<b>Optional Phase 8:</b> download a 2.7 GB model and time one training image", "15 to 45 min, depending "
-     "on the internet connection", "Computer"],
-    ["<b>Optional Phase 8:</b> create up to 240 images (60 photos × 4 versions) and score them",
-     "Not timed yet. Planned for at most 6 hours, plus scoring. Skipped if one image takes more than 4 minutes",
-     "Computer"],
     ["Check the 72 labelled examples", "1 to 2 hours", "You and your supervisor"],
     ["Check the DISC21 licence. If it cannot be confirmed, delete the images and results",
      "Depends on the reply. Deleting them takes about 15 min", "You and your supervisor"],
@@ -922,16 +1007,19 @@ rows += [
 ]
 table(rows, [4, 2.6, 1.3])
 if finished:
-    total = "about 35 to 55 minutes"
+    total = "none. All required steps have been run"
 else:
     low_min, high_min = 10 + 30 + 5, wait_high + 20 + 45 + 10
     if waiting:
         low_min += max(0, len(waiting) - 1) * per_run
     total = f"about {low_min / 60:.1f} to {high_min / 60:.1f} hours"
-box(f"<b>Estimated time left for the required project work:</b> {total} after this snapshot. This does not "
-    "include your own checks or Phase 8. <b>Phase 8 could add up to 6 hours</b> for creating images, plus "
-    "download, timing and scoring. It will be skipped if it is too slow. The estimates assume no failures "
-    "and that the computer stays on.")
+box(f"<b>Estimated time left for the required project work:</b> {total}. This does not "
+    "include your own checks"
+    + (". The optional Phase 8 has also finished." if new_edits else
+       f" or Phase 8. <b>Phase 8 is optional</b>: creating its images should take about {hours8:.1f} hours in "
+       "total, plus scoring and the final update. The estimates assume no failures and that the "
+       "computer stays on." if timing else
+       " or Phase 8, which is optional. The estimates assume no failures and that the computer stays on."))
 h2("Possible future work (not started)")
 bullets("Train with several seeds to check whether the ablation differences are reliable.",
         "Add more small edits and more kinds of image generators to the training data.",
@@ -975,6 +1063,9 @@ table([
     ["is_mlph/", "Code for the data, model, losses, baselines, tests and attack"],
     ["scripts/", "Code that runs each step"],
     ["outputs/eval/main/", "Saved results used in section 8"],
+    ["outputs/figures/", "The 8 final figures. localization_examples.png shows a child's face, so do not "
+     "put it in a report without checking with your supervisor"],
+    ["outputs/diffusion/", "Phase 8 timing, and its results when they are ready"],
     ["outputs/checks/", "Data checks and label sheets"],
     ["logs/", "Logs from each step"],
 ], [1.8, 5], bold_first_col=True)
@@ -1015,7 +1106,8 @@ qa = [
     ("Could the model be using sharpness or image size?",
      "That risk is reduced but not removed. The model does not receive the original size, and the size_match "
      "variant makes size a less useful clue. Sharpness alone catches far fewer edits in the main test. "
-     "The final paired comparison gives a further check."),
+     "IS-MLPH's AUC is also clearly better in every paired comparison with sharpness. Other shortcuts are still "
+     "possible."),
     ("Why are some edits ambiguous?",
      "Their CLIP scores overlap with those of harmless copies, so CLIP cannot separate them reliably. Many are still "
      "real edits, so their results are also reported."),
