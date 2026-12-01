@@ -19,7 +19,8 @@ Windows 11, i7-13700, 15.7 GB RAM, no GPU. Use `.venv\Scripts\python.exe`. Git i
 ## Status: final data is being built, no IS-MLPH results yet
 Done: all code and its tests, MagicBrush, OpenSDI, TGIF2 and DISC21 data, a trial of every step on
 partial data, and a practice run of the evaluation scripts on validation photos. Their scores are NOT
-results. Left: the two data jobs below, stage 1, the label check, stage 2, then the write-up.
+results. The SAGI-D download is complete and checked (10,573 files), so do not run it again unless
+`logs/sagid_download.log` has lost its DONE line. Left: the harmless copies, stage 1, the label check, stage 2, then the write-up.
 
 ### If everything stopped (closed session, restart or sleep)
 1. Check that nothing is running: look for python.exe and run.ps1 processes of this project.

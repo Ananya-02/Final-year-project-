@@ -6,7 +6,7 @@ download or final check had not finished when this was written. Final counts com
 
 | Dataset | Role | Source | Licence | Status |
 |---|---|---|---|---|
-| SAGI-D | train, val, test | Kaggle `giakop/sagi-d`, version 8 | CC BY 4.0 | capped download running |
+| SAGI-D | train, val, test | Kaggle `giakop/sagi-d`, version 8 | CC BY 4.0 | downloaded: 4,100 selected edits (10,573 files), all images readable |
 | TGIF2 | external test | public share linked by `IDLabMedia/tgif-dataset` | CC BY-SA 4.0 | downloaded, 2,997 edits of 333 photos before failed edits are removed |
 | MagicBrush | external test | `osunlp/MagicBrush`, test split only | CC BY 4.0 | done, 1,053 edits of 535 photos |
 | OpenSDI | external test | `nebula/OpenSDI_test`, FLUX split | CC BY-SA 4.0 | done, 423 pairs |
