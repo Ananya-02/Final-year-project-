@@ -252,3 +252,14 @@ Written before any test image was made. It runs only after everything else works
   edits only and of all real edits, for every method, with the same negatives and thresholds. Training,
   thresholds and the main tables did not change. On the practice data (validation photos), the IS-MLPH
   scores and the detection table were identical before and after this change.
+
+## First test results seen (2026-12-01, about 14:53)
+- The main model's test results were first read after `eval_main` finished. Nothing in the model, training
+  settings, label rule or thresholds was changed because of them. The remaining stage 2 runs had already
+  been fixed in `run.ps1` and `configs/`, so they continue unchanged, and the best one on the test data is
+  **not** chosen as a new main model.
+- Any change to the method from here on is a **post-hoc** change. Choosing it on validation data alone does
+  not make the current test sets untouched again. Such a run must be labelled as post-hoc, and a new claim
+  needs test photos that have not been evaluated before. The main results stay in the report.
+- After the results were seen, the summary got a paired AUC comparison with **every** baseline, because
+  comparing only with sharpness would hide that some baselines do better. It is labelled as added later.

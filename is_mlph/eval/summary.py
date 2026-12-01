@@ -27,12 +27,13 @@ def interval(value: float, low: float, high: float) -> str:
     return "n/a" if np.isnan(value) else f"{value:.3f} [{low:.3f}, {high:.3f}]"
 
 
-def paired_auc_difference(df: pd.DataFrame, a: str, b: str, n: int = 1000, seed: int = 0) -> dict:
-    """AUC of a minus AUC of b on the same pairs (semantic edits against benign).
+def paired_auc_difference(df: pd.DataFrame, a: str, b: str, n: int = 1000, seed: int = 0,
+                          negative: str = "benign") -> dict:
+    """AUC of a minus AUC of b on the same pairs (semantic edits against one kind of negative).
 
     The interval resamples source photos. 'clearly better' needs the whole interval above 0.
     """
-    d = df[df["label"].isin(["benign", "semantic_edit"])]
+    d = df[df["label"].isin([negative, "semantic_edit"])]
     edit = (d["label"] == "semantic_edit").to_numpy()
     x, y = d[a].to_numpy(float), d[b].to_numpy(float)
 
@@ -142,6 +143,28 @@ def build(root: Path, runs: list[str], main: str = "main", n_boot: int = 1000) -
         return f"{note}\n\n{markdown(t)}"
 
     part("Same pairs: IS-MLPH against sharpness alone", base / main / "scores.parquet", versus_sharpness)
+
+    def versus_all(path):
+        df, rows = pd.read_parquet(path), []
+        rivals = [m for m in NAMES if m in df.columns and m not in ("hash_score", "head_score")]
+        for name, d in df[df["set"] != "sagi_d_val"].groupby("set"):
+            for negative in ("benign", "harmless_regen"):
+                if not (d["label"] == negative).any():
+                    continue
+                for m in rivals:
+                    r = paired_auc_difference(d, "hash_score", m, n_boot, negative=negative)
+                    rows.append({"Set": name, "Negatives": negative, "Baseline": NAMES[m],
+                                 "AUC difference [95% CI]": interval(r["difference"], r["low"], r["high"]),
+                                 "IS-MLPH hash score is": r["verdict"]})
+        t = pd.DataFrame(rows)
+        counts = t["IS-MLPH hash score is"].value_counts().to_dict()
+        return ("IS-MLPH hash score minus each baseline. **Every** baseline is listed, so none is picked by its "
+                "result. This table was added after the main test results had been seen. Intervals are not "
+                f"corrected for the number of comparisons. Verdicts: `{json.dumps(counts)}`.
+
+{markdown(t)}")
+
+    part("Same pairs: IS-MLPH hash score against every baseline", base / main / "scores.parquet", versus_all)
 
     def attacker(path):
         df = pd.read_csv(path)

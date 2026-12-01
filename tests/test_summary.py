@@ -45,3 +45,8 @@ def test_missing_parts_are_listed_and_never_filled_in(tmp_path):
 
 def test_nan_is_written_as_not_available():
     assert "| n/a |" in markdown(pd.DataFrame({"x": [np.nan]}))
+
+
+def test_paired_difference_can_use_harmless_copies_as_negatives():
+    df = scores(4, 0).replace({"label": {"benign": "harmless_regen"}})
+    assert paired_auc_difference(df, "a", "b", 200, negative="harmless_regen")["verdict"] == "clearly better"
