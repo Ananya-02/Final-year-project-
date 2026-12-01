@@ -22,11 +22,15 @@ and must be labelled that way, even if it is chosen on validation data. A new cl
 have not been evaluated. Never pick an ablation as the new main model because of its test score. The main
 results stay in the report. See the end of `DECISIONS.md`.
 
-## Status: stage 1 is done, stage 2 is running or has run
-Done: all data, the final manifest and labels, the label check (`data/labels_checked.txt`) and the main
-model's training. Look at `logs/stage2.log` to see how far stage 2 got. Validation scores are not results.
+## Status: stages 1 and 2 are done
+Stage 2 ended on 2026-12-01 at 17:15 with all 34 steps at exit 0. The log copies are in
+`logs/stage2_final/`. `RESULTS.md` has no missing parts, all 226 tests passed, and the figures were
+looked at. Do not run stage 2 again unless the user asks. Phase 8 is the only step left to run (see
+`TASKS.md` and `logs/diffusion_*.log`). After it, update the documents and the summary PDF
+(`scripts/make_summary_pdf.py`, check its text). Do not put `localization_examples.png` in a report
+without asking the user, because it shows a child's face.
 
-### If everything stopped (closed session, restart or sleep)
+### If stage 2 ever has to be run again and it stops
 1. Check that nothing is running: look for python.exe and run.ps1 processes of this project.
 2. Copy `logs/` first, because a restart overwrites the old logs. Keep every log in place.
 3. Run `run.ps1 stage2` in the background -> `logs/stage2.log`. Trained epochs and saved scores are

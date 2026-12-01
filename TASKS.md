@@ -41,18 +41,19 @@ A ticked box means the step is finished. Code that is written but has not run on
 ## Phases 5 and 6: evaluation and ablations (stage 2)
 - [x] Code and tests: detection, ambiguous edits, area, hardest-of-N, localization, robustness, distractors, white-box
 - [x] Main model tests run: detection, ambiguous edits, area, hardest-of-N, localization, robustness,
-      distractors and white-box (the final summary is still to be made and checked)
+      distractors and white-box
 - [x] 7 ablations and the 16-bit cell run
-- [ ] 3 other hash sizes (256, 384 and 1280 bits)
-- [ ] Sensitivity check with the median label rule (code and tests done, run in stage 2)
+- [x] 3 other hash sizes (256, 384 and 1280 bits)
+- [x] Sensitivity check with the median label rule
 
 ## Phase 7: reporting
 - [x] Figure code, with the layout checked on made-up data
 - [x] Results tables are made from the saved files (`scripts/summarise_results.py`, last step of stage 2)
 - [x] Summary PDF script (`scripts/make_summary_pdf.py`) and a first PDF, made before stage 2 ended
 - [ ] Summary PDF made again from the final results
-- [ ] Final figures, looked at after they are made
-- [ ] `RESULTS.md` with all measured values, then a final check of `README.md` against them
+- [x] Final figures: all 8 looked at, labels and headings fixed, made again
+- [x] `RESULTS.md` with all measured values (no missing parts) and how to read them
+- [x] All tests after stage 2: 226 passed
 
 ## Phase 8 (optional)
 - [x] Code and tests (`scripts/diffusion_attack.py`), no model downloaded yet
