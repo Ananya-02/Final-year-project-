@@ -1,7 +1,8 @@
 """List every training and validation image of v3 as a recipe. No image is made here, and no test is read.
 
 python scripts_v3/build_items.py           # needs the UltraEdit and PIPE downloads
-Writes data/v3/items.parquet. See docs_v3/PLAN.md for the rules.
+python scripts_v3/build_items.py --sagid   # SAGI-D without made-up edits, so that extraction can start early
+Writes data/v3/items.parquet (or items_sagid.parquet). The full build stops if the early rows have changed. See docs_v3/PLAN.md for the rules.
 """
 from pathlib import Path
 import sys
@@ -129,7 +130,29 @@ def check(items: pd.DataFrame) -> None:
         raise SystemExit(f"{len(shared)} test photos are in train or val: {sorted(shared)[:5]}")
 
 
+def sagid_only() -> None:
+    """The SAGI-D rows that need no other data set. Their seeds depend only on their own ids."""
+    edits, harmless = load_sagid()
+    h_by, none = {k: v for k, v in harmless.groupby("ref_id")}, harmless.iloc[:0]
+    dummy = pd.DataFrame([{"source_id": "none", "ref_path": "", "mask_path": "", "mask_kind": ""}])
+    rows: list[dict] = []
+    for ref, g in edits.groupby("ref_id", sort=True):
+        rows += [r for r in photo_rows(g, h_by.get(ref, none), dummy) if not r["recipe"].startswith("made")]
+    items = pd.DataFrame(rows)
+    items.to_parquet(ROOT / "data" / "v3" / "items_sagid.parquet", index=False)
+    print(f"DONE early SAGI-D items={len(items)} photos={items['ref_id'].nunique()}")
+
+
+def same_as_early(items: pd.DataFrame, early: pd.DataFrame) -> bool:
+    """True if every early row is in the full list with exactly the same values."""
+    full = items.set_index("image_id").reindex(early["image_id"])
+    return full.equals(early.set_index("image_id")[full.columns])
+
+
 def main() -> None:
+    if "--sagid" in sys.argv[1:]:
+        sagid_only()
+        return
     edits, harmless = load_sagid()
     new = {name: load_new(name) for name in ("pipe", "ultraedit")}
     # a photo that PIPE or UltraEdit shares with SAGI-D would need one common split, so it is left out
@@ -149,6 +172,11 @@ def main() -> None:
             rows += photo_rows(g, h_by.get(ref, none), donors[g["split"].iloc[0]])
     items = pd.DataFrame(rows)
     check(items)
+    early = ROOT / "data" / "v3" / "items_sagid.parquet"
+    if early.is_file():
+        if not same_as_early(items, pd.read_parquet(early)):
+            raise SystemExit("the early SAGI-D rows have changed, so their stored features cannot be used")
+        print("the early SAGI-D rows are identical in the full list")
     items.to_parquet(ROOT / "data" / "v3" / "items.parquet", index=False)
     print(items.groupby(["split", "dataset"]).agg(images=("image_id", "size"), photos=("ref_id", "nunique")))
     print(items.groupby(["split", "dataset", "label"]).size().unstack(fill_value=0).to_string())

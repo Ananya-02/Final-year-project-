@@ -94,3 +94,13 @@ def test_without_masks_the_ai_copy_uses_the_whole_image():
 
 def test_seeds_do_not_depend_on_other_photos():
     assert bi.number("a", 1) == bi.number("a", 1) != bi.number("a", 2)
+
+
+def test_early_rows_do_not_depend_on_the_donors():
+    other = DONORS.assign(source_id=["x", "y", "z"], ref_path="other.jpg")
+    a, b = (pd.DataFrame(bi.photo_rows(edits(n=2), EMPTY, d)) for d in (DONORS, other))
+    early = a[~a["recipe"].str.startswith("made")]
+    assert bi.same_as_early(b, early)
+    changed = b.copy()
+    changed.loc[changed["recipe"].str.startswith("benign"), "recipe"] = "benign:jpeg:1"
+    assert not bi.same_as_early(changed, early)
