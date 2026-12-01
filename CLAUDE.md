@@ -16,17 +16,35 @@ localizes the edit from the two stored hashes alone. Base paper: `base_paper.pdf
 Windows 11, i7-13700, 15.7 GB RAM, no GPU. Use `.venv\Scripts\python.exe`. Git is at
 `%LOCALAPPDATA%\Programs\Git\cmd\git.exe` and may not be on PATH in an open terminal.
 
-## Status: Phase 0 in progress, no results yet
-- `scripts/download_sagid.py` downloads the capped SAGI-D subset. Check `logs/sagid_download.log`, and
-  make sure no copy is running before you rerun it. Finished files are skipped.
-- When that download is done: run `scripts/build_manifest.py`, then `scripts/extract_features.py`.
-  Features for the partial manifest go in the same cache (`logs/extract_partial.log`), and ids that
-  are already cached are skipped. Never run two copies of `extract_features.py` at the same time.
-- `scripts/make_harmless.py --follow` makes the harmless VAE copies (`logs/make_harmless.log`). It can
-  be rerun, but check that no copy is already running. Read "Labels: the median rule is not used" in
-  `DECISIONS.md` before any labelling. Do not train until the labels are done.
+## Status: final data is being built, no IS-MLPH results yet
+Done: all code and its tests, MagicBrush, OpenSDI, TGIF2 and DISC21 data, a trial of every step on
+partial data, and a practice run of the evaluation scripts on validation photos. Their scores are NOT
+results. Left: the two data jobs below, stage 1, the label check, stage 2, then the write-up.
+
+### If everything stopped (closed session, restart or sleep)
+1. Check that nothing is running: look for python.exe and run.ps1 processes of this project.
+2. Copy the old logs, because a restart overwrites them.
+3. Before the download restarts, run `scripts/check_after_crash.py --minutes 30`. It moves half-written
+   images away. The downloader skips every file that is not empty, so it would keep damaged ones.
+4. Run in the background, each with its own log (stage 1 looks for these exact log names):
+   - `scripts/download_sagid.py` -> `logs/sagid_download.log`
+   - `scripts/make_harmless.py --follow` -> `logs/make_harmless.log`
+   - then `run.ps1 stage1` -> `logs/stage1.log`. It needs a DONE line in both logs, so start it while
+     those jobs are running or after they have finished.
+5. Check failure notices: a background job that fails must be looked at straight away.
+
+### After stage 1
+- Run `scripts/view_labels.py` and look at all six sheets (training photos only). If the labels look
+  right, describe the check in `data/labels_checked.txt` and run `run.ps1 stage2`. If not, fix them first.
+- Read `logs/final_manifest.log` for overlap and black-fill counts, and `logs/final_shortcuts.log`.
+- After stage 2: run all tests, look at the figures, and write measured values in `RESULTS.md`.
+
+### Keep in mind
+- Never run two copies of one script. Never use test results to choose settings.
+- The median label rule is not used for the main labels, only for a separate sensitivity run.
 - MagicBrush masks: the transparent area is the edit. Report turn 1 separately (watermark).
-- Read "Risk: image size as a shortcut" in `DECISIONS.md` before building features or training.
+- Sharpness alone is a baseline that IS-MLPH must clearly beat. See "Risk: image size as a shortcut".
+- The DISC21 licence is not verified. Never show its images.
 - The user's own 43 + 172 images are missing (expected in `data/own/`).
 
 ## Phases
