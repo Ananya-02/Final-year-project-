@@ -71,6 +71,13 @@ curl.exe -L -o data\sagi_d\sagid.csv https://www.kaggle.com/api/v1/datasets/down
 .\run.ps1 stage2
 ```
 
+Make the summary PDF from the saved results (PDF files are not in git):
+```powershell
+.\.venv\Scripts\python.exe scripts\make_summary_pdf.py
+```
+The result tables are read from saved files, but some explanations and fixed values are written in
+the script. Check its text after any new run.
+
 The base-paper style test needs `data\manifest.parquet` from stage 1:
 ```powershell
 .\.venv\Scripts\python.exe scripts\reproduce_base.py --manifest data/manifest.parquet

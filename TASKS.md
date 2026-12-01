@@ -36,17 +36,21 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Scoring code: 5 classical hashes, 2 DINOv2 sign hashes, sharpness
 - [x] Final baseline scores (stage 1)
 - [x] NeuralHash: not available, recorded
-- [ ] MADPHash-lite (optional, reduced reimplementation): code done, training and scores in stage 2
+- [x] MADPHash-lite (optional, reduced reimplementation): trained and scored in stage 2
 
 ## Phases 5 and 6: evaluation and ablations (stage 2)
 - [x] Code and tests: detection, ambiguous edits, area, hardest-of-N, localization, robustness, distractors, white-box
-- [ ] Results of the main model
-- [ ] 7 ablations, the 16-bit cell run and 3 other hash sizes
+- [x] Main model tests run: detection, ambiguous edits, area, hardest-of-N, localization, robustness,
+      distractors and white-box (the final summary is still to be made and checked)
+- [x] 7 ablations and the 16-bit cell run
+- [ ] 3 other hash sizes (256, 384 and 1280 bits)
 - [ ] Sensitivity check with the median label rule (code and tests done, run in stage 2)
 
 ## Phase 7: reporting
 - [x] Figure code, with the layout checked on made-up data
 - [x] Results tables are made from the saved files (`scripts/summarise_results.py`, last step of stage 2)
+- [x] Summary PDF script (`scripts/make_summary_pdf.py`) and a first PDF, made before stage 2 ended
+- [ ] Summary PDF made again from the final results
 - [ ] Final figures, looked at after they are made
 - [ ] `RESULTS.md` with all measured values, then a final check of `README.md` against them
 
