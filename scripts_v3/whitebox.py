@@ -1,0 +1,189 @@
+"""White-box pixel attack (PGD) on v2 and v3 with the same edits, limits and targets.
+
+python scripts_v3/whitebox.py --split val --runs g16_1152_s2522 --edits 20 --name screen
+python scripts_v3/whitebox.py --split new --runs ... --name final        # only after the design is frozen
+
+Two attacks for each model: "hash" lowers its smooth hash distance (as in v2's own test), and "head" lowers
+the head's log-odds of an edit. Both use full gradients, with the straight-through sign step in the head
+attack. Each model is attacked at its own input size, 224 for v2 and 448 for v3, with the same L-infinity
+limit. After the attack, the rounded 8-bit image is scored with the exact hashes. Low evasion is not
+proof of security, because a stronger or different attack may succeed.
+"""
+from pathlib import Path
+import argparse
+import json
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+import psutil
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from is_mlph.attack.pgd import pgd_minimise  # noqa: E402
+from is_mlph.data.images import canonical, model_input  # noqa: E402
+from is_mlph.losses import soft_distance as v2_soft_distance  # noqa: E402
+from is_mlph.models.backbone import DinoBackbone  # noqa: E402
+from is_mlph.utils.config import ROOT  # noqa: E402
+from is_mlph_v3.model import edit_score  # noqa: E402
+from is_mlph_v3.recipes import open_image  # noqa: E402
+from is_mlph_v3.store import pool_tokens, to_float, to_int8  # noqa: E402
+from is_mlph_v3.training import build, soft_distance  # noqa: E402
+
+TARGETS = ("hash", "head")
+
+
+def pixels(img, size: int) -> torch.Tensor:
+    arr = np.array(model_input(img, size), dtype=np.float32) / 255.0
+    return torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0)
+
+
+class V3:
+    size = 448
+
+    def __init__(self, run: str) -> None:
+        state = torch.load(ROOT / "outputs" / "v3" / "checkpoints" / run / "best.pt", weights_only=True)
+        self.net, self.head = build(json.loads(state["config"])["model"])
+        self.net.load_state_dict(state["net"])
+        self.head.load_state_dict(state["head"])
+        for m in (self.net, self.head):
+            m.eval().requires_grad_(False)
+        self.backbone = DinoBackbone("facebook/dinov2-small", self.size)
+
+    def hashes(self, x: torch.Tensor, stored: bool = False) -> dict:
+        feats = pool_tokens(self.backbone.tokens_from_pixels(x), self.net.cfg.feature_grid)
+        if stored:                 # exactly the rounded values that normal scoring uses
+            feats = to_float(to_int8(feats)[0])
+        return self.net(feats)
+
+    def objective(self, ref: dict, target: str):
+        if target == "hash":
+            return lambda x: soft_distance(self.hashes(x), ref, self.net.cfg).mean()
+        return lambda x: edit_score(self.head(self.hashes(x), ref)["logits"]).mean()
+
+    @torch.no_grad()
+    def reference(self, ref: torch.Tensor) -> dict:
+        return self.hashes(ref)
+
+    @torch.no_grad()
+    def exact(self, ref: torch.Tensor, query: torch.Tensor) -> dict[str, float]:
+        out = self.head(self.hashes(query, True), self.hashes(ref, True))
+        return {"hash": float(out["distance"]), "head": float(edit_score(out["logits"]))}
+
+
+class V2:
+    size = 224
+
+    def __init__(self) -> None:
+        from scripts.evaluate_extra import Scorer
+        from scripts.whitebox import Attack
+
+        self.s = Scorer("main")
+        self.attack = Attack(self.s)
+
+    @torch.no_grad()
+    def reference(self, ref: torch.Tensor) -> dict:
+        return self.attack.outputs(self.s.backbone.tokens_from_pixels(ref))
+
+    def objective(self, ref: dict, target: str):
+        def out(x):
+            return self.attack.outputs(self.s.backbone.tokens_from_pixels(x))
+
+        if target == "hash":
+            return lambda x: v2_soft_distance(out(x), ref, self.s.lc).mean()
+
+        def head(x):
+            q = out(x)
+            logits = self.s.head(q["global_code"], q["cell_code"], ref["global_code"], ref["cell_code"])["logits"]
+            return edit_score(logits).mean()       # the log-odds of the last class, which is "semantic edit"
+
+        return head
+
+    def exact(self, ref: torch.Tensor, query: torch.Tensor) -> dict[str, float]:
+        res = self.attack.exact(ref, query)
+        return {"hash": res["hash_score"], "head": res["head_score"]}
+
+
+def summarise(res: pd.DataFrame) -> pd.DataFrame:
+    """Only edits that were caught before the attack can count as newly missed."""
+    rows = []
+    for (model, target, eps), g in res.groupby(["model", "target", "eps"], sort=False):
+        before, after = g["before"] > g["cut"], g["after"] > g["cut"]
+        rows.append({"model": model, "target": target, "eps": eps, "edits": len(g),
+                     "caught_before": int(before.sum()), "caught_after": int(after.sum()),
+                     "newly_missed": int((before & ~after).sum()),
+                     "attack_success": float((~after[before]).mean()) if before.any() else np.nan,
+                     "objective_before": g["objective_before"].mean(),
+                     "objective_after": g["objective_after"].mean()})
+    return pd.DataFrame(rows)
+
+
+def choose(split: str, count: int) -> pd.DataFrame:
+    """One real edit with a mask from each photo, chosen at random with a fixed seed."""
+    if split == "val":
+        items = pd.read_parquet(ROOT / "data" / "v3" / "items_clean.parquet")
+        items = items[(items["split"] == "val")]
+    else:
+        from scripts_v3.score_others import FROZEN
+
+        if not FROZEN.is_file():
+            raise SystemExit("test images may be attacked only after docs_v3/FROZEN.md is committed")
+        items = pd.read_parquet(ROOT / "data" / "v3" / "test_new.parquet")
+    edits = items[(items["recipe"] == "file") & (items["label"] == "semantic_edit") & (items["mask_path"] != "")]
+    return edits.sample(frac=1, random_state=2522).drop_duplicates("source_id").head(count)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", choices=["val", "new"], required=True)
+    ap.add_argument("--runs", nargs="*", default=[])
+    ap.add_argument("--no-v2", action="store_true")
+    ap.add_argument("--edits", type=int, default=40)
+    ap.add_argument("--eps", type=int, nargs="+", default=[2, 4, 8])
+    ap.add_argument("--steps", type=int, default=20)
+    ap.add_argument("--cuts", default="outputs/v3/thresholds.json",
+                    help="json: {model: {'hash': cut, 'head': cut}}, fitted on validation images")
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--threads", type=int, default=15)
+    args = ap.parse_args()
+    torch.set_num_threads(args.threads)
+    cuts = json.loads((ROOT / args.cuts).read_text(encoding="utf-8"))
+    models = {} if args.no_v2 else {"v2": V2()}
+    models.update({run: V3(run) for run in args.runs})
+    missing = [m for m in models if m not in cuts]
+    if missing:
+        raise SystemExit(f"no validation threshold for {missing}")
+    edits, rows, start = choose(args.split, args.edits), [], time.perf_counter()
+    for n, e in enumerate(edits.itertuples(), 1):
+        ref_img, query_img = canonical(open_image(e.ref_path)), canonical(open_image(e.query_path))
+        for name, model in models.items():
+            ref, query = pixels(ref_img, model.size), pixels(query_img, model.size)
+            fixed, before = model.reference(ref), model.exact(ref, query)
+            for target in TARGETS:
+                objective = model.objective(fixed, target)
+                for eps in args.eps:
+                    adv = pgd_minimise(query, objective, eps / 255, max(1.0, eps / 4) / 255, args.steps)
+                    change = float((adv - query).abs().max()) * 255
+                    if change > eps + 0.01:
+                        raise SystemExit(f"the change limit was broken: {change}")
+                    after = model.exact(ref, adv)
+                    with torch.no_grad():
+                        soft = float(objective(query)), float(objective(adv))
+                    rows.append({"image_id": e.image_id, "source_id": e.source_id, "dataset": e.dataset,
+                                 "model": name, "target": target, "eps": eps, "before": before[target],
+                                 "after": after[target], "cut": cuts[name][target],
+                                 "objective_before": soft[0], "objective_after": soft[1]})
+        print(f"{n}/{len(edits)} {(time.perf_counter() - start) / n:.1f}s per edit", flush=True)
+    out = ROOT / "outputs" / "v3" / "whitebox"
+    out.mkdir(parents=True, exist_ok=True)
+    res = pd.DataFrame(rows)
+    res.to_csv(out / f"{args.name}_scores.csv", index=False)
+    table = summarise(res)
+    table.to_csv(out / f"{args.name}.csv", index=False)
+    print(table.round(3).to_string(index=False))
+    print(f"DONE {time.perf_counter() - start:.0f}s RAM={psutil.Process().memory_info().rss / 1e9:.1f}GB")
+
+
+if __name__ == "__main__":
+    main()
