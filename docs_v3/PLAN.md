@@ -31,3 +31,31 @@ All v3 code is in `is_mlph_v3/` and `scripts_v3/`. Its results go to `outputs/v3
   median label rule). They had one seed each.
 - 72 label examples were viewed by Claude. **No person has checked any of them.** A review process is
   still needed, and only a person can finish it.
+
+## Dataset check (2026-12-01, still before any training or scoring)
+- **Semi-Truths is not used.** Its page only says "cc", without a version or conditions, and it reuses
+  photos from several other datasets. Its terms could not be confirmed.
+- **FragFake (Apache 2.0) is added as a new final test:** Gemini-IG, GoT, Step1X-Edit and Flux edits of
+  COCO photos, with the originals. None of these four edit tools is in the training data. Its MagicBrush and
+  UltraEdit edits are not used, because those names are in other parts of this project. It has no masks,
+  so it tests detection only. Some of its edits may have failed, so results are given for all edits and
+  for the edits above the CLIP limit.
+- Photos for the new tests must not be in any other set used by this project, old or new.
+- Sampling uses fixed seeds and never a model score. At most one kind of new data file is kept on disk for
+  each image. Benign, harmless and made-up edits are created in memory while features are extracted.
+- **Disk space:** the first version already uses 29.2 GB and must not be deleted, so more data will pass the
+  original target of about 30 GB. New downloads are capped at 8 GB and v3 features at 12 GB. D: had 449 GB
+  free. The final size is reported.
+- **Checked by eye before any scoring** (10 pairs per new test set): the pairs and masks fit together. All 10
+  HumanEdit edits had the DALL-E watermark in the bottom-right corner, and their originals did not. This is a
+  shortcut, so that corner of every edit is replaced by the same corner of its reference, for every method.
+- HumanEdit files are sorted by edit type, so its sample comes from 12 evenly spaced files.
+- SAGI-D test photos are stored at canonical size (lossless) with their original sizes. `size_match` is
+  therefore made from the canonical photo, which differs slightly from v2. It is the same for every method.
+- **OpenSDI's other generators are not used.** The key check stopped at the 8th of 52 files because of a
+  different key format, so it is not known which original belongs to each edit.
+- **UltraEdit masks are not used.** In the 10 pairs viewed, some masks did not match the change (for example,
+  only the glasses changed but the mask covered the whole person). In some pairs, more changed outside the
+  mask than inside it. UltraEdit is used for detection only.
+- **PIPE masks are used.** In the 10 pairs viewed, they matched the removed object, with little change
+  outside. Some masks have another shape than the image, but their relative positions fit.
