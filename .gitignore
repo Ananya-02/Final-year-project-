@@ -12,3 +12,6 @@ logs/
 *.pt
 *.npy
 .env
+
+# backup of the v2 results (local only)
+archive/
