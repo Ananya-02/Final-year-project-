@@ -14,7 +14,8 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] DISC21 sample: 3,000 images, all readable
 - [ ] DISC21 licence: must be checked by the user and their supervisor
 - [ ] Final manifest (stage 1)
-- [ ] Final size and sharpness control (stage 1), content alignment check
+- [x] Content alignment check on 300 SAGI-D training pairs
+- [ ] Final size and sharpness control (stage 1)
 
 ## Phase 1: caches and labels
 - [x] Feature cache, token clusters, CLIP deltas and label rule: code and tests
@@ -44,6 +45,7 @@ A ticked box means the step is finished. Code that is written but has not run on
 
 ## Phase 7: reporting
 - [x] Figure code, with the layout checked on made-up data
+- [x] Results tables are made from the saved files (`scripts/summarise_results.py`, last step of stage 2)
 - [ ] Final figures, looked at after they are made
 - [ ] `RESULTS.md` with all measured values, then a final check of `README.md` against them
 

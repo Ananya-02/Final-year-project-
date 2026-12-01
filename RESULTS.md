@@ -40,6 +40,24 @@ Mean distances for every JPEG quality and crop are in `mean_jpeg.csv` and `mean_
 use Hamming distance (256 bits, ISCC 64) and the PhotoDNA approximation uses Euclidean distance, so
 distances must not be compared between methods.
 
+## Alignment of SAGI-D references and edits (training pairs)
+- Script: `scripts/check_alignment.py`. Table: `outputs/checks/alignment_sagid_train.csv`. Data: 300
+  random training pairs from the partial manifest. 299 had enough unedited area to measure.
+- Measured at 256x256, where one cell of the 8x8 map is 32 pixels. The edited area is blanked first.
+- Control: a known shift of 12 px was found within 1 px in 0.913 of the pairs (median found 11.98), so
+  the method is reliable for most pairs but not for all.
+
+| | Spliced (sp) | Fully regenerated (fr) |
+|---|---|---|
+| Pairs | 150 | 149 |
+| Shift, median / 95th percentile / maximum (px) | 0.003 / 0.014 / 0.029 | 0.052 / 1.301 / 1.974 |
+| Pairs shifted by more than 4 px | 0 | 0 |
+| Difference outside the mask, median (0-255) | 0.179 | 7.811 |
+| Same, against a different photo, median | 74.386 | 72.349 |
+
+No pair differed from its reference as much as from the different photo. Fully regenerated edits also
+change pixels outside the mask, so their masks show the intended edit and not every changed pixel.
+
 ## Preliminary control: can size or sharpness alone separate edits from benign variants?
 - Script: `scripts/check_shortcuts.py --manifest data/manifest_partial.parquet`. Table:
   `outputs/checks/shortcuts_manifest_partial.csv`. **Partial data; to be repeated on the final manifest.**

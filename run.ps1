@@ -92,6 +92,7 @@ if ($Stage -eq 'stage2') {
     Invoke-Step 'train_median_rule' 'train.py' @('--run', 'median_rule', '--labels', 'data/labeled_median.parquet')
     Invoke-Step 'eval_median_rule' 'evaluate.py' @('--run', 'median_rule', '--labels', 'data/labeled_median.parquet')
     Invoke-Step 'figures' 'make_figures.py' @('--run', 'main')
+    Invoke-Step 'summary' 'summarise_results.py'
     Write-Output 'stage 2 finished.'
     exit 0
 }

@@ -179,6 +179,12 @@ No cut-off on this score separates the two groups completely. The labels are the
   black shapes, so the cut-off was moved to 80%. This used TGIF2 **test** images, but no model had been
   evaluated on them. Edits that fail in another way are not found by this rule.
 
+## Alignment check (step 4 of the size risk)
+Done on 300 SAGI-D training pairs (see `RESULTS.md`). The largest shift was 1.97 px, where one map cell is
+32 px, so no pair is removed. Fully regenerated edits also change the area outside their mask (median
+difference 7.8, against 0.2 for spliced edits). This affects the localization, size and sharpness
+results. The check used partial data and no test pairs.
+
 ## Overlap between datasets
 - `is_mlph/data/sources.py` gives each photo one id in all datasets. SAGI-D has no photo in two splits,
   even when the RAISE `_Q<number>` suffix is ignored.
