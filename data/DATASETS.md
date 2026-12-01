@@ -44,6 +44,12 @@ Made in this project from SAGI-D photos with `stabilityai/sd-vae-ft-mse`: one fu
 one copy that is changed only inside a real edit's mask. There is no prompt and no deliberate edit, but
 fine details such as small text can change. Check the model's own licence before sharing these images.
 
+## Phase 8 images
+`data/diffusion/` has 236 edits of 60 SAGI-D test photos, made in this project with
+`stable-diffusion-v1-5/stable-diffusion-inpainting` (licence creativeml-openrail-m) and real SAGI-D
+masks and prompts. They are used only in the Phase 8 test and never for training. Some show people,
+including a child. Check the licence and the content before sharing any of them.
+
 ## Removed files
 After all 4,428 extracted images were opened and checked, the 6 MagicBrush and 7 OpenSDI parquet files
 (6.57 GB) were removed. `download_magicbrush.py` and `check_opensdi_pairs.py` can download them again.

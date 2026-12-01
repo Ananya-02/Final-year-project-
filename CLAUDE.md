@@ -22,13 +22,14 @@ and must be labelled that way, even if it is chosen on validation data. A new cl
 have not been evaluated. Never pick an ablation as the new main model because of its test score. The main
 results stay in the report. See the end of `DECISIONS.md`.
 
-## Status: stages 1 and 2 are done
+## Status: stages 1 and 2 and Phase 8 are done
 Stage 2 ended on 2026-12-01 at 17:15 with all 34 steps at exit 0. The log copies are in
 `logs/stage2_final/`. `RESULTS.md` has no missing parts, all 226 tests passed, and the figures were
-looked at. Do not run stage 2 again unless the user asks. Phase 8 is the only step left to run (see
-`TASKS.md` and `logs/diffusion_*.log`). After it, update the documents and the summary PDF
-(`scripts/make_summary_pdf.py`, check its text). Do not put `localization_examples.png` in a report
-without asking the user, because it shows a child's face.
+looked at. Phase 8 ended at 19:12 (`logs/diffusion_*.log`), and its results are in `RESULTS.md`. Do not run
+stage 2 or Phase 8 again unless the user asks. No planned run is left. The open items need the user
+(DISC21 licence, label check, own images). After any new result, update the documents and the summary
+PDF (`scripts/make_summary_pdf.py`, check its text). Do not put `localization_examples.png` in a report
+without asking the user, because it shows a child's face. Some Phase 8 images show one too.
 
 ### If stage 2 ever has to be run again and it stops
 1. Check that nothing is running: look for python.exe and run.ps1 processes of this project.
@@ -37,12 +38,12 @@ without asking the user, because it shows a child's face.
    reused, but the evaluations run again. Do not run stage 1 or the downloads again.
 4. Look at every failure notice straight away.
 
-### After stage 2
+### After any new run
 - Run all tests, look at every figure, and check the AUTO block of `RESULTS.md` and any sharpness warning.
 - Report weak results plainly. Read `all_edits.csv`, because the main tables leave out ambiguous edits
   (64.6% of the TGIF2 edits).
-- Phase 8 (`scripts/diffusion_attack.py time`, then `generate` and `score`) only if everything else
-  worked. Check disk space first, because the model adds about 2.7 GB.
+- Phase 8 reuses photos from the main test, so it is not a test on new photos. Do not compare it
+  directly with the main hardest-of-N test.
 
 ### Keep in mind
 - Never run two copies of one script. Never use test results to choose settings.

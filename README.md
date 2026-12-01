@@ -106,8 +106,8 @@ picks different photos and gives different values.
   `DECISIONS.md`). Other kinds of failed edits are not removed. VAE copies are not checked by this rule.
 - **Shortcuts:** edits can differ from benign copies in size and sharpness. This is measured and reduced,
   but not removed. MagicBrush turn 1 may also contain a watermark cue.
-- **Attacker:** it picks from real edits (SAGI-D N is at most 4, TGIF2 at most 9 per photo) and does not
-  generate new ones. The base paper aimed for 16 variants per image. Many SAGI-D photos have one edit,
+- **Attacker:** the main test picks from existing edits (SAGI-D N is at most 4, TGIF2 at most 9 per
+  photo). Only the small Phase 8 test makes new ones. The base paper aimed for 16 variants per image. Many SAGI-D photos have one edit,
   so there is nothing to choose from.
 - **White-box:** only Variant A (PGD on pixels at 224x224, at most 30 images) is included. Variant B,
   which optimises diffusion latents through the decoder, is not feasible on this CPU and is future work.
@@ -120,4 +120,7 @@ picks different photos and gives different values.
 - **Object branch:** it uses token clusters for every image. MobileSAM was not used, so there is no
   comparison with SAM masks.
 - **DISC21:** the licence is not verified. See `data/DATASETS.md`.
-- **Optional diffusion attacker (Phase 8):** not run so far. See `TASKS.md`.
+- **Optional diffusion attacker (Phase 8):** run on 60 SAGI-D test photos that were already used in the
+  main test, with 196 semantic edits from 58 photos. It reuses real masks (mostly large) and prompts,
+  does not steer the generation, has no new unedited or harmless images, and does not include
+  MADPHash-lite. On the hardest edits, IS-MLPH misses as many photos as DINOv2 CLS signs. See `RESULTS.md`.

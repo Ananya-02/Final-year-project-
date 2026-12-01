@@ -236,6 +236,11 @@ Written before any test image was made. It runs only after everything else works
 - Thresholds and tau are read from the saved files. For each method, the attacker picks the image with
   the lowest score. It does not steer the generation, so this is weaker than an attack that optimises
   the latents.
+- **How it ran (2026-12-01, after stage 2):** with the settings above, unchanged, on 60 photos x 4
+  seeds. 4 images were blocked and not replaced. The photos had already been used in the main test, so
+  this is not a test on new photos. After the results were seen, only checks and descriptions were
+  added (mask sizes, flagged images below tau, and viewing the missed edits). They are labelled in
+  `RESULTS.md`. Nothing in the method was changed.
 
 ## Final labels, and a separate table for the ambiguous edits
 - Final rule (SAGI-D train only): tau 0.0802 (raw), from 3,322 harmless copies and 2,895 edits.

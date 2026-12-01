@@ -146,6 +146,55 @@ not corrected for multiple testing.
   higher numbers are not an improvement.
 - The best run on the test data was not chosen as a new main model.
 
+## Phase 8: new edits made with Stable Diffusion inpainting (2026-12-01, after stage 2)
+- Script: `scripts/diffusion_attack.py`. Tables: `outputs/diffusion/`. The settings were fixed before any test
+  image was made and were not changed. Thresholds and tau are the saved ones.
+- Timing: 25.9 s for one training photo (limit 240 s). The 240 test images averaged 28.4 s each.
+- Planned: 240 images (60 SAGI-D test photos x 4 seeds). Made: 236. Blocked by the safety checker:
+  4 (from 2 photos), not replaced. Black-filled: 0. Below tau: 40, not counted as semantic edits.
+- **Used: 196 semantic edits from 58 photos** (mean N 3.38, at most 4; 51 photos have at least 2).
+- Evasion means that the score is not above the threshold. "Hardest" takes the lowest score of each photo,
+  separately for each method. Intervals: 95%, 1,000 resamples of photos. Lower is better.
+
+| Method | Evasion, all edits | Evasion, hardest edit per photo |
+|---|---|---|
+| IS-MLPH hash | 12/196 = 0.061 | 8/58 = 0.138 [0.052, 0.241] |
+| IS-MLPH head | 10/196 = 0.051 | 7/58 = 0.121 [0.051, 0.207] |
+| PhotoDNA approximation | 26/196 = 0.133 | 12/58 = 0.207 [0.103, 0.328] |
+| DINOv2 CLS signs | 18/196 = 0.092 | 8/58 = 0.138 [0.069, 0.241] |
+| DINOv2 patch signs | 70/196 = 0.357 | 27/58 = 0.466 [0.345, 0.603] |
+| ISCC | 64/196 = 0.327 | 29/58 = 0.500 [0.362, 0.621] |
+| PDQ | 99/196 = 0.505 | 39/58 = 0.672 [0.552, 0.793] |
+| Blockhash | 101/196 = 0.515 | 38/58 = 0.655 [0.517, 0.776] |
+| rHash | 105/196 = 0.536 | 39/58 = 0.672 [0.534, 0.793] |
+| Sharpness alone | 186/196 = 0.949 | 57/58 = 0.983 [0.948, 1.000] |
+
+The counts, labels and both evasion columns were also recalculated without the project's table code, and
+they match for all 10 methods. The intervals were not recalculated.
+
+**How to read this**
+- The IS-MLPH hash misses 12 of the 196 edits. With the hardest edit, it misses 8 of the 58 photos (the head 7).
+- DINOv2 CLS signs also miss 8 photos, so **there is no advantage over this untrained baseline** on the
+  hardest edits. PhotoDNA approximation misses 12, and its interval overlaps. No paired tests were run here.
+- The methods also differ in their false-alarm rates, so these rates alone do not rank them. This test has
+  no new unedited or harmless images, so it does not measure false alarms.
+- The 8 photos missed by the hash were viewed (lowest-score edit of each). All show a visible change,
+  such as a replaced object or a person missing from a window. Two are mainly changes to the sky.
+
+**Limits**
+- The sample is small, and the photos were already used in the main test. This is **not** a test on new photos.
+- It reuses real SAGI-D masks and prompts. The median mask covers 35.4% of the photo, and 50 of the 60
+  masks cover more than 15%. Small edits are therefore hardly tested.
+- Images are made at 384x384 and resized, so texture changes inside the mask may help detection. The
+  sharpness baseline misses almost all edits, but it does not rule out other texture clues.
+- Dropping edits below tau can make the test easier. Of those 40 images, the hash flags 27, the head 26,
+  PhotoDNA approximation 25 and DINOv2 CLS signs 18. They are ambiguous, not harmless, so these are not
+  false-alarm rates. These counts, the mask sizes and the viewing were added after the results were seen.
+- The attacker only picks by score and does not steer the generation. One model was used with few steps.
+  Good results here do not show resistance to attacks: the white-box attack still succeeds.
+- MADPHash-lite was not scored. Do not compare these rates directly with the main hardest-of-N test,
+  because the edits and the number of photos differ.
+
 <!-- AUTO:BEGIN made by scripts/summarise_results.py, do not edit by hand -->
 # Measured results (final data)
 

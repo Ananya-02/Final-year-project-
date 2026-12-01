@@ -259,6 +259,8 @@ if (DIFF / "attacker_main.csv").is_file() and (DIFF / "counts_main.json").is_fil
                  json.loads((DIFF / "counts_main.json").read_text(encoding="utf-8")))
 if new_edits:
     phase8 = "Done"
+    log8 = (ROOT / "logs" / "diffusion_generate.log").read_bytes().replace(b"\0", b"").decode("utf-8", "ignore")
+    speed8 = re.findall(r"([0-9.]+)s per image", log8)[-1]
 elif timing:
     phase8 = (f"One image took {timing['seconds_per_image']:.1f} s. The results were not ready when this PDF "
               "was made")
@@ -398,14 +400,15 @@ table([
      "the median label rule.", f"{len(ready) - 1} of {len(runs) + 1} done"
      + (f". Not finished: {', '.join(waiting)}" if waiting else "")],
     ["7. Reporting", "The code for tables and figures is ready. The summary has no missing parts, all tests "
-     "passed, and all 8 figures were checked by eye.", "Done for stage 2" if finished
+     "passed, and all 8 figures were checked by eye.", "Done" if finished and new_edits
+     else "Done for stage 2" if finished
      else "Waiting for stage 2"],
     ["8. Optional diffusion attack", "Stable Diffusion inpainting on this CPU makes new edits of SAGI-D test "
      "photos, with several versions of each. One training image was timed first.", phase8],
 ], [1.35, 4.4, 1.7], bold_first_col=True)
 p(f"<b>Stage 1</b> prepares the final data, and <b>stage 2</b> trains and tests the models. Stage 2 status: "
   f"<b>{status2}</b>. Failed steps in its current log: <b>{', '.join(failed2) or 'none'}</b>.")
-p("<b>Software tests.</b> All 226 automatic tests passed after stage 2. They check that the code works as "
+p("<b>Software tests.</b> All 226 automatic tests passed after the last run. They check that the code works as "
   "intended, but not that the research results are strong.")
 p("<b>Computer.</b> Windows 11, Intel i7-13700, 15.7 GB RAM, no GPU. DINOv2 was therefore kept frozen, and "
   "only the small hash network and decision head were trained. The datasets are limited subsets.")
@@ -841,10 +844,27 @@ if new_edits:
               f"{pct(tab8.loc[m, 'evasion_hardest'])} [{pct(tab8.loc[m, 'evasion_hardest_low'])}, "
               f"{pct(tab8.loc[m, 'evasion_hardest_high'])}]"] for m in order if m in tab8.index],
           [1.6, 0.8, 1.3, 1.3, 2.4], bold_first_col=True)
-    p("Lower is better. The sample is small, so the intervals are wide. MADPHash-lite was not included in "
-      "this test. These photos were already used in the main test, so this is <b>not</b> a test on "
-      "new photos. The new edits reuse real SAGI-D masks and prompts, so their results should not be compared "
-      "directly with section 8.6.")
+    k8 = c8["photos_with_semantic_edits"]
+    miss8 = {m: round(tab8.loc[m, "evasion_hardest"] * k8) for m in tab8.index}
+    p(f"Lower is better. <b>With the hardest edit of each photo, the IS-MLPH hash misses {miss8[ours]} of the {k8} "
+      f"photos and the head misses {miss8['head_score']}.</b> DINOv2 CLS signs miss {miss8['dino_cls_sign']}, and the "
+      f"PhotoDNA approximation misses {miss8['photodna_approx']}. The hash therefore has <b>no advantage over "
+      "DINOv2 CLS signs</b> on the hardest edits. Its interval also overlaps the PhotoDNA approximation's. "
+      "No paired tests were run here.")
+    bullets(
+        "<b>Not new photos:</b> these photos were already used in the main test. The sample is also small, so "
+        "the intervals are wide.",
+        "<b>Mostly large edits:</b> the test reuses real SAGI-D masks and prompts. The median mask covers 35.4% of "
+        "the photo, and 50 of the 60 masks cover more than 15%. Small edits are hardly tested.",
+        "<b>No false-alarm test:</b> there are no new unedited or harmless images here. The methods have "
+        "different false-alarm rates, so these evasion rates alone do not rank them.",
+        "<b>Possible texture clue:</b> images are made at a low resolution and resized. Sharpness alone misses "
+        "almost all the edits, but other texture clues are not ruled out.",
+        "<b>Left out:</b> edits below τ, which can make the test easier, and MADPHash-lite, which was not scored.",
+        "<b>Not proof of security:</b> one model was used, and the attacker does not steer it. The white-box "
+        "attack in section 8 still succeeds. Do not compare these rates directly with section 8.6.")
+    p(f"<b>Time:</b> the images took {speed8} seconds each on average, about "
+      f"{float(speed8) * c8['images_planned'] / 3600:.1f} hours in total.")
 else:
     p(f"<b>Status:</b> {phase8}. There are no results in this PDF yet.")
 
@@ -970,8 +990,8 @@ bullets(
     "<b>Attacks:</b> the main hardest-of-N test uses only existing edits (at most 4 in SAGI-D and 9 in "
     "TGIF2). Phase 8 is small, reuses real masks and prompts, and does not steer the generation. Only one "
     "kind of white-box attack was tested.",
-    "<b>Licences:</b> the DISC21 licence is not verified. Check the VAE's licence before sharing "
-    "images made with it.")
+    "<b>Licences:</b> the DISC21 licence is not verified. Check the licences of the VAE and the Stable "
+    "Diffusion inpainting model before sharing images made with them.")
 
 # ---------- 13 ----------
 h1("13. What is left, and how long it may take")
@@ -1065,7 +1085,7 @@ table([
     ["outputs/eval/main/", "Saved results used in section 8"],
     ["outputs/figures/", "The 8 final figures. localization_examples.png shows a child's face, so do not "
      "put it in a report without checking with your supervisor"],
-    ["outputs/diffusion/", "Phase 8 timing, and its results when they are ready"],
+    ["outputs/diffusion/", "Phase 8 timing and results"],
     ["outputs/checks/", "Data checks and label sheets"],
     ["logs/", "Logs from each step"],
 ], [1.8, 5], bold_first_col=True)

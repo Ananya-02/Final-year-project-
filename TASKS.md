@@ -50,7 +50,7 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Figure code, with the layout checked on made-up data
 - [x] Results tables are made from the saved files (`scripts/summarise_results.py`, last step of stage 2)
 - [x] Summary PDF script (`scripts/make_summary_pdf.py`) and a first PDF, made before stage 2 ended
-- [ ] Summary PDF made again from the final results
+- [x] Summary PDF made again from the final results, including Phase 8
 - [x] Final figures: all 8 looked at, labels and headings fixed, made again
 - [x] `RESULTS.md` with all measured values (no missing parts) and how to read them
 - [x] All tests after stage 2: 226 passed
@@ -60,4 +60,6 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Timed one training photo: 25.9 s (limit 240 s), so 60 photos x 4 seeds fit
 - [x] First 20 images checked (files, sizes, inside and outside the mask, black fill) and 10 of them viewed.
       No hash scores were calculated and no settings were changed.
-- [ ] All 240 images, scores, then the results in `RESULTS.md`, `README.md` and the summary PDF
+- [x] All 240 images processed (236 made, 4 blocked) and scored. The evasion rates and counts were
+      recalculated separately and match.
+- [x] Results and limits in `RESULTS.md`, `README.md` and the summary PDF
