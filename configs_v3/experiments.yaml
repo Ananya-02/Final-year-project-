@@ -1,0 +1,35 @@
+# Every v3 run, fixed before any v3 model was trained. The screening runs use seed 2522 and validation only.
+# The final design is then trained with all seeds. Test data plays no part in any choice.
+seeds: [2522, 11, 77]
+
+base:
+  model: {grid: 16, cell_bits: 4, mixer: conv, rich_head: true}
+  train: {epochs: 12}
+
+# hash sizes and grids. The 640-bit runs have the same size as v2, and 2048 bits matches MADPHash-lite.
+sizes:
+  g8_640: {model: {grid: 8, cell_bits: 8, top_fraction: 0.05}}
+  g16_640: {model: {cell_bits: 2}}
+  g16_1152: {}
+  g16_2048: {model: {cell_bits: 7, global_bits: 256}}
+
+# one change at a time, compared with g16_1152
+changes:
+  no_mixer: {model: {mixer: none}}
+  attention: {model: {mixer: attention}}
+  simple_head: {model: {rich_head: false}}
+  v2_score_weights: {model: {top_fraction: 0.1, global_weight: 0.5}}
+  no_rank: {train: {weights: {rank: 0.0}}}
+  no_made_up: {train: {drop_recipes: [made]}}
+  no_processed_edits: {train: {drop_recipes: ["edit+"]}}
+  no_taesd: {train: {drop_recipes: [ai]}}
+  feature_attack: {train: {feature_attack: 0.25}}
+
+# the model never sees one source in training, and its validation edits show how well it works on it.
+# Made-up edits are stored under the dataset of their photo, but their objects come from PIPE photos. The
+# runs without PIPE therefore leave out all made-up edits, so that no PIPE object is seen in training.
+unseen_source:
+  only_sagid: {train: {drop_datasets: [pipe, ultraedit], drop_recipes: [made]}}
+  without_pipe: {train: {drop_datasets: [pipe], drop_recipes: [made]}}
+  without_ultraedit: {train: {drop_datasets: [ultraedit]}}
+  without_sagid: {train: {drop_datasets: [sagi_d]}}
