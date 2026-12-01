@@ -87,3 +87,13 @@ All v3 code is in `is_mlph_v3/` and `scripts_v3/`. Its results go to `outputs/v3
 - **Are the new tests really new?** `clean_tests.py` also compares the new test photos with every v2 photo and
   with each other. A match by id or image leaves the new test. A match with a v2 training or validation
   photo also leaves it, because it would give v2 an unfair advantage. The downloaded files stay as they are.
+- **Result of that check:** 8 photos left the new tests. 3 HumanEdit photos were second copies, saved as
+  `(1)` and `(2)`. 3 photos match v2 training or validation photos, and 2 match old test photos. Left: FragFake
+  250 photos (1,000 edits), HumanEdit 895 photos and edits, SAGI-D 447 photos (500 edits). The new and
+  old tests share no photo ids.
+- **Final evaluation rules:** `is_mlph_v3/compare.py` fits thresholds and the map cut-off on validation images
+  only. `score_others.py` refuses test images until `docs_v3/FROZEN.md` exists, and the final evaluation will
+  also check that it is committed and unchanged. Paired intervals resample whole photos. They are not corrected
+  for the number of comparisons and do not cover differences between training runs, so each seed is shown too.
+- **Feature limit:** the estimate for all stored features is now about 13 GB, so the limit of 12 GB
+  becomes 14 GB. D: had 449 GB free.

@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.baselines.madphash_lite import MadpHashLite, to_batch  # noqa: E402
 from is_mlph.baselines.scoring import BITS, PhotoScorer  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
+from is_mlph.training import PairTable, predict  # noqa: E402
 from is_mlph_v3.recipes import Job, Maker, TinyRoundTrip  # noqa: E402
 from scripts.evaluate_extra import Scorer  # noqa: E402
 from scripts_v3.extract import FIELDS, TAESD_REVISION  # noqa: E402
@@ -43,10 +44,15 @@ class Others:
 
     @torch.no_grad()
     def score(self, images: list) -> pd.DataFrame:
-        """images: the canonical reference first, then the queries. One row per query."""
+        """images: the canonical reference first, then the queries. One row per query.
+
+        v2_map holds v2's 8x8 edit map as 64 bytes (0 to 255 for 0 to 1), for the localization comparison.
+        """
         tokens = self.v2.tokens(images)
-        n = len(images) - 1
-        ours = self.v2.ours(self.v2.compact(tokens), np.arange(1, n + 1), np.zeros(n, int))
+        n, grid = len(images) - 1, self.v2.net.cfg.grid
+        table = PairTable(self.v2.compact(tokens), np.arange(1, n + 1), np.zeros(n, int), np.zeros(n, int),
+                          np.zeros(n, np.float32), np.zeros((n, grid, grid), np.float32), pd.DataFrame())
+        ours = predict(self.v2.net, self.v2.head, table, self.v2.lc)      # the same steps as Scorer.ours
         base = PhotoScorer(images[0], tokens[0])
         with ThreadPoolExecutor(4) as pool:
             rows = list(pool.map(lambda k: base.score(images[k], tokens[k]), range(1, n + 1)))
@@ -54,7 +60,8 @@ class Others:
         out = pd.DataFrame(rows)
         out["v2_hash"], out["v2_head"] = ours["hash_score"], ours["head_score"]
         out["madphash_lite"] = (h[1:] - h[:1]).norm(dim=1).numpy()
-        return out[METHODS]
+        out["v2_map"] = [np.round(m * 255).astype(np.uint8).tobytes() for m in ours["loc_prob"]]
+        return out[[*METHODS, "v2_map"]]
 
 
 def photo_images(group: pd.DataFrame, models: dict) -> tuple[list[str], list]:

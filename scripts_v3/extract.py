@@ -28,7 +28,7 @@ FIELDS = ("image_id", "recipe", "query_path", "mask_path", "mask_kind", "donor_p
           "donor_mask_kind")
 TAESD_REVISION = "614f76814bbe30edbe2e627ace1c2234c81a2c0e"
 MIN_FREE_GB = 1.2
-MAX_STORE_GB = 12.0
+MAX_STORE_GB = 14.0
 SHARD = 256
 
 
