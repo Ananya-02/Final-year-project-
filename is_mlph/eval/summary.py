@@ -160,9 +160,8 @@ def build(root: Path, runs: list[str], main: str = "main", n_boot: int = 1000) -
         counts = t["IS-MLPH hash score is"].value_counts().to_dict()
         return ("IS-MLPH hash score minus each baseline. **Every** baseline is listed, so none is picked by its "
                 "result. This table was added after the main test results had been seen. Intervals are not "
-                f"corrected for the number of comparisons. Verdicts: `{json.dumps(counts)}`.
-
-{markdown(t)}")
+                f"corrected for the number of comparisons. Verdicts: `{json.dumps(counts)}`.\n\n"
+                f"{markdown(t)}")
 
     part("Same pairs: IS-MLPH hash score against every baseline", base / main / "scores.parquet", versus_all)
 
