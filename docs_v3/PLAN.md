@@ -97,3 +97,39 @@ All v3 code is in `is_mlph_v3/` and `scripts_v3/`. Its results go to `outputs/v3
   for the number of comparisons and do not cover differences between training runs, so each seed is shown too.
 - **Feature limit:** the estimate for all stored features is now about 13 GB, so the limit of 12 GB
   becomes 14 GB. D: had 449 GB free.
+
+
+## How the final design is chosen (2026-12-02, after feature extraction and before the first training run)
+Only validation numbers are used, at each run's best epoch. The main number is `head_selection`: the mean
+over the datasets of the TPR on real edits. Its threshold allows at most 1% false alarms on all benign
+validation images, including the strong changes (blur 2, resize 25%, crops, noise, JPEG 40).
+1. **Noise:** `g16_1152` is trained with all three seeds (2522, 11, 77). This gives the range of the base
+   model. The other runs use seed 2522, so a smaller difference than this range is not treated as real.
+2. **A change is adopted only if** its `head_selection` is above the **highest** of the three base seeds, its
+   false-alarm rate on harmless copies is not above the **highest** base seed, and its IoU is not below the
+   **lowest** base seed. Every other change is only reported.
+3. **`feature_attack` has another rule,** because it is there for robustness. It is adopted only if the pixel
+   attack on validation edits succeeds clearly less often than on the base model (same edits, 95% paired
+   interval below 0), and all three numbers stay within or better than the base range.
+4. **Two final models, whose sizes are always reported:** the better of `g8_640` and `g16_640` by
+   `head_selection` (for v2, also 640 bits), and `g16_2048` (for MADPHash-lite, also 2,048 bits).
+5. If changes are adopted, they are put together and trained at both sizes with seed 2522. At each size, the
+   combination is kept only if its `head_selection` is higher than that of the same size without changes.
+6. Both final models are trained with all three seeds, and every seed is reported. No seed is picked.
+7. The main score of a final model (hash or head) is the one with the higher mean validation selection over
+   its seeds. Both are reported.
+8. The `unseen_source` runs show how well the method works on a source it has not seen. They do not choose
+   the design. Each one is compared with `g16_1152` on the validation photos of the source left out. These
+   photos also help to choose the epoch and threshold, so this is not a test on completely unseen data.
+
+**Corrections and limits (also 2026-12-02, before training):**
+- FragFake results are given **for all edits only**. The CLIP limit (tau) comes from mask crops, and FragFake
+  has no masks, so the limit cannot be used there. This replaces the earlier sentence about it.
+- The validation images do not include v2's `size_match` variant, but both tests do. Thresholds are fitted
+  the same way for every method, and the false-alarm rate on `size_match` is reported separately.
+- White-box attacks: in a 2-edit trial on an almost untrained model, the head attack hardly changed v3's
+  score. Before any robustness result is used, stronger attacks are added (smooth codes instead of the sign
+  step, and hash and head together). An edit counts as missed if **any** attack works, and every attack must be
+  shown to lower its own target. Weak gradients must not look like robustness.
+- Timing with nothing else running: 0.92 s per step with 15 threads for `g16_1152`. Three runs at once were
+  only about 12% faster, so runs are trained one at a time. No run of the fixed list is left out.
