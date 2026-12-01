@@ -20,5 +20,6 @@ psutil
 pytest
 requests
 pypdf
+reportlab
 kagglehub
 diffusers
