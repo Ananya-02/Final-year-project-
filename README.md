@@ -28,8 +28,8 @@ Base paper: M. Steinebach and Y. Yannikos, "Robust Hashing Meets Inpainting", AR
 The plan called the lower half of the SAGI-D edits (by CLIP score) "harmless". Looking at training
 examples showed real content changes in that half, such as a removed car. Harmless examples are now VAE
 copies, the cut-off comes from the SAGI-D training copies, and edits below it are left out as ambiguous.
-The median-rule label is stored in a separate column. Its results still have to be computed. See
-`DECISIONS.md`.
+The median rule is run separately, with its own labels, model and evaluation (`median_rule`). Its pairs
+are labelled differently, so its row must not be compared directly with the others. See `DECISIONS.md`.
 
 ## Set up (Windows PowerShell, Python 3.12, no GPU)
 ```powershell
@@ -92,6 +92,10 @@ picks different photos and gives different values.
 - **Labels:** CLIP scores are not human labels. Ambiguous edits are left out, which can make the test
   easier than real use. VAE copies are a narrow kind of harmless regeneration, and they can change
   fine details such as small text.
+- **Masks:** fully regenerated SAGI-D edits also change pixels outside the mask. Their mask shows the
+  intended edit and not every changed pixel, which affects the localization results.
+- **Failed edits:** edits whose masked area is simply black are removed with a pixel rule (see
+  `DECISIONS.md`). Other kinds of failed edits are not removed. VAE copies are not checked by this rule.
 - **Shortcuts:** edits can differ from benign copies in size and sharpness. This is measured and reduced,
   but not removed. MagicBrush turn 1 may also contain a watermark cue.
 - **Attacker:** it picks from real edits (SAGI-D N is at most 4, TGIF2 at most 9 per photo) and does not
@@ -102,8 +106,9 @@ picks different photos and gives different values.
 - **Generators:** OpenSDI and TGIF2 contain only FLUX edits here. Results on them do not show how well the
   method works across generators in general.
 - **Baselines:** NeuralHash is not available, because no legitimate model files were provided.
-  MADPHash-lite has not been implemented. The PhotoDNA baseline is an approximation and not Microsoft's
-  algorithm. ISCC follows the base paper's description and is not `iscc-core`.
+  MADPHash-lite is a reduced reimplementation from a short description. The original paper and code
+  were not checked, its settings are not tuned, and it stores 2048 bits. It says nothing about the
+  published MADPHash. The PhotoDNA baseline is an approximation and not Microsoft's algorithm. ISCC follows the base paper's description and is not `iscc-core`.
 - **Object branch:** it uses token clusters for every image. MobileSAM was not used, so there is no
   comparison with SAM masks.
 - **DISC21:** the licence is not verified. See `data/DATASETS.md`.

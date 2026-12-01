@@ -19,7 +19,7 @@ A ticked box means the step is finished. Code that is written but has not run on
 
 ## Phase 1: caches and labels
 - [x] Feature cache, token clusters, CLIP deltas and label rule: code and tests
-- [ ] Harmless VAE copies (`logs/make_harmless.log`)
+- [x] Harmless VAE copies: all 2,373 photos, 0 problems (`logs/make_harmless.log`)
 - [x] Trial of features, CLIP, labels and 2 training epochs on partial data; partial label sheets viewed
 - [x] Practice run of the evaluation scripts on validation photos (`logs/practice_run.log`): all 5 steps
       passed. Its scores are not results. White-box now also reports the smooth distance it lowers.
@@ -35,13 +35,13 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Scoring code: 5 classical hashes, 2 DINOv2 sign hashes, sharpness
 - [ ] Final baseline scores (stage 1)
 - [x] NeuralHash: not available, recorded
-- [ ] MADPHash-lite (optional)
+- [ ] MADPHash-lite (optional, reduced reimplementation): code done, training and scores in stage 2
 
 ## Phases 5 and 6: evaluation and ablations (stage 2)
 - [x] Code and tests: detection, area, hardest-of-N, localization, robustness, distractors, white-box
 - [ ] Results of the main model
 - [ ] 7 ablations, the 16-bit cell run and 3 other hash sizes
-- [ ] Sensitivity check with the median label rule (not written yet)
+- [ ] Sensitivity check with the median label rule (code and tests done, run in stage 2)
 
 ## Phase 7: reporting
 - [x] Figure code, with the layout checked on made-up data
