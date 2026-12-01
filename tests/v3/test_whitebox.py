@@ -72,3 +72,25 @@ def test_v2_attack_uses_both_targets_and_changes_the_objective():
         grad, = torch.autograd.grad(model.objective(fixed, target)(x), x)
         assert torch.isfinite(grad).all() and grad.abs().sum() > 0
     assert set(model.exact(ref, query)) == set(wb.SCORES)
+
+
+def test_final_attacks_use_the_frozen_thresholds_and_models(monkeypatch):
+    from scripts_v3 import predict
+
+    frozen = {"cuts": {"all_benign": {"v2_hash": 0.1, "v2_head": 0.2, "r__hash": 0.3, "r__head": 0.4}}}
+    checked = []
+    monkeypatch.setattr(wb, "require_frozen", lambda: frozen)
+    monkeypatch.setattr(predict, "check_models", lambda runs, f: checked.append((runs, f)))
+    assert wb.final_cuts(["r"]) == {"v2": {"hash": 0.1, "head": 0.2}, "r": {"hash": 0.3, "head": 0.4}}
+    assert checked == [(["r"], frozen)]
+
+
+def test_validation_thresholds_have_the_layout_the_attack_needs():
+    from scripts_v3.val_cuts import cuts_for
+
+    frame = pd.DataFrame({"split": "val", "label": "benign",
+                          **{c: range(200) for c in ("v2_hash", "v2_head", "r__hash", "r__head")}})
+    cuts = cuts_for(frame, ["r"])
+    assert set(cuts) == {"v2", "r"} and cuts["r"] == {"hash": 197.0, "head": 197.0}
+    with pytest.raises(ValueError):
+        cuts_for(frame.assign(split="new_test"), ["r"])

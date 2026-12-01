@@ -178,6 +178,16 @@ def moved(res: pd.DataFrame) -> pd.DataFrame:
         mean_drop=("drop", "mean"), lowered=("lowered", "mean")).reset_index()
 
 
+def final_cuts(runs: list[str]) -> dict:
+    """The frozen main thresholds, after checking that the design is frozen and the model files are the same."""
+    from scripts_v3.predict import check_models
+
+    frozen = require_frozen()
+    check_models(runs, frozen)
+    cuts = frozen["cuts"]["all_benign"]
+    return {"v2": {s: cuts[f"v2_{s}"] for s in SCORES}, **{r: {s: cuts[f"{r}__{s}"] for s in SCORES} for r in runs}}
+
+
 def choose(split: str, count: int) -> pd.DataFrame:
     """One real edit with a mask from each photo, chosen at random with a fixed seed."""
     if split == "val":
@@ -199,12 +209,14 @@ def main() -> None:
     ap.add_argument("--eps", type=int, nargs="+", default=[2, 4, 8])
     ap.add_argument("--steps", type=int, default=20)
     ap.add_argument("--cuts", default="outputs/v3/thresholds.json",
-                    help="json: {model: {'hash': cut, 'head': cut}}, fitted on validation images")
+                    help="only for --split val: {model: {'hash': cut, 'head': cut}} from val_cuts.py. "
+                         "The final attacks use frozen.json")
     ap.add_argument("--name", required=True)
     ap.add_argument("--threads", type=int, default=15)
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
-    cuts = json.loads((ROOT / args.cuts).read_text(encoding="utf-8"))
+    cuts = final_cuts(args.runs) if args.split == "new" else json.loads(
+        (ROOT / args.cuts).read_text(encoding="utf-8"))
     models = {} if args.no_v2 else {"v2": V2()}
     models.update({run: V3(run) for run in args.runs})
     missing = [m for m in models if m not in cuts]
