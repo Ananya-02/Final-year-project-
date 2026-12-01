@@ -59,3 +59,14 @@ All v3 code is in `is_mlph_v3/` and `scripts_v3/`. Its results go to `outputs/v3
   mask than inside it. UltraEdit is used for detection only.
 - **PIPE masks are used.** In the 10 pairs viewed, they matched the removed object, with little change
   outside. Some masks have another shape than the image, but their relative positions fit.
+
+## Training images (fixed before training)
+- **Image versions** (`is_mlph_v3/augment.py`, `recipes.py`): more kinds of ordinary changes than in v2 (JPEG,
+  WebP, resizing to 25%, crops from any side, blur up to radius 2.2, noise, colour and combinations). Edits
+  also get processed copies, so image quality alone does not show whether an image was edited.
+- **Made-up edits:** real object shapes are pasted, copied inside one photo, or filled with OpenCV. They
+  cover 0.3% to 12% of the image, and about 60% of them are under 3%. Edits with a change too small to see
+  are refused. Half of them get an AI round trip inside the mask, so AI traces alone do not mean "edit".
+- **Harmless AI copies:** SD VAE (as in v2) and TAESD (MIT, revision 614f7681) in training. The SDXL VAE (MIT,
+  revision 6f5909a7) is **kept out of training and tuning**, as a harmless change that the model has not seen.
+- **Ambiguous edits** (below the CLIP limit) are not called harmless or semantic in training.

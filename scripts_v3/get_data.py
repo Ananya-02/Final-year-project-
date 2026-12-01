@@ -303,7 +303,9 @@ def ultraedit(limit: int) -> None:
             rows.append({"dataset": "ultraedit", "source_id": f"ultraedit_{stem[:-2]}",
                          "ref_id": f"ultraedit/{name}_ref", "image_id": f"ultraedit/{name}",
                          "ref_path": paths[0], "query_path": paths[1], "mask_path": paths[2],
-                         "mask_kind": "white", "generator": "sdxl_turbo_region", "edit_type": "region"})
+                         "mask_kind": "white", "generator": "sdxl_turbo_region", "edit_type": "region",
+                         # the dataset's own similarity values, used only to find edits that may have failed
+                         **{k: r.get(k) for k in ("clip_sim_image", "dinov2_sim", "ssim", "edit_prompt")}})
         print(f"{Path(f).name}: {len(rows)}/{want}", flush=True)
         check_space()
         if len(rows) >= want:
