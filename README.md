@@ -89,8 +89,9 @@ picks different photos and gives different values.
 - **Own images:** the 43 originals and 172 inpaintings were not found, so the mid-sem results are not
   reproduced. The base-paper style test uses SAGI-D training photos instead.
 - **Hardware:** CPU only. The backbone is DINOv2 ViT-S at 224x224, and all datasets are capped subsets.
-- **Labels:** CLIP scores are not human labels. Ambiguous edits are left out, which can make the test
-  easier than real use. VAE copies are a narrow kind of harmless regeneration, and they can change
+- **Labels:** CLIP scores are not human labels. Ambiguous edits are left out of training and the main tables,
+  which can make the test easier than real use. Many of those viewed were real edits. 64.6% of the
+  TGIF2 edits are ambiguous. `all_edits.csv` reports them separately and with all real edits. VAE copies are a narrow kind of harmless regeneration, and they can change
   fine details such as small text.
 - **Masks:** fully regenerated SAGI-D edits also change pixels outside the mask. Their mask shows the
   intended edit and not every changed pixel, which affects the localization results.

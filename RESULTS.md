@@ -7,12 +7,14 @@ trained yet, so there are no detection, robustness or localization results.**
 - Reproduction on the user's 43 originals and 172 inpaintings: the images were not found, so it was not
   run. Numbers from the mid-sem slides are not copied here.
 
-## Speed on this PC (i7-13700, CPU only, SAGI-D download running at the same time)
+## Speed on this PC (i7-13700, CPU only; other jobs were running for rows not marked "download finished", except baseline scores)
 | Step | Measured | Data |
 |---|---|---|
 | DINOv2-S/14 at 224, model step only | 13.45 images/s | 20-image smoke test |
 | Full feature extraction (reading, benign variants, model) | 25.32 images/s | 13,573 images, 536.0 s, 0 failures, 0.69 GB RAM at the end |
-
+| Final feature extraction, download finished | 22.96 images/s | 20,330 images, 885.5 s, 0 failures |
+| Final CLIP semantic delta, download finished | 4.54 edits/s | 8,962 edits and harmless copies, 0 problems |
+| Baseline scores | 2,497 photos in 192.4 s | 24,315 pairs |
 | CLIP ViT-B/16 semantic delta | 2.31 edits/s | 20 edits, with feature extraction also running |
 | Stable Diffusion VAE round trip, long side 512 | 5.9 s per image | mean of 3 photos after 1 warm-up photo, lowest free RAM seen between images 6.2 GB |
 | Token clustering (K=6, 4 threads) | 656 images/s | one batch of 20 images, VAE test also running |
@@ -58,40 +60,43 @@ distances must not be compared between methods.
 No pair differed from its reference as much as from the different photo. Fully regenerated edits also
 change pixels outside the mask, so their masks show the intended edit and not every changed pixel.
 
-## Preliminary control: can size or sharpness alone separate edits from benign variants?
-- Script: `scripts/check_shortcuts.py --manifest data/manifest_partial.parquet`. Table:
-  `outputs/checks/shortcuts_manifest_partial.csv`. **Partial data; to be repeated on the final manifest.**
-- 6,418 pairs of 800 references: up to 200 references per group. SAGI-D uses only references
-  that had been downloaded by then, from all of its splits.
+## Control: can size or sharpness alone separate edits from benign variants? (final data)
+- Script: `scripts/check_shortcuts.py`. Table: `outputs/checks/shortcuts_manifest.csv`. Log:
+  `logs/final_shortcuts.log`. These replace the earlier partial-data values.
+- 9,608 pairs of 1,000 references: up to 200 references per set, from all SAGI-D splits. Edits:
+  SAGI-D 315, MagicBrush turn 1 200, MagicBrush later turns 200, OpenSDI 200, TGIF2 1693. This control uses every kind of edit, including ambiguous ones.
 - AUC from a gradient-boosted classifier with 5-fold cross-validation grouped by photo, fitted separately
-  inside each dataset. These classifiers are controls only.
+  inside each set. These classifiers are controls only.
 
 Size after `canonical()`:
 
 | Set | vs 6 earlier variants | vs size_match only | vs all 7 variants |
 |---|---|---|---|
-| SAGI-D | 0.838 | 0.584 | 0.792 |
+| SAGI-D | 0.847 | 0.716 | 0.810 |
 | MagicBrush turn 1 | 0.995 | 0.500 | 0.925 |
 | MagicBrush later turns | 0.667 | 0.565 | 0.652 |
 | OpenSDI | 0.667 | 0.717 | 0.674 |
+| TGIF2 | 0.670 | 1.000 | 0.717 |
 
 Sharpness at 224x224 (log ratio of Laplacian variance, query / reference):
 
 | Set | vs 6 earlier variants | vs size_match only | vs all 7 variants |
 |---|---|---|---|
-| SAGI-D | 0.833 | 0.950 | 0.850 |
+| SAGI-D | 0.853 | 0.916 | 0.861 |
 | MagicBrush turn 1 | 0.932 | 0.987 | 0.940 |
 | MagicBrush later turns | 0.782 | 0.942 | 0.783 |
 | OpenSDI | 0.767 | 0.922 | 0.782 |
+| TGIF2 | 0.736 | 0.684 | 0.705 |
 
 How to read this:
 - The model never receives the width or height (its input is always 224x224), so the size AUC shows a
   possible route for a shortcut, not that the model uses it.
 - Sharpness is visible to the model. Its AUC mixes real content changes with resampling or generator
   traces, and this test cannot separate them. It is high against size_match partly because those
-  variants hardly change sharpness, so any change stands out.
-- Edits with the same size as their reference still get a size_match variant with a different size.
-  That adds a size difference for OpenSDI and later-turn MagicBrush (OpenSDI: 0.717).
-- Median log sharpness ratio of the edits: SAGI-D -0.077, MagicBrush turn 1 -0.165, MagicBrush later
-  turns 0.005, OpenSDI -0.011. The resize_half benign variant is much softer in every set
-  (-0.421 to -0.825).
+  variants hardly change sharpness, except in TGIF2 (below).
+- Edits with the same size as their reference still get a size_match variant with a different size. This
+  adds a size difference for OpenSDI (0.717), TGIF2 (1.000) and later-turn MagicBrush (0.565), so for
+  these sets the size_match size AUC comes from how the variant is made.
+- Median log sharpness ratio of the edits: SAGI-D -0.094, MagicBrush turn 1 -0.165, MagicBrush later
+  turns 0.005, OpenSDI -0.011, TGIF2 -0.021. In TGIF2 the size_match variant is softer than the edits
+  (-0.092). resize_half is much softer in every set (-0.421 to -0.805).
