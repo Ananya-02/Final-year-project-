@@ -39,6 +39,24 @@ def detection_row(df: pd.DataFrame, method: str, threshold: float, n_boot: int =
     return row
 
 
+def all_edits_table(used: pd.DataFrame, left_out: pd.DataFrame, methods: list[str],
+                    thresholds: dict[str, float], n_boot: int = 1000, seed: int = 0) -> pd.DataFrame:
+    """Detection of the edits that the label rule leaves out (ambiguous), and of all real edits.
+
+    Leaving out edits can make the main test easier, so this shows the effect. Ambiguous edits are real
+    AI edits, and some of them hardly change the content. The benign pairs and thresholds do not change.
+    """
+    if not (left_out["label"] == "ambiguous").all():
+        raise ValueError("only ambiguous edits may be added")
+    extra = left_out.assign(label="semantic_edit")
+    views = {"all real edits": pd.concat([used[used["label"].isin(["benign", "semantic_edit"])], extra])}
+    if len(extra):
+        views["ambiguous edits only"] = pd.concat([used[used["label"] == "benign"], extra])
+    return pd.DataFrame([{"edits_used": view, **detection_row(d.reset_index(drop=True), m, thresholds[m],
+                                                              n_boot, seed)}
+                         for view, d in views.items() for m in methods])
+
+
 def area_table(df: pd.DataFrame, methods: list[str], thresholds: dict[str, float]) -> pd.DataFrame:
     """TPR and AUC per edited-area bucket. Benign pairs are the same in every bucket."""
     edits = df[df["label"] == "semantic_edit"]

@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from is_mlph.eval.report import (area_table, attacker_table, detection_row,  # noqa: E402
+from is_mlph.eval.report import (all_edits_table, area_table, attacker_table, detection_row,  # noqa: E402
                                  validation_thresholds)
 
 
@@ -59,3 +59,16 @@ def test_attacker_takes_the_lowest_score_of_each_reference():
     assert row["evasion_hardest"] == pytest.approx(2 / 3)
     assert row["evasion_all_edits"] == 0.5
     assert row["refs_n_2_or_more"] == 1 and row["evasion_hardest_n_2_or_more"] == 1
+
+
+def test_ambiguous_edits_are_added_without_changing_the_negatives():
+    left_out = make([("a", "ambiguous", 0.1, 0.02), ("d", "ambiguous", 0.7, 0.02)])
+    t = all_edits_table(TEST, left_out, ["m"], {"m": 0.5}, 100).set_index("edits_used")
+    assert t.loc["all real edits", "edits"] == 6 and t.loc["ambiguous edits only", "edits"] == 2
+    assert t.loc["all real edits", "tpr"] == pytest.approx(3 / 6)
+    assert t.loc["ambiguous edits only", "tpr"] == 0.5
+    assert (t["n_negatives"] == 2).all() and (t["fpr"] == 0.5).all()   # harmless copies are not added
+    none = all_edits_table(TEST, left_out.iloc[:0], ["m"], {"m": 0.5}, 100)
+    assert none["edits_used"].tolist() == ["all real edits"] and none["edits"].tolist() == [4]
+    with pytest.raises(ValueError, match="ambiguous"):
+        all_edits_table(TEST, TEST, ["m"], {"m": 0.5}, 100)

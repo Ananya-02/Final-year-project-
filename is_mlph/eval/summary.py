@@ -80,7 +80,8 @@ def build(root: Path, runs: list[str], main: str = "main", n_boot: int = 1000) -
                                                           photos=("source_id", "nunique")).reset_index()
         rule = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         return (f"Label rule (from SAGI-D train only): `{json.dumps(rule)}`. Ambiguous edits are not used "
-                f"for training, tuning or scores.\n\n{markdown(t)}")
+                f"for training, tuning or the main tables. They have their own table below.\n\n"
+                f"{markdown(t)}")
 
     part("Labelled pairs", root / "data" / "labeled.parquet", labels)
 
@@ -108,6 +109,18 @@ def build(root: Path, runs: list[str], main: str = "main", n_boot: int = 1000) -
                 "test set can therefore differ from 1%.\n\n" + "\n\n".join(text))
 
     part("Detection of semantic edits", base / main / "detection.csv", detection)
+
+    def all_edits(path):
+        df, text = pd.read_csv(path), []
+        for (name, used), d in df.groupby(["set", "edits_used"], sort=False):
+            text.append(f"### {name}: {used}\n{int(d.iloc[0]['edits'])} edits.\n\n"
+                        + markdown(detection_table(d.assign(bits=np.nan)).drop(columns="Bits")))
+        return ("The label rule leaves out ambiguous edits, which can make the main tables look easier than "
+                "real use. Ambiguous edits are real AI edits, some with large changes and some with hardly "
+                "any. Negatives are all benign variants, and the thresholds are the same as above.\n\n"
+                + "\n\n".join(text))
+
+    part("Including the ambiguous edits", base / main / "all_edits.csv", all_edits)
 
     def versus_sharpness(path):
         df, rows = pd.read_parquet(path), []

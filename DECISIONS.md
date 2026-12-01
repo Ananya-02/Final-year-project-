@@ -236,3 +236,19 @@ Written before any test image was made. It runs only after everything else works
 - Thresholds and tau are read from the saved files. For each method, the attacker picks the image with
   the lowest score. It does not steer the generation, so this is weaker than an attack that optimises
   the latents.
+
+## Final labels, and a separate table for the ambiguous edits
+- Final rule (SAGI-D train only): tau 0.0802 (raw), from 3,322 harmless copies and 2,895 edits.
+- I looked at all six label sheets (72 training examples). What I saw is in `data/labels_checked.txt`,
+  which is not in git. All 24 semantic examples showed a visible change. The 12 random harmless copies
+  kept their main content. The 12 with the highest scores had smeared small faces or garbled text. Many
+  of the 24 ambiguous examples were real edits, such as a removed child. Claude looked at the sheets,
+  and no person has checked them. tau and the rule were not changed afterwards.
+- Ambiguous share of the edits: SAGI-D train 22.4%, val 23.7%, test 25.0%, MagicBrush 21.6%, OpenSDI
+  28.4%, **TGIF2 64.6%** (segm 79.9%, bbox 59.8%, random 53.4%). In TGIF2, the main tables therefore
+  cover only 992 of the 2,803 edits. Every edit has a CLIP score, so none was left out for lack of one.
+- Leaving out edits can make the test easier. Before any model was trained on the final data or tested
+  on final test data, `evaluate.py` got an extra table (`all_edits.csv`): detection of the ambiguous
+  edits only and of all real edits, for every method, with the same negatives and thresholds. Training,
+  thresholds and the main tables did not change. On the practice data (validation photos), the IS-MLPH
+  scores and the detection table were identical before and after this change.

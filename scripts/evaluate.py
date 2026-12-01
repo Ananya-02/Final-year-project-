@@ -23,8 +23,8 @@ from is_mlph.baselines.scoring import BITS, NOT_AVAILABLE  # noqa: E402
 from is_mlph.data.compact import load_compact  # noqa: E402
 from is_mlph.data.feature_cache import FeatureCache  # noqa: E402
 from is_mlph.eval.metrics import localization_scores  # noqa: E402
-from is_mlph.eval.report import (area_table, attacker_table, detection_row,  # noqa: E402
-                                 validation_thresholds)
+from is_mlph.eval.report import (all_edits_table, area_table, attacker_table,  # noqa: E402
+                                 detection_row, validation_thresholds)
 from is_mlph.training import LABELS, SEMANTIC, PairTable, build_models, loss_config, predict  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
 
@@ -54,6 +54,28 @@ def run_model(df: pd.DataFrame, net, head, lc, load, grids) -> tuple[pd.DataFram
         maps.append(pred["loc_prob"])
         targets.append(table.target)
     return pd.concat(frames, ignore_index=True), np.concatenate(maps), np.concatenate(targets)
+
+
+def score_ambiguous(df: pd.DataFrame, net, head, lc, load) -> pd.DataFrame:
+    """IS-MLPH scores for the edits that the label rule leaves out.
+
+    The scores use only the two images. The class needed by PairTable is a placeholder with an empty
+    mask, and it is removed afterwards.
+    """
+    edits = df[df["label"] == "ambiguous"]
+    if edits.empty:
+        return edits.assign(**{m: 0.0 for m in OURS})
+    out, _, _ = run_model(edits.assign(label="harmless_regen"), net, head, lc, load, {})
+    return out.drop(columns=["class", "predicted_class"]).assign(label="ambiguous")
+
+
+def add_scores(res: pd.DataFrame, scores: pd.DataFrame, methods: list[str], hint: str) -> pd.DataFrame:
+    """Adds saved scores by image_id. Every pair must have one, and the order must not change."""
+    order = res["image_id"].tolist()
+    res = res.merge(scores, on="image_id", how="left", validate="one_to_one")
+    if res["image_id"].tolist() != order or res[methods].isna().any().any():
+        raise SystemExit(f"scores are missing for some pairs. {hint}")
+    return res
 
 
 def main() -> None:
@@ -87,27 +109,29 @@ def main() -> None:
     df = df[df["split"] != "train"].copy()
     df["set"] = eval_set(df)
     left_out = df[df["label"] == "ambiguous"].groupby("set").size().to_dict()
-    res, maps, targets = run_model(df, net, head, lc,
-                                   lambda ids: load_compact(ids, cache, net, cfg["objects"]["k"]), grids)
+    def load(ids):
+        return load_compact(ids, cache, net, cfg["objects"]["k"])
+
+    res, maps, targets = run_model(df, net, head, lc, load, grids)
+    ambiguous = score_ambiguous(df, net, head, lc, load)
 
     parts = sorted((cache_dir / args.scores).glob("part_*.parquet"))
     if not parts:
         raise SystemExit("no baseline scores were found. Run score_baselines.py first.")
     base = pd.concat([pd.read_parquet(p) for p in parts])
-    order = res["image_id"].tolist()
-    res = res.merge(base, on="image_id", how="left", validate="one_to_one")
-    if res["image_id"].tolist() != order or res[list(BITS)].isna().any().any():
-        raise SystemExit("baseline scores are missing for some pairs. Run score_baselines.py again.")
+    hint = "Run score_baselines.py again."
+    res = add_scores(res, base, list(BITS), hint)
+    ambiguous = add_scores(ambiguous, base, list(BITS), hint)
 
     methods = OURS + list(BITS)
     bits = {**BITS, **{m: net.cfg.total_bits for m in OURS}}
     # optional baseline: used only if every evaluated pair has a score
     mad = sorted((cache_dir / "madphash_scores").glob("part_*.parquet"))
     if mad:
-        res = res.merge(pd.concat([pd.read_parquet(p) for p in mad]), on="image_id", how="left",
-                        validate="one_to_one")
-        if res["madphash_lite"].isna().any():
-            raise SystemExit("MADPHash-lite scores are incomplete. Run madphash_lite.py score again.")
+        mad_scores = pd.concat([pd.read_parquet(p) for p in mad])
+        hint = "Run madphash_lite.py score again."
+        res = add_scores(res, mad_scores, ["madphash_lite"], hint)
+        ambiguous = add_scores(ambiguous, mad_scores, ["madphash_lite"], hint)
         methods.append("madphash_lite")
         bits["madphash_lite"] = STORED_BITS
     print(f"MADPHash-lite (reduced reimplementation) included: {bool(mad)}")
@@ -116,8 +140,9 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "thresholds.json").write_text(json.dumps(thresholds, indent=2), encoding="utf-8")
     res.to_parquet(out / "scores.parquet", index=False)
+    ambiguous.to_parquet(out / "scores_ambiguous.parquet", index=False)
 
-    detection, areas, attacks, extra = [], [], [], {"run": args.run, "ambiguous_left_out": left_out,
+    detection, areas, attacks, everything, extra = [], [], [], [], {"run": args.run, "ambiguous_left_out": left_out,
                                                     "baselines_not_available": list(NOT_AVAILABLE)}
     for name, part in res[res["set"] != "sagi_d_val"].groupby("set"):
         # three kinds of negatives: all benign variants, only size_match, and harmless regeneration
@@ -130,6 +155,8 @@ def main() -> None:
             for m in methods:
                 row = detection_row(data, m, thresholds[m], args.bootstrap, cfg["seed"], negative)
                 detection.append({"set": name, "view": view, "bits": bits[m], **row})
+        everything.append(all_edits_table(part, ambiguous[ambiguous["set"] == name], methods, thresholds,
+                                          args.bootstrap, cfg["seed"]).assign(set=name))
         areas.append(area_table(part, methods, thresholds).assign(set=name))
         attacks.append(attacker_table(part, methods, thresholds).assign(set=name))
 
@@ -151,6 +178,8 @@ def main() -> None:
     detection = pd.DataFrame(detection)
     detection.to_csv(out / "detection.csv", index=False)
     pd.concat(areas).to_csv(out / "area.csv", index=False)
+    everything = pd.concat(everything)
+    everything.to_csv(out / "all_edits.csv", index=False)
     attacks = pd.concat(attacks)
     attacks.to_csv(out / "attacker.csv", index=False)
     (out / "extra.json").write_text(json.dumps(extra, indent=2), encoding="utf-8")
@@ -158,6 +187,8 @@ def main() -> None:
     shown = ["set", "view", "method", "bits", "edits", "photos", "tpr", "tpr_low", "tpr_high", "fpr", "auc",
              "auc_low", "auc_high"]
     print(detection[shown].round(3).to_string(index=False))
+    print("\nwith the ambiguous edits:\n" + everything[["set", "edits_used", "method", "edits", "tpr", "fpr",
+                                                       "auc"]].round(3).to_string(index=False))
     print(f"\nhardest-of-N:\n{attacks.round(3).to_string(index=False)}")
     print(f"\n{json.dumps(extra, indent=2)}")
     print(f"DONE {time.perf_counter() - start:.1f}s, saved in {out}")
