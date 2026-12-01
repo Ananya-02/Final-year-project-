@@ -56,5 +56,8 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] All tests after stage 2: 226 passed
 
 ## Phase 8 (optional)
-- [x] Code and tests (`scripts/diffusion_attack.py`), no model downloaded yet
-- [ ] Time one training photo first and skip this phase if it takes over 4 minutes
+- [x] Code and tests (`scripts/diffusion_attack.py`)
+- [x] Timed one training photo: 25.9 s (limit 240 s), so 60 photos x 4 seeds fit
+- [x] First 20 images checked (files, sizes, inside and outside the mask, black fill) and 10 of them viewed.
+      No hash scores were calculated and no settings were changed.
+- [ ] All 240 images, scores, then the results in `RESULTS.md`, `README.md` and the summary PDF
