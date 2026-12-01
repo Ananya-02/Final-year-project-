@@ -63,3 +63,20 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] All 240 images processed (236 made, 4 blocked) and scored. The evasion rates and counts were
       recalculated separately and match.
 - [x] Results and limits in `RESULTS.md`, `README.md` and the summary PDF
+
+## v3 (in progress, rules in `docs_v3/PLAN.md`)
+- [x] v2 saved (git tag `v2-final`, backup, 599 checksums) and its weak points found in the code
+- [x] New training data (PIPE, UltraEdit) and new tests (FragFake, HumanEdit, SAGI-D unused test photos)
+- [x] Photos close to any test photo removed from training and validation. One leaked v2 photo measured
+- [x] Features of all training and validation images (79,958 stored, 5 made-up edits not made)
+- [x] Model, training, attack, label review and comparison code, with tests
+- [x] Rule for choosing the final design, committed before the first training run
+- [ ] 19 training runs (`scripts_v3/run_experiments.py`)
+- [ ] Validation scores of v2 and every baseline (`scripts_v3/score_others.py`)
+- [ ] Stronger white-box attacks, with a check that each one lowers its own target
+- [ ] Guard for every test script: `docs_v3/FROZEN.md` must be committed and unchanged. SDXL VAE revision fixed
+- [ ] `scripts_v3/evaluate.py` with tests
+- [ ] Design chosen by the rule, final models trained with 3 seeds, thresholds set, `FROZEN.md` committed
+- [ ] Test features and scores for every method on the same images, then the evaluation and the attacks
+- [ ] Blind label review page made (a person has to fill it in)
+- [ ] Results and documents, a separate v3 PDF, all tests, checksums, project size and backup of `outputs/`

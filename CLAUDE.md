@@ -26,7 +26,7 @@ results stay in the report. See the end of `DECISIONS.md`.
 Stage 2 ended on 2026-12-01 at 17:15 with all 34 steps at exit 0. The log copies are in
 `logs/stage2_final/`. `RESULTS.md` has no missing parts, all 226 tests passed, and the figures were
 looked at. Phase 8 ended at 19:12 (`logs/diffusion_*.log`), and its results are in `RESULTS.md`. Do not run
-stage 2 or Phase 8 again unless the user asks. No planned run is left. The open items need the user
+stage 2 or Phase 8 again unless the user asks. **v3 is in progress, see below.** Some items need the user
 (DISC21 licence, label check, own images). After any new result, update the documents and the summary
 PDF (`scripts/make_summary_pdf.py`, check its text). Do not put `localization_examples.png` in a report
 without asking the user, because it shows a child's face. Some Phase 8 images show one too.
@@ -52,6 +52,28 @@ without asking the user, because it shows a child's face. Some Phase 8 images sh
 - Sharpness alone is a baseline that IS-MLPH must clearly beat. See "Risk: image size as a shortcut".
 - The DISC21 licence is not verified. Never show its images.
 - The user's own 43 + 172 images are missing (expected in `data/own/`).
+
+## v3: a separate, improved version (started 2026-12-01)
+The user asked for a better version, measured fairly against v2, without asking them for anything and
+without stopping before the final results. **Read `docs_v3/PLAN.md` first.** It has the data roles, the fixed
+rule for choosing the design and the final evaluation rules. `docs_v3/DIAGNOSIS.md` explains why v2 is weak.
+- **Never change v2's files:** 599 checksums in `archive/v2_final/SHA256SUMS.txt`. Check them with
+  `sha256sum -c archive/v2_final/SHA256SUMS.txt 2>/dev/null | grep -c ': OK$'` (must print 599). v3 code is in
+  `is_mlph_v3/`, `scripts_v3/`, `configs_v3/` and `tests/v3/`. Its results go to `outputs/v3/`, its logs to `logs/v3/`.
+- **Training and validation only, until `docs_v3/FROZEN.md` is committed.** Before that, no method may be
+  scored or attacked on the new tests (FragFake, HumanEdit, SAGI-D unused test photos), v3 may not be
+  scored on the old tests, and no test features may be made. Nothing is changed because of test results.
+  v3 results on the old tests are post-hoc.
+- **Features are done:** `cache/v3/train_448` has all 79,963 images of `data/v3/items_clean.parquet` (5 made-up
+  edits could not be made). Do not make them again.
+- **Training:** `python scripts_v3/run_experiments.py` trains 19 models (17 runs, the base with 3 seeds),
+  with logs in `logs/v3/experiments.log` and `logs/v3/train_*.log`. If it stopped, check that no training
+  process is running, then run the same command. It skips finished runs. `--list` shows the state.
+- **One leaked photo in v2:** SAGI-D train `r281b1860t_Q91` is identical to test `r555d6be1t_Q83`. The effect on
+  v2's results is very small. It must be reported, and that photo is left out of v2 and v3 comparisons.
+- **Before any robustness claim:** the head attack hardly lowered v3's score in a small trial. Stronger
+  attacks are needed, and each must be shown to lower its own target.
+- The next steps are in `TASKS.md`.
 
 ## Phases
 0 setup and data audit, 1 caches, 2 model, 3 training, 4 baselines, 5 evaluation, 6 ablations,
