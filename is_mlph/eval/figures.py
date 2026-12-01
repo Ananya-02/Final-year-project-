@@ -89,6 +89,9 @@ def area_panels(data: pd.DataFrame, value: str, title: str, label: str, out: Pat
         ax.grid(axis="x", visible=False)
     for ax in list(axes.flat)[len(methods):]:
         ax.set_visible(False)
+    for column in range(min(columns, len(methods))):   # the last visible panel of each column
+        used = [ax for i, ax in enumerate(axes.flat) if i % columns == column and i < len(methods)]
+        used[-1].tick_params(axis="x", labelbottom=True)
     for row in axes:
         row[0].set_ylabel(label)
     fig.suptitle(f"{title}\nThin blue line: IS-MLPH hash, for comparison. "
@@ -135,9 +138,10 @@ def bits_chart(data: pd.DataFrame, title: str, out: Path, name: str) -> Path:
     for m, shift in (("hash_score", -0.06), ("head_score", 0.06)):
         d = data[data["method"] == m].sort_values("bits")
         x = np.array([sizes.index(b) for b in d["bits"]]) + shift
-        ax.vlines(x, d["tpr_low"], d["tpr_high"], color=colour(m), lw=1.5)
-        ax.plot(x, d["tpr"], color=colour(m), lw=2, marker="o", ms=8, mec="white", mew=1.5, label=NAMES[m])
-    ax.set_xticks(range(len(sizes)), [str(b) for b in sizes])
+        ax.plot(x, d["tpr"], color=colour(m), lw=1, alpha=0.6)
+        ax.errorbar(x, d["tpr"], yerr=[d["tpr"] - d["tpr_low"], d["tpr_high"] - d["tpr"]], color=colour(m),
+                    fmt="o", ms=4, lw=1.5, capsize=3, label=NAMES[m])
+    ax.set_xticks(range(len(sizes)), [str(int(b)) for b in sizes])
     ax.set_xlabel("Hash size (bits, evenly spaced)")
     ax.set_ylabel("TPR")
     ax.set_ylim(-0.03, 1.03)
@@ -189,7 +193,7 @@ def localization_grid(examples: list[dict], title: str, out: Path, name: str) ->
     """examples: dicts with ref, query (arrays), target and predicted (8x8), and a short label."""
     fig, axes = plt.subplots(len(examples), 4, figsize=(8.4, 2.2 * len(examples) + 0.5), squeeze=False)
     heads = ("Reference", "Query (edited)", "Edited area", "Predicted probability")
-    for row, ex in zip(axes, examples):
+    for i, (row, ex) in enumerate(zip(axes, examples)):
         for ax, key, head in zip(row, ("ref", "query", "target", "predicted"), heads):
             if key in ("target", "predicted"):
                 ax.imshow(ex[key], cmap=BLUES, vmin=0, vmax=1)
@@ -198,7 +202,7 @@ def localization_grid(examples: list[dict], title: str, out: Path, name: str) ->
             ax.set_xticks([])
             ax.set_yticks([])
             ax.grid(False)
-            if row is axes[0]:
+            if i == 0:
                 ax.set_title(head)
         row[0].set_ylabel(ex["label"], fontsize=8)
     fig.suptitle(f"{title}\nMaps: white is 0, dark blue is 1.", x=0.01, ha="left", fontsize=10)

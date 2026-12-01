@@ -18,6 +18,7 @@ from is_mlph.eval import figures as fg  # noqa: E402
 from is_mlph.utils.config import ROOT, load_config  # noqa: E402
 
 BIT_RUNS = ("bits_256", "bits_384", "main", "bits_1280")
+SET_NAMES = {"sagi_d_test": "SAGI-D test", "tgif2_external_test": "TGIF2"}
 
 
 def small(path: str) -> np.ndarray:
@@ -90,7 +91,7 @@ def main() -> None:
         if d.empty:
             raise FileNotFoundError(f"attacker rows for {name}")
         n = d["mean_n"].iloc[0]
-        return fg.evasion_chart(d, f"Evasion, {name} (mean N = {n:.2f}, max N = {int(d['max_n'].iloc[0])})",
+        return fg.evasion_chart(d, f"Evasion, {SET_NAMES[name]} (mean N = {n:.2f}, max N = {int(d['max_n'].iloc[0])})",
                                 out, f"evasion_{name}")
 
     def bits():

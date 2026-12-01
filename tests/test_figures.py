@@ -20,6 +20,15 @@ def out(tmp_path):
     return Path(os.environ.get("FIGURE_PREVIEW_DIR", tmp_path))
 
 
+@pytest.fixture()
+def drawn(monkeypatch):
+    """Keeps each figure, so that a test can look at its labels."""
+    kept = []
+    monkeypatch.setattr(fg, "finish", lambda fig, data, out, name: kept.append(fig))
+    yield kept
+    fg.plt.close("all")
+
+
 def check(path):
     assert path.stat().st_size > 5000 and path.with_suffix(".csv").is_file()
 
@@ -45,6 +54,33 @@ def test_area_chart_handles_an_empty_bucket(out):
     rows = [{"area": a, "method": m, "tpr": np.nan if a == "0-1%" else (i + 1) / 7}
             for m in fg.ORDER for i, a in enumerate(["0-1%", "1-3%", "3-5%", "5-10%", "10-15%", "over 15%"])]
     check(fg.area_panels(pd.DataFrame(rows), "tpr", NOTE, "TPR", out, "area"))
+
+
+def test_every_column_of_the_area_chart_has_axis_labels(out, drawn):
+    areas = ["0-1%", "over 15%"]
+    fg.area_panels(pd.DataFrame([{"area": a, "method": m, "tpr": 0.5} for m in fg.ORDER for a in areas]),
+                   "tpr", NOTE, "TPR", out, "area")
+    drawn[0].canvas.draw()
+    shown = [ax for ax in drawn[0].axes if ax.get_visible()]
+    for column in range(5):
+        last = shown[column::5][-1]
+        assert [t.get_text() for t in last.get_xticklabels() if t.get_visible()] == areas
+
+
+def test_localization_chart_has_headings_on_the_first_row_only(out, drawn):
+    img, grid = np.full((40, 60, 3), 120, dtype=np.uint8), np.zeros((8, 8))
+    fg.localization_grid([{"ref": img, "query": img, "target": grid, "predicted": grid, "label": "x"}] * 2,
+                         NOTE, out, "localization")
+    titles = [ax.get_title(loc="left") for ax in drawn[0].axes]
+    assert titles[:4] == ["Reference", "Query (edited)", "Edited area", "Predicted probability"]
+    assert titles[4:] == [""] * 4
+
+
+def test_bit_sizes_are_whole_numbers(out, drawn):
+    bits = pd.DataFrame([{"bits": float(b), "method": m, "tpr": 0.5, "tpr_low": 0.4, "tpr_high": 0.6}
+                         for b in (256, 640) for m in ("hash_score", "head_score")])
+    fg.bits_chart(bits, NOTE, out, "bits")
+    assert [t.get_text() for t in drawn[0].axes[0].get_xticklabels()] == ["256", "640"]
 
 
 def test_robustness_chart_keeps_the_level_order(out):
