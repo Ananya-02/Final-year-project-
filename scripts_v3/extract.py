@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.data.images import model_input  # noqa: E402
 from is_mlph.models.backbone import DinoBackbone  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
-from is_mlph_v3.recipes import Job, Maker, TinyRoundTrip, grid_of  # noqa: E402
+from is_mlph_v3.frozen import guard  # noqa: E402
+from is_mlph_v3.recipes import Job, Maker, TinyRoundTrip, grid_of, sdxl_round_trip  # noqa: E402
 from is_mlph_v3.store import Store, pool_tokens, to_grid_bytes, to_int8  # noqa: E402
 
 FIELDS = ("image_id", "recipe", "query_path", "mask_path", "mask_kind", "donor_path", "donor_mask",
@@ -54,6 +55,7 @@ def main() -> None:
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
     items = pd.read_parquet(ROOT / args.items)
+    guard(items["split"].unique())
     if args.limit:
         refs = sorted(items["ref_id"].unique())
         chosen = np.random.default_rng(1).choice(refs, min(args.limit, len(refs)), replace=False)
@@ -65,8 +67,7 @@ def main() -> None:
     net = DinoBackbone("facebook/dinov2-small", args.size)
     models = {"taesd": TinyRoundTrip(revision=TAESD_REVISION)}
     if items["recipe"].str.startswith("ai:sdxl").any():
-        from is_mlph.data.vae_regen import VaeRoundTrip
-        models["sdxl"] = VaeRoundTrip("stabilityai/sdxl-vae")
+        models["sdxl"] = sdxl_round_trip()
 
     photos = [(g["ref_path"].iloc[0], [Job(**{f: getattr(r, f) for f in FIELDS}) for r in g.itertuples()])
               for _, g in todo.groupby("ref_id", sort=False)]

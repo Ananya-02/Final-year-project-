@@ -112,6 +112,20 @@ def grid_of(made: Made, grid: int) -> np.ndarray | None:
     return None if made.mask is None else mask_grid(made.mask, grid)
 
 
+SDXL_VAE = ("stabilityai/sdxl-vae", "6f5909a7e596173e25d4e97b07fd19cdf9611c76")      # MIT
+
+
+def sdxl_round_trip():
+    """v2's round-trip class with one fixed version of the SDXL VAE. Only for tests, never for training."""
+    from huggingface_hub import snapshot_download
+
+    from is_mlph.data.vae_regen import VaeRoundTrip
+
+    name, revision = SDXL_VAE
+    return VaeRoundTrip(snapshot_download(name, revision=revision, token=False, allow_patterns=[
+        "config.json", "diffusion_pytorch_model.safetensors"]))
+
+
 class TinyRoundTrip:
     """TAESD, a small autoencoder (MIT licence). A second kind of harmless AI copy, used in training."""
 

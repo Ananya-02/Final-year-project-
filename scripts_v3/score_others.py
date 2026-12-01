@@ -24,12 +24,12 @@ from is_mlph.baselines.madphash_lite import MadpHashLite, to_batch  # noqa: E402
 from is_mlph.baselines.scoring import BITS, PhotoScorer  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
 from is_mlph.training import PairTable, predict  # noqa: E402
-from is_mlph_v3.recipes import Job, Maker, TinyRoundTrip  # noqa: E402
+from is_mlph_v3.frozen import guard  # noqa: E402
+from is_mlph_v3.recipes import Job, Maker, TinyRoundTrip, sdxl_round_trip  # noqa: E402
 from scripts.evaluate_extra import Scorer  # noqa: E402
 from scripts_v3.extract import FIELDS, TAESD_REVISION  # noqa: E402
 
 METHODS = ["v2_hash", "v2_head", "madphash_lite", *BITS]
-FROZEN = ROOT / "docs_v3" / "FROZEN.md"      # written and committed before any final test is scored
 
 
 class Others:
@@ -117,8 +117,7 @@ def main() -> None:
     if not (args.items and args.name):
         raise SystemExit("--items and --name are needed")
     items = pd.read_parquet(ROOT / args.items)
-    if not set(items["split"]) <= {"train", "val"} and not FROZEN.is_file():
-        raise SystemExit("test images may be scored only after docs_v3/FROZEN.md is committed")
+    guard(items["split"].unique())
     items = items[items["label"] != "ref"]
     if args.split:
         items = items[items["split"] == args.split]
@@ -133,8 +132,7 @@ def main() -> None:
     print(f"images={len(items)} photos done={seen.nunique()} photos to do={len(groups)}", flush=True)
     models = {"taesd": TinyRoundTrip(revision=TAESD_REVISION)}
     if items["recipe"].str.startswith("ai:sdxl").any():
-        from is_mlph.data.vae_regen import VaeRoundTrip
-        models["sdxl"] = VaeRoundTrip("stabilityai/sdxl-vae")
+        models["sdxl"] = sdxl_round_trip()
     others, start, count = Others(), time.perf_counter(), 0
     with ThreadPoolExecutor(2) as pool:
         for s in range(0, len(groups), 20):
