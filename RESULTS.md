@@ -1589,3 +1589,75 @@ Each run was trained once with one seed, so small differences are not evidence. 
 ## Missing parts
 None.
 <!-- AUTO:END -->
+
+# v3 results (measured 2026-12-02 and 2026-12-03)
+
+The v2 results above are unchanged. v3 is a separate version (`is_mlph_v3/`, `scripts_v3/`), chosen on validation
+data by a rule committed before training and frozen before any test image was scored (`docs_v3/FROZEN.md`, tag
+`v3-frozen`). Full tables with 95% intervals over photos, paired differences, every seed and all baselines:
+`outputs/v3/report_new.md` and `outputs/v3/report_old.md` (made by `scripts_v3/report.py` from
+`outputs/v3/final_new/` and `final_old/`). Thresholds: at most 1% false alarms on validation images; none was fitted
+on test images. v3 numbers are the mean of three seeds (2522, 11, 77).
+
+Final models: **v3 small** = `g8_640+v2_score_weights` (640 bits, the same size as v2) and **v3 large** =
+`g16_2048+v2_score_weights` (2,048 bits, the same size as MADPHash-lite). Main score: the head for both.
+
+**One leaked v2 photo:** SAGI-D train `r281b1860t_Q91` is identical to SAGI-D test `r555d6be1t_Q83`. Without its 4 edits,
+v2's hash TPR is 0.8580 instead of 0.8571 and its AUC 0.9715 instead of 0.9714. v2's results above are not changed,
+and the photo is left out of every v2 and v3 comparison.
+
+## New tests (never used for training, tuning or thresholds)
+FragFake, HumanEdit and 500 edits on unused SAGI-D test photos: 25,283 images from 1,592 photos.
+
+| Method | Bits | FragFake | HumanEdit | SAGI-D new | All, TPR [95% CI] | FPR benign | FPR harmless copies | AUC |
+|---|---|---|---|---|---|---|---|---|
+| v3 large head | 2048 | 0.895 | 0.918 | 0.863 | 0.897 [0.885, 0.907] | 0.012 | 0.060 | 0.981 |
+| v3 small head | 640 | 0.712 | 0.706 | 0.753 | 0.718 [0.700, 0.736] | 0.012 | 0.048 | 0.916 |
+| v3 large hash | 2048 | 0.472 | 0.270 | 0.560 | 0.415 | 0.011 | 0.070 | 0.810 |
+| v3 small hash | 640 | 0.453 | 0.260 | 0.558 | 0.403 | 0.010 | 0.084 | 0.811 |
+| v2 hash | 640 | 0.473 | 0.227 | 0.594 | 0.406 [0.383, 0.429] | 0.010 | 0.081 | 0.830 |
+| v2 head | 640 | 0.462 | 0.225 | 0.590 | 0.400 | 0.010 | 0.068 | 0.832 |
+| MADPHash-lite (reduced) | 2048 | 0.340 | 0.158 | 0.492 | 0.304 | 0.014 | 0.001 | 0.867 |
+| PhotoDNA approximation | 1152 | 0.336 | 0.273 | 0.476 | 0.342 | 0.012 | 0.000 | 0.887 |
+| Sharpness only | - | 0.000 | 0.006 | 0.010 | 0.004 | 0.013 | 0.000 | 0.667 |
+
+- Paired differences (all sets): v3 large head minus v2 hash, TPR +0.491 [0.469, 0.514]; v3 small head minus v2
+  hash, TPR +0.312 [0.292, 0.333]. Both are clearly better on each set. Benign FPR +0.002 [0.000, 0.004] ("worse" for
+  the small head, "unclear" for the large head).
+- Edits under 3%: 0.608 (v3 large head), 0.314 (v3 small head), 0.057 (v2 hash). Per FragFake editor (v3 large head
+  against v2 hash): Flux 0.879 / 0.492, Gemini-IG 0.939 / 0.528, GoT 0.813 / 0.308, Step1X-Edit 0.949 / 0.564.
+- Localization, 8x8 grid, same rule for all: IoU 0.599 (v3 large), 0.483 (v3 small), 0.129 (v2).
+- Three classes, macro-F1: 0.899 (v3 large), 0.795 (v3 small), 0.548 (v2).
+- Unseen harmless copy (SDXL VAE): full copies flagged 0.014 (v3 large head), 0.015 (v2 hash).
+- Weak points: the hash code alone is not better than v2's; crops raise v3's false alarms (crop 25: 0.025 for v3
+  large head against 0.008 for the v2 hash); harmless copies regenerated in one region with TAESD are flagged 0.135
+  by the v3 large head; MADPHash-lite and the classical hashes flag almost no harmless copies.
+- With only v2's kinds of benign change, MADPHash-lite finds 0.745 of the edits, the same as the v3 small head
+  (0.743, difference -0.002 [-0.020, 0.016]), with a higher AUC (difference for v3 small -0.032 [-0.040, -0.024]),
+  but it flags 0.333 of harmless copies against 0.064. The v3 large head finds 0.905 there.
+
+## Old tests (POST-HOC: v2's results on them were known before v3 was designed)
+21,373 images from 1,692 photos. With v2's own thresholds, re-scoring v2 gives its published TPR again (0.465, 0.324,
+0.535, 0.339, and 0.858 on SAGI-D without the leaked photo).
+
+| Method | Bits | SAGI-D | MagicBrush turn 1 | MagicBrush later | OpenSDI | TGIF2 | All |
+|---|---|---|---|---|---|---|---|
+| v3 large head | 2048 | 0.961 | 0.935 | 0.949 | 0.945 | 0.842 | 0.908 |
+| v3 small head | 640 | 0.896 | 0.737 | 0.799 | 0.733 | 0.651 | 0.745 |
+| v2 hash | 640 | 0.820 | 0.415 | 0.272 | 0.495 | 0.292 | 0.437 |
+| MADPHash-lite (reduced) | 2048 | 0.614 | 0.246 | 0.157 | 0.267 | 0.082 | 0.246 |
+
+- Labelled edits, main thresholds (benign FPR 0.000 to 0.009). All real edits: 0.791 (v3 large), 0.569 (v3 small),
+  0.287 (v2 hash). IoU (8x8): 0.609, 0.499 and 0.170. Macro-F1: 0.858, 0.721 and 0.499. Harmless SD VAE copies:
+  0.016 (v3 large head) against 0.014 (v2 hash).
+
+## Validation-only findings (they chose the design and are not results)
+- Leaving one training source out lowers detection on that source from 0.841-0.886 to 0.531 (PIPE), from 0.743-0.807
+  to 0.524 (UltraEdit) and from 0.899-0.920 to 0.775 (SAGI-D). Generalisation to a source that is not in training is
+  still much weaker.
+- `feature_attack` (worst-case feature change in training) did not lower the pixel attack's success clearly: 1.000
+  against 0.963 at 2/255, difference -0.037 [-0.111, 0.000]. It was not adopted.
+- Without TAESD harmless copies in training, harmless-copy false alarms rise from at most 0.045 to 0.203.
+
+## White-box attack on the new tests
+[Added when `logs/v3/final_attack_new.log` finishes.]
