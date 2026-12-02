@@ -100,12 +100,89 @@ The rule was committed before the first training run. It is in `docs_v3/PLAN.md`
   on harmless copies and without a lower IoU.
 - `feature_attack` must also make the pixel attack succeed clearly less often.
 
-**[Not measured yet: the screening table and the chosen design are added from `outputs/v3/screening.csv`,
-`design.json` and `rule3.json`.]**
+**Validation numbers of the screening** (best epoch, seed 2522 unless stated; they chose settings and are not results):
 
-## 7. Results
-**[Not measured yet. This section is written only after the frozen models were scored on the test images.
-The tables after this text are the measured values.]**
+| Run | Bits | Detection (head) | Harmless-copy false alarms | IoU | Decision |
+|---|---|---|---|---|---|
+| g16_1152, seeds 2522 / 11 / 77 | 1,152 | 0.843 / 0.854 / 0.858 | 0.045 / 0.043 / 0.028 | 0.582 / 0.592 / 0.615 | base range |
+| v2_score_weights | 1,152 | 0.865 | 0.031 | 0.600 | **adopted** |
+| no_taesd | 1,152 | 0.866 | 0.203 | 0.590 | fails (harmless copies) |
+| feature_attack | 1,152 | 0.845 | 0.027 | 0.617 | within range, but fails the attack test |
+| no_mixer / attention / no_rank | 1,152 | 0.840 / 0.833 / 0.835 | 0.029 / 0.028 / 0.036 | 0.603 / 0.581 / 0.608 | not better |
+| simple_head | 1,152 | 0.725 | 0.024 | 0.566 | worse: the richer head matters |
+| no_made_up / no_processed_edits | 1,152 | 0.837 / 0.834 | 0.025 / 0.056 | 0.599 / 0.569 | not better |
+| g8_640 / g16_640 | 640 | 0.758 / 0.713 | 0.036 / 0.062 | 0.574 / 0.467 | g8_640 chosen for 640 bits |
+| g16_2048 | 2,048 | 0.891 | 0.038 | 0.648 | 2,048-bit size |
+
+- **Attack test of `feature_attack`** (head score, 2/255, 27 validation edits caught by both models): attack success
+  1.000 for the base model and 0.963 for `feature_attack`. The difference is -0.037, with a 95% interval of
+  [-0.111, 0.000], which includes 0, so it was **not adopted**.
+- **Combinations:** `g8_640+v2_score_weights` (0.767 against 0.758) and `g16_2048+v2_score_weights` (0.904 against
+  0.891) both beat their size without changes, so they are the two final models. Their validation TPR on edits
+  under 3% is lower than without the change (0.457 against 0.523, and 0.757 against 0.773).
+- **Leaving one training source out** (diagnostic, rule 8): detection on the source that was left out falls from
+  0.841-0.886 to 0.531 (PIPE), from 0.743-0.807 to 0.524 (UltraEdit) and from 0.899-0.920 to 0.775 (SAGI-D).
+- The design, thresholds and model checksums were frozen and committed on 2 December at 18:30 (`a21f8ce`, tag
+  `v3-frozen`), before any test image was scored.
+
+## 7. Results on the new tests (never used to build or tune anything)
+FragFake (1,000 edits from four editors that are not in training), HumanEdit (895 DALL-E 2 edits) and 500 edits
+on SAGI-D photos never used before. 25,283 images from 1,592 photos. Every method was scored on the same images.
+The v3 numbers are the mean of three seeds. Intervals are 95% over photos. The full tables are in the
+"new tests" part of this PDF.
+
+**Main setup** (thresholds: at most 1% false alarms on all benign validation images, including strong changes):
+
+| Method | Bits | FragFake | HumanEdit | SAGI-D new | All | False alarms, benign | False alarms, harmless AI copies | AUC (all) |
+|---|---|---|---|---|---|---|---|---|
+| v3 large, head | 2,048 | 0.895 | 0.918 | 0.863 | **0.897** [0.885, 0.907] | 0.012 | 0.060 | 0.981 |
+| v3 small, head | 640 | 0.712 | 0.706 | 0.753 | **0.718** [0.700, 0.736] | 0.012 | 0.048 | 0.916 |
+| v3 large, hash only | 2,048 | 0.472 | 0.270 | 0.560 | 0.415 | 0.011 | 0.070 | 0.810 |
+| v3 small, hash only | 640 | 0.453 | 0.260 | 0.558 | 0.403 | 0.010 | 0.084 | 0.811 |
+| v2 hash | 640 | 0.473 | 0.227 | 0.594 | 0.406 [0.383, 0.429] | 0.010 | 0.081 | 0.830 |
+| v2 head | 640 | 0.462 | 0.225 | 0.590 | 0.400 | 0.010 | 0.068 | 0.832 |
+| MADPHash-lite (reduced) | 2,048 | 0.340 | 0.158 | 0.492 | 0.304 | 0.014 | 0.001 | 0.867 |
+| PhotoDNA approximation | 1,152 | 0.336 | 0.273 | 0.476 | 0.342 | 0.012 | 0.000 | 0.887 |
+| DINOv2 CLS signs | 384 | 0.473 | 0.288 | 0.532 | 0.416 | 0.010 | 0.014 | 0.813 |
+| Sharpness only | none | 0.000 | 0.006 | 0.010 | 0.004 | 0.013 | 0.000 | 0.667 |
+
+**What improved, with paired 95% intervals over photos (all sets, main setup):**
+- **Detection:** the v3 large head finds 0.491 [0.469, 0.514] more edits than the v2 hash, and the v3 small head,
+  with the same 640 bits as v2, finds 0.312 [0.292, 0.333] more. Both are clearly better on each of the three
+  sets. The large head's AUC is clearly higher than v2's, MADPHash-lite's and the PhotoDNA approximation's on
+  every set. The small head's is too, except against the PhotoDNA approximation on one set (no clear difference).
+- **Different editors:** v3 large head TPR is 0.879 (Flux), 0.939 (Gemini-IG), 0.813 (GoT) and 0.949 (Step1X-Edit),
+  against 0.492, 0.528, 0.308 and 0.564 for the v2 hash.
+- **Small edits (under 3%, 229 edits):** 0.608 (v3 large head) and 0.314 (v3 small head), against 0.057 (v2 hash).
+  Medium edits: 0.928 and 0.718 against 0.231.
+- **Localization** (same rule for every method, 1,395 edits with masks): mean IoU on the 8x8 grid 0.599 (v3 large)
+  and 0.483 (v3 small) against 0.129 (v2), clearly better on both sets. On edits under 3% it is 0.321 and 0.249
+  against 0.001.
+- **Three classes** (benign, harmless AI copy, edit; v2's kinds of benign image): macro-F1 0.899 (v3 large) and
+  0.795 (v3 small) against 0.548 (v2). Benign changes called harmless: 0.027 and 0.101 against 0.288.
+- **Unseen harmless copy (SDXL VAE, not in training):** the v3 large head flags 0.014 of full SDXL copies and
+  0.023 of partly regenerated ones, against 0.015 and 0.000 for the v2 hash.
+- **Seeds:** the three seeds of the v3 large head range from 0.893 to 0.905 (all sets). The gain is not one
+  lucky seed.
+- **Shortcut check:** sharpness alone finds 0.004 of the edits at these thresholds, so v3's gain is not that cue.
+
+**What did not improve or got worse:**
+- **The hash code alone is not better than v2's.** The v3 hash finds 0.415 (2,048 bits) and 0.403 (640 bits)
+  against 0.406 for v2. The whole gain comes from the trained head, which still sees only the two hashes.
+- **False alarms on benign changes are slightly higher:** 0.012 against 0.010 for v2. The difference is 0.002
+  (interval 0.000 to 0.004), "worse" for the small head and "unclear" for the large head. Crops are a weak point:
+  crop 25 gives 0.025 (v3 large) against 0.008 (v2), and crop 50 gives 0.044 (v3 small) against 0.023 (v2).
+- **Harmless AI copies:** v3 flags fewer than v2 (0.060 against 0.081 for the v2 hash, clearly better), but clearly
+  more than MADPHash-lite, the PhotoDNA approximation and the classical hashes, which flag almost none. Copies that are
+  regenerated only in one region with TAESD are flagged 0.135 of the time by the v3 large head.
+- **In the setup that is kinder to the baselines** (only v2's kinds of benign change), MADPHash-lite finds 0.745 of
+  the edits, the same as the v3 small head (0.743; difference -0.002, interval [-0.020, 0.016]). Its AUC is clearly
+  higher than the v3 small head's (difference -0.032 [-0.040, -0.024]), but it flags 0.333 of the harmless copies
+  against 0.064. The v3 large head stays clearly better than MADPHash-lite there too (0.905 against 0.745).
+- The benign-change false-alarm rate of v3 on the test is 0.012, slightly above the 1% target that was set on
+  validation.
+
+**[Old tests (post-hoc) and the final white-box attack are added when they finish.]**
 
 ## 8. Limits
 - No person has checked the labels yet. The blind review page with 192 pairs is ready on this PC
