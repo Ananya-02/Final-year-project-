@@ -53,3 +53,20 @@ including a child. Check the licence and the content before sharing any of them.
 ## Removed files
 After all 4,428 extracted images were opened and checked, the 6 MagicBrush and 7 OpenSDI parquet files
 (6.57 GB) were removed. `download_magicbrush.py` and `check_opensdi_pairs.py` can download them again.
+
+## v3 data (added 2026-12-01; details and checks in `docs_v3/PLAN.md`)
+| Dataset | Licence | Use in v3 | Size used |
+|---|---|---|---|
+| PIPE (object removal, with masks) | CC BY 4.0 | training and validation | 1,699 train / 290 val photos |
+| UltraEdit, region-based | CC BY 4.0 | training and validation, detection only (masks did not fit the edits) | 1,372 / 331 photos |
+| SAGI-D (v2's train/val photos) | as in v2 | training and validation | 1,655 / 270 photos |
+| FragFake (Gemini-IG, GoT, Step1X-Edit, Flux edits of COCO photos) | Apache 2.0 | new final test, no masks | 250 photos, 1,000 edits |
+| HumanEdit (DALL-E 2 edits, with masks) | CC BY 4.0 | new final test | 895 photos and edits |
+| SAGI-D test photos never used before | as in v2 | new final test | 447 photos, 500 edits |
+| TAESD (revision 614f7681) | MIT | harmless AI copies in training | model |
+| SDXL VAE (revision 6f5909a7) | MIT | unseen harmless copies in the new tests only | model |
+
+- 37 training or validation photos close to any test photo were removed (465 images). 8 photos left the new tests.
+- HumanEdit: 54 ids were corrected, and the DALL-E watermark corner of each edit is replaced by its reference's corner.
+- Not used: Semi-Truths (terms unclear) and the other OpenSDI generators (originals could not be matched).
+- Formal citations for these datasets and models still have to be added by the author.
