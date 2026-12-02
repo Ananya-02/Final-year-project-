@@ -7,6 +7,29 @@ measured values in `RESULTS.md`.
 
 Base paper: M. Steinebach and Y. Yannikos, "Robust Hashing Meets Inpainting", ARES 2025.
 
+## v3: a separate, improved version
+v2 below is unchanged and kept as the baseline (tag `v2-final`, 599 checksums in `archive/v2_final/`). v3 lives in
+`is_mlph_v3/`, `scripts_v3/`, `configs_v3/`, `tests/v3/` and `docs_v3/`. Its outputs go to `outputs/v3/`.
+- **What changed:** DINOv2-S at 448 pixels pooled to 16x16 cells, neighbour mixing between cells, a head that sees which
+  bits differ (still only the two hashes), training on SAGI-D + PIPE + UltraEdit with made-up small edits, more benign
+  changes, processed edits and two kinds of harmless AI copy. See `docs_v3/SUMMARY.md`.
+- **How it was chosen:** 19 validation runs and a rule committed before training (`docs_v3/PLAN.md`), then frozen
+  before any test image was scored (`docs_v3/FROZEN.md`, `configs_v3/frozen.json`, tag `v3-frozen`). Test scripts refuse
+  test images unless the frozen design and the code are committed and unchanged.
+- **Final models:** v3 small (640 bits) and v3 large (2,048 bits), three seeds each.
+- **Results:** `RESULTS.md` (section "v3 results") and `outputs/v3/report_new.md` / `report_old.md`. On the new tests,
+  the v3 heads find far more edits than v2 at a similar benign false-alarm rate. The hash code alone is not better
+  than v2's, and v3 is not robust to white-box attacks.
+
+```powershell
+.\.venv\Scripts\python.exe scripts_v3\run_experiments.py              # the 19 screening runs (resumes)
+.\.venv\Scripts\python.exe scripts_v3\screen.py                       # apply the fixed rule
+.\.venv\Scripts\python.exe scripts_v3\train_combined.py --run g8_640+v2_score_weights --seed 11
+.\.venv\Scripts\python.exe scripts_v3\freeze.py --small g8_640+v2_score_weights --large g16_2048+v2_score_weights
+bash scripts_v3/final_tests.sh "g8_640+v2_score_weights" "g16_2048+v2_score_weights"   # Git Bash, after the freeze
+.\.venv\Scripts\python.exe scripts_v3\make_pdf.py                     # IS-MLPH_v3_Summary.pdf
+```
+
 ## Where to look
 | File | Content |
 |---|---|

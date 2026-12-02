@@ -54,6 +54,12 @@ without asking the user, because it shows a child's face. Some Phase 8 images sh
 - The user's own 43 + 172 images are missing (expected in `data/own/`).
 
 ## v3: a separate, improved version (started 2026-12-01)
+**Status 2026-12-03:** the design was frozen on 2026-12-02 at 18:30 (`a21f8ce`, tag `v3-frozen`) and the final
+tests ran with `scripts_v3/final_tests.sh` (logs `logs/v3/final_*.log`). Results: `RESULTS.md` section "v3 results",
+`outputs/v3/report_new.md`, `report_old.md` (old tests are post-hoc) and `docs_v3/SUMMARY.md`. **Nothing may change
+the frozen design now.** Any later change is post-hoc and needs test photos that have not been evaluated. The repo is
+pushed to `origin` (GitHub, owned by the user); dataset photos, `outputs/v3/review/`, `last.pt` files and
+`base_paper.pdf` must never be pushed.
 The user asked for a better version, measured fairly against v2, without asking them for anything and
 without stopping before the final results. **Read `docs_v3/PLAN.md` first.** It has the data roles, the fixed
 rule for choosing the design and the final evaluation rules. `docs_v3/DIAGNOSIS.md` explains why v2 is weak.

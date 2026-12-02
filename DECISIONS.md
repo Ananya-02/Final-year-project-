@@ -268,3 +268,12 @@ Written before any test image was made. It runs only after everything else works
   needs test photos that have not been evaluated before. The main results stay in the report.
 - After the results were seen, the summary got a paired AUC comparison with **every** baseline, because
   comparing only with sharpness would hide that some baselines do better. It is labelled as added later.
+
+## v3 (2026-12-01 to 2026-12-03)
+Every v3 decision, with its date and reason, is in `docs_v3/PLAN.md` (data roles, the design rule committed before
+training, the attack test committed before `feature_attack` was trained, and the design chosen by the rule).
+`docs_v3/FROZEN.md` records the frozen models and thresholds. Deviations found later:
+- Two v3 test files were renamed (`test_v3_report.py`, `test_v3_training.py`) because their names clashed with v2
+  tests when `run.ps1 test` collects the whole folder. No v2 file changed.
+- The v3 IoU counts every real edit with a known area (the most edited cell when none is half edited), so it is not
+  v2's published IoU rule. v2 and v3 are compared with the same rule in the v3 tables.
