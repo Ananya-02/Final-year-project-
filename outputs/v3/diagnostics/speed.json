@@ -1,0 +1,20 @@
+[
+  {
+    "model": "facebook/dinov2-small",
+    "size": 224,
+    "images": 4289,
+    "model_images_per_s": 17.105221664756275
+  },
+  {
+    "model": "facebook/dinov2-small",
+    "size": 448,
+    "images": 4289,
+    "model_images_per_s": 5.464073994903833
+  },
+  {
+    "model": "facebook/dinov2-base",
+    "size": 224,
+    "images": 4289,
+    "model_images_per_s": 8.97358811572175
+  }
+]

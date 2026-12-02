@@ -6,10 +6,15 @@ __pycache__/
 data/*
 !data/DATASETS.md
 cache/
-outputs/checkpoints/
 logs/
 *.pdf
 *.pt
+# allowed: the project's own PDFs and the best checkpoint of each run (optimizer state stays local)
+!IS-MLPH_Project_Summary.pdf
+!IS-MLPH_Full_Summary_*.pdf
+!IS-MLPH_v3_Summary.pdf
+!mid_sem.pdf
+!outputs/**/best.pt
 *.npy
 .env
 
@@ -18,3 +23,9 @@ archive/
 # review page with photos of people (this PC only)
 outputs/v3/review/
 outputs/v3/checks/*.jpg
+# dataset photos and test runs never go to GitHub
+outputs/**/*.jpg
+outputs/figures/localization_examples.png
+outputs/diffusion/timing_train_example.png
+outputs/**/*smoke*
+outputs/eval/smoke/

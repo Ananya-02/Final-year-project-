@@ -1,0 +1,5 @@
+model,score,eps,edits,caught_before,caught_after,share_caught_before,share_caught_after,newly_missed,attack_success
+feature_attack_s2522,hash,2,30,17,1,0.5666666666666667,0.03333333333333333,16,0.9411764705882353
+feature_attack_s2522,head,2,30,29,1,0.9666666666666667,0.03333333333333333,28,0.9655172413793104
+feature_attack_s2522,hash,8,30,17,0,0.5666666666666667,0.0,17,1.0
+feature_attack_s2522,head,8,30,29,0,0.9666666666666667,0.0,29,1.0

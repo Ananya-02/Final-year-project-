@@ -1,0 +1,18 @@
+{
+  "base_range": {
+    "main_low": 0.8427855540971345,
+    "main_high": 0.8583226609735087,
+    "harmless_high": 0.04472396925227114,
+    "iou_low": 0.5816693223582798
+  },
+  "adopted": [
+    "v2_score_weights"
+  ],
+  "feature_attack_within_base": true,
+  "small_hash": "g8_640",
+  "large_hash": "g16_2048",
+  "small_hash_numbers": {
+    "g8_640": 0.7580015194389494,
+    "g16_640": 0.713244046071312
+  }
+}

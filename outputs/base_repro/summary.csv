@@ -1,0 +1,6 @@
+method,photos,median closest edit,median crop10,closest edit is 0,closest edit < crop10,closest edit <= crop10,closest edit <= jpeg80
+blockhash,200,12.0,8.0,0.075,0.31,0.385,0.085
+iscc,200,8.0,2.0,0.005,0.055,0.19,0.005
+pdq,200,43.0,24.0,0.0,0.2,0.23,0.0
+photodna_approx,200,240.797,65.78,0.0,0.065,0.065,0.0
+rhash,200,21.0,12.0,0.02,0.255,0.315,0.02

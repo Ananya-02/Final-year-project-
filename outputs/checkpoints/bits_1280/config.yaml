@@ -1,0 +1,92 @@
+seed: 2522
+features:
+  model: facebook/dinov2-small
+  size: 224
+  batch: 16
+  shard: 256
+  workers: 4
+clip:
+  model: ViT-B-16-quickgelu
+  pretrained: openai
+  batch: 8
+objects:
+  k: 6
+harmless:
+  vae: stabilityai/sd-vae-ft-mse
+tgif2:
+  photos: 333
+disc21:
+  url: https://dl.fbaipublicfiles.com/image_similarity_challenge/public/references_0.zip
+  count: 3000
+  workers: 4
+  max_hours: 6
+  max_gb: 3
+labels:
+  harmless_percentile: 95
+model:
+  hidden: 192
+  global_bits: 256
+  cell_bits: 16
+  use_object: true
+  use_local: true
+  gated: true
+loss:
+  margin_a: 0.1
+  m0: 0.1
+  m1: 0.4
+  scaled_margin: true
+  top_fraction: 0.1
+  global_weight: 0.5
+  negative_margin: 0.3
+  weights:
+    pull: 1.0
+    order: 1.0
+    hard: 1.0
+    negative: 0.5
+    cls: 1.0
+    loc: 1.0
+    balance: 0.1
+train:
+  classes: 3
+  refs_per_batch: 32
+  benign_per_ref: 3
+  epochs: 40
+  patience: 8
+  lr: 0.001
+  weight_decay: 0.01
+  grad_clip: 1.0
+whitebox:
+  eps: 8
+  step: 1
+  steps: 20
+madphash_lite:
+  photos: 800
+  epochs: 3
+  batch: 8
+  lr: 0.0003
+  weight_decay: 0.0001
+  max_hours: 6
+diffusion:
+  model: stable-diffusion-v1-5/stable-diffusion-inpainting
+  revision: 8a4288a76071f7280aedbdb3253bdb9e9d5d84bb
+  size: 384
+  steps: 10
+  guidance: 7.5
+  photos: 60
+  seeds: 4
+  max_seconds_per_image: 240
+  max_hours: 6
+paths:
+  data: data
+  cache: cache
+  outputs: outputs
+sagid:
+  handle: giakop/sagi-d/versions/8
+  workers: 4
+  max_consecutive_failures: 12
+  max_total_gb: 15
+  caps:
+    train: 2900
+    val: 500
+    test: 700
+  multi_variant_share: 0.6

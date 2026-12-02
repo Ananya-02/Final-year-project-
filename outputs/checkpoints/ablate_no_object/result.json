@@ -1,0 +1,6 @@
+{
+  "best_val_tpr": 0.8092643051771117,
+  "best_val_auc": 0.969901312023447,
+  "epochs_run": 16,
+  "train_seconds": 177.9
+}

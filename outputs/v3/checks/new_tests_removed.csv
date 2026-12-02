@@ -1,0 +1,10 @@
+ref_id,set,reason,other,pdq,cosine
+humanedit/000000094061_ref,humanedit,same id as a photo in v2 train,coco_94061,-1,
+sagid_fresh/test__coco__original__000000559348,sagid_fresh,looks like a photo in v2 val,sagid/000000060507,114,0.9014500379562378
+sagid_fresh/test__coco__original__000000029640,sagid_fresh,looks like a photo in old test,magicbrush/144534_t1_ref,124,0.9136208295822144
+sagid_fresh/test__coco__original__000000388056,sagid_fresh,looks like a photo in v2 train,sagid/000000086015,136,0.9034092426300049
+humanedit/000000094061_ref,humanedit,looks like a photo in v2 train,sagid/000000094061,28,0.9757208824157715
+humanedit/1dQVmmo19tw_ref,humanedit,looks like a photo in old test,opensdi/000133677_ref,110,0.9159916639328003
+humanedit/Vw07IRhemag(1)_ref,humanedit,looks like a photo in the new test humanedit,humanedit/Vw07IRhemag(2)_ref,0,1.000000238418579
+humanedit/VY3brV6k3I0(2)_ref,humanedit,looks like a photo in the new test humanedit,humanedit/VY3brV6k3I0(1)_ref,0,1.0000001192092896
+humanedit/vWKIpz2d-dA(1)_ref,humanedit,looks like a photo in the new test humanedit,humanedit/vWKIpz2d-dA(2)_ref,0,1.0

@@ -1,0 +1,16 @@
+edits compared with,set,edits,benign,photos,original file size,size after canonical(),sharpness at 224x224
+the 6 earlier benign variants,magicbrush later turns,200,1200,181,0.5,0.667,0.782
+the 6 earlier benign variants,magicbrush turn 1,200,1200,200,0.996,0.995,0.932
+the 6 earlier benign variants,opensdi,200,1200,200,0.5,0.667,0.767
+the 6 earlier benign variants,sagi_d,315,1200,200,0.865,0.847,0.853
+the 6 earlier benign variants,tgif2,1693,1200,200,0.504,0.67,0.736
+size_match only,magicbrush later turns,200,200,181,1.0,0.565,0.942
+size_match only,magicbrush turn 1,200,200,200,0.5,0.5,0.987
+size_match only,opensdi,200,200,200,1.0,0.717,0.922
+size_match only,sagi_d,315,200,200,0.806,0.716,0.916
+size_match only,tgif2,1693,200,200,1.0,1.0,0.684
+all 7 benign variants,magicbrush later turns,200,1400,181,0.571,0.652,0.783
+all 7 benign variants,magicbrush turn 1,200,1400,200,0.925,0.925,0.94
+all 7 benign variants,opensdi,200,1400,200,0.571,0.674,0.782
+all 7 benign variants,sagi_d,315,1400,200,0.819,0.81,0.861
+all 7 benign variants,tgif2,1693,1400,200,0.575,0.717,0.705

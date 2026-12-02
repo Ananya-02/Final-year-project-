@@ -1,0 +1,170 @@
+{
+  "run": "ablate_fixed_margin",
+  "ambiguous_left_out": {
+    "magicbrush_later": 135,
+    "magicbrush_turn1": 92,
+    "opensdi_external_test": 120,
+    "sagi_d_test": 175,
+    "sagi_d_val": 114,
+    "tgif2_external_test": 1811
+  },
+  "baselines_not_available": [
+    "neuralhash"
+  ],
+  "magicbrush_later": {
+    "localization_0.5": {
+      "iou": 0.06675020780129119,
+      "f1": 0.09062206743229533,
+      "n": 369
+    },
+    "edits_without_a_half_covered_cell": 14,
+    "benign_or_harmless_with_any_cell_flagged": 0.0,
+    "classes_present": [
+      "benign",
+      "semantic_edit"
+    ],
+    "macro_f1_over_present_classes": 0.6001178252819391,
+    "confusion_rows_true_columns_predicted": [
+      [
+        2240,
+        1365,
+        21
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        75,
+        192,
+        116
+      ]
+    ]
+  },
+  "magicbrush_turn1": {
+    "localization_0.5": {
+      "iou": 0.097239229685207,
+      "f1": 0.1310075826575695,
+      "n": 416
+    },
+    "edits_without_a_half_covered_cell": 27,
+    "benign_or_harmless_with_any_cell_flagged": 0.000534045393858478,
+    "classes_present": [
+      "benign",
+      "semantic_edit"
+    ],
+    "macro_f1_over_present_classes": 0.6400620183012734,
+    "confusion_rows_true_columns_predicted": [
+      [
+        2518,
+        1214,
+        13
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        71,
+        226,
+        146
+      ]
+    ]
+  },
+  "opensdi_external_test": {
+    "localization_0.5": {
+      "iou": 0.1787770716998314,
+      "f1": 0.22795058949911867,
+      "n": 278
+    },
+    "edits_without_a_half_covered_cell": 25,
+    "benign_or_harmless_with_any_cell_flagged": 0.003377237419790611,
+    "classes_present": [
+      "benign",
+      "semantic_edit"
+    ],
+    "macro_f1_over_present_classes": 0.6540349420335927,
+    "confusion_rows_true_columns_predicted": [
+      [
+        1609,
+        1307,
+        45
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        45,
+        105,
+        153
+      ]
+    ]
+  },
+  "sagi_d_test": {
+    "localization_0.5": {
+      "iou": 0.44713265469145647,
+      "f1": 0.5402786282665963,
+      "n": 501
+    },
+    "edits_without_a_half_covered_cell": 24,
+    "benign_or_harmless_with_any_cell_flagged": 0.0018696581196581197,
+    "classes_present": [
+      "benign",
+      "harmless_regen",
+      "semantic_edit"
+    ],
+    "macro_f1_over_present_classes": 0.6298384091449917,
+    "confusion_rows_true_columns_predicted": [
+      [
+        1631,
+        1247,
+        34
+      ],
+      [
+        337,
+        475,
+        20
+      ],
+      [
+        13,
+        74,
+        438
+      ]
+    ]
+  },
+  "tgif2_external_test": {
+    "localization_0.5": {
+      "iou": 0.0815239374550367,
+      "f1": 0.10519074368290089,
+      "n": 763
+    },
+    "edits_without_a_half_covered_cell": 229,
+    "benign_or_harmless_with_any_cell_flagged": 0.000429000429000429,
+    "classes_present": [
+      "benign",
+      "semantic_edit"
+    ],
+    "macro_f1_over_present_classes": 0.5551072036687532,
+    "confusion_rows_true_columns_predicted": [
+      [
+        1371,
+        952,
+        8
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        222,
+        511,
+        259
+      ]
+    ]
+  }
+}

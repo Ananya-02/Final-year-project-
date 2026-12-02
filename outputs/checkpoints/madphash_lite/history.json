@@ -1,0 +1,26 @@
+[
+  {
+    "epoch": 1,
+    "seconds": 158.6,
+    "edit": 0.2883,
+    "other": 0.2753,
+    "tamper": 0.643,
+    "total": 1.2066
+  },
+  {
+    "epoch": 2,
+    "seconds": 153.3,
+    "edit": 0.1855,
+    "other": 0.0212,
+    "tamper": 0.5357,
+    "total": 0.7424
+  },
+  {
+    "epoch": 3,
+    "seconds": 152.8,
+    "edit": 0.2345,
+    "other": 0.0034,
+    "tamper": 0.4434,
+    "total": 0.6813
+  }
+]

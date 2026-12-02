@@ -1,0 +1,11 @@
+{
+  "images_planned": 240,
+  "photos_planned": 60,
+  "made": 236,
+  "blocked": 4,
+  "black_fill": 0,
+  "below_tau": 40,
+  "semantic_edits": 196,
+  "photos_with_semantic_edits": 58,
+  "tau_raw": 0.08021607697010039
+}

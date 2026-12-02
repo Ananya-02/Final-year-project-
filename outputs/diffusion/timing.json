@@ -1,0 +1,14 @@
+{
+  "photo_split": "train",
+  "load_seconds": 47.98134890000074,
+  "seconds_per_image": 25.906165399999736,
+  "blocked_by_safety_checker": false,
+  "photos_that_fit": 60,
+  "free_ram_gb_after": 3.207340032,
+  "model": "stable-diffusion-v1-5/stable-diffusion-inpainting",
+  "revision": "8a4288a76071f7280aedbdb3253bdb9e9d5d84bb",
+  "size": 384,
+  "steps": 10,
+  "guidance": 7.5,
+  "seeds": 4
+}

@@ -1,0 +1,59 @@
+{
+  "run": "ablate_two_class",
+  "ambiguous_left_out": {
+    "magicbrush_later": 135,
+    "magicbrush_turn1": 92,
+    "opensdi_external_test": 120,
+    "sagi_d_test": 175,
+    "sagi_d_val": 114,
+    "tgif2_external_test": 1811
+  },
+  "baselines_not_available": [
+    "neuralhash"
+  ],
+  "magicbrush_later": {
+    "localization_0.5": {
+      "iou": 0.05411535593546139,
+      "f1": 0.07428529584726579,
+      "n": 369
+    },
+    "edits_without_a_half_covered_cell": 14,
+    "benign_or_harmless_with_any_cell_flagged": 0.0002757859900717044
+  },
+  "magicbrush_turn1": {
+    "localization_0.5": {
+      "iou": 0.06814218472981379,
+      "f1": 0.09291103498289403,
+      "n": 416
+    },
+    "edits_without_a_half_covered_cell": 27,
+    "benign_or_harmless_with_any_cell_flagged": 0.000267022696929239
+  },
+  "opensdi_external_test": {
+    "localization_0.5": {
+      "iou": 0.16925382967329256,
+      "f1": 0.21543800060237206,
+      "n": 278
+    },
+    "edits_without_a_half_covered_cell": 25,
+    "benign_or_harmless_with_any_cell_flagged": 0.0006754474839581223
+  },
+  "sagi_d_test": {
+    "localization_0.5": {
+      "iou": 0.44528581704963566,
+      "f1": 0.5295114201099328,
+      "n": 501
+    },
+    "edits_without_a_half_covered_cell": 24,
+    "benign_or_harmless_with_any_cell_flagged": 0.0005341880341880342
+  },
+  "tgif2_external_test": {
+    "localization_0.5": {
+      "iou": 0.053851524478734675,
+      "f1": 0.0715834867552898,
+      "n": 763
+    },
+    "edits_without_a_half_covered_cell": 229,
+    "benign_or_harmless_with_any_cell_flagged": 0.0
+  }
+}
