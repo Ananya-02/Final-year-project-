@@ -171,3 +171,7 @@ validation images, including the strong changes (blur 2, resize 25%, crops, nois
   and from 0.899-0.920 to 0.775 without SAGI-D. Trained on SAGI-D only: PIPE 0.478, UltraEdit 0.553. This suggests that
   generalisation to a source that is not in training is still much weaker. These photos also chose the epoch and
   threshold, so they are not a fully unseen test.
+- **Rule 5 result (16:24):** `g16_2048+v2_score_weights` 0.904 against `g16_2048` 0.891, and `g8_640+v2_score_weights`
+  0.767 against `g8_640` 0.758, so both combinations are kept. **Final models: `g8_640+v2_score_weights` (640 bits) and
+  `g16_2048+v2_score_weights` (2,048 bits)**, each trained with seeds 2522, 11 and 77. Reported regression: their
+  validation TPR on edits under 3% is lower (0.457 against 0.523, and 0.757 against 0.773). The rule is not changed.
