@@ -1,0 +1,128 @@
+{
+  "best_epoch": {
+    "g16_2048+v2_score_weights_s11": 6,
+    "g16_2048+v2_score_weights_s2522": 6,
+    "g16_2048+v2_score_weights_s77": 8,
+    "g8_640+v2_score_weights_s11": 5,
+    "g8_640+v2_score_weights_s2522": 6,
+    "g8_640+v2_score_weights_s77": 9
+  },
+  "bits": {
+    "v3_large": 2048,
+    "v3_small": 640
+  },
+  "checkpoints": {
+    "g16_2048+v2_score_weights_s11": "cc1c1d8a73e70fad75620bffd978e82ea18141dd569c11913582b9e87d51564c",
+    "g16_2048+v2_score_weights_s2522": "fe65654a24d6cd0cbb3e9558be0370744f6eeac2c2c0f3578c57ee83aec9d385",
+    "g16_2048+v2_score_weights_s77": "b32921628cf006662b69fb50af33b0ac5180965f69bc75f3e767c92171a4ea2f",
+    "g8_640+v2_score_weights_s11": "406218d5ff1f8a6c5f70060c92f94cff9daa69afa26dc851fa498f214d1a43c1",
+    "g8_640+v2_score_weights_s2522": "dcdea050eacd3f284f0edfa7ca5f367a69dee41db85596eb5c140a86cccdeea4",
+    "g8_640+v2_score_weights_s77": "bac5daa5751f89bc1c1ac74eb4308935b4cee9c9855f0a8fc463dc6cc29e7d0e"
+  },
+  "counts": {
+    "benign": 17820,
+    "benign_standard": 5346,
+    "edits_for_maps": 1306
+  },
+  "cuts": {
+    "all_benign": {
+      "blockhash": 50.0,
+      "dino_cls_sign": 0.15625,
+      "dino_patch_sign": 0.22591145833333334,
+      "g16_2048+v2_score_weights_s11__hash": 0.2287946492433548,
+      "g16_2048+v2_score_weights_s11__head": -1.1298631429672241,
+      "g16_2048+v2_score_weights_s2522__hash": 0.2255537509918213,
+      "g16_2048+v2_score_weights_s2522__head": 0.17931880056858063,
+      "g16_2048+v2_score_weights_s77__hash": 0.232207253575325,
+      "g16_2048+v2_score_weights_s77__head": 0.5125002861022949,
+      "g8_640+v2_score_weights_s11__hash": 0.22265625,
+      "g8_640+v2_score_weights_s11__head": -0.23978257179260254,
+      "g8_640+v2_score_weights_s2522__hash": 0.23828125,
+      "g8_640+v2_score_weights_s2522__head": 0.32947301864624023,
+      "g8_640+v2_score_weights_s77__hash": 0.2356770932674408,
+      "g8_640+v2_score_weights_s77__head": 0.2865881323814392,
+      "iscc": 16.0,
+      "madphash_lite": 19.72640609741211,
+      "pdq": 106.0,
+      "photodna_approx": 317.9292297363281,
+      "rhash": 56.0,
+      "sharpness": 2.958142419409517,
+      "v2_hash": 0.2317708432674408,
+      "v2_head": 0.7915691137313843
+    },
+    "standard": {
+      "blockhash": 38.0,
+      "dino_cls_sign": 0.13541666666666666,
+      "dino_patch_sign": 0.18889363606770834,
+      "g16_2048+v2_score_weights_s11__hash": 0.18490298092365265,
+      "g16_2048+v2_score_weights_s11__head": -1.470476508140564,
+      "g16_2048+v2_score_weights_s2522__hash": 0.1832503378391266,
+      "g16_2048+v2_score_weights_s2522__head": -0.34584951400756836,
+      "g16_2048+v2_score_weights_s77__hash": 0.18857315182685852,
+      "g16_2048+v2_score_weights_s77__head": -0.29639744758605957,
+      "g8_640+v2_score_weights_s11__hash": 0.1861979216337204,
+      "g8_640+v2_score_weights_s11__head": -0.8065388202667236,
+      "g8_640+v2_score_weights_s2522__hash": 0.19921875,
+      "g8_640+v2_score_weights_s2522__head": -0.7053733468055725,
+      "g8_640+v2_score_weights_s77__hash": 0.1979166716337204,
+      "g8_640+v2_score_weights_s77__head": -0.4399973154067993,
+      "iscc": 12.0,
+      "madphash_lite": 6.153753757476807,
+      "pdq": 74.0,
+      "photodna_approx": 228.26300048828125,
+      "rhash": 44.0,
+      "sharpness": 0.9685339373346655,
+      "v2_hash": 0.2109375,
+      "v2_head": 0.5380610823631287
+    },
+    "v2_original": {
+      "blockhash": 40.0,
+      "dino_cls_sign": 0.13802083333333334,
+      "dino_patch_sign": 0.19649251302083334,
+      "iscc": 12.0,
+      "madphash_lite": 6.179845333099365,
+      "pdq": 82.0,
+      "photodna_approx": 246.546142578125,
+      "rhash": 46.0,
+      "sharpness": 1.054194497025533,
+      "v2_hash": 0.2135416567325592,
+      "v2_head": 0.4717702865600586
+    }
+  },
+  "main_score": {
+    "v3_large": "head",
+    "v3_small": "head"
+  },
+  "map_cuts": {
+    "16": {
+      "g16_2048+v2_score_weights_s11__map": 0.35,
+      "g16_2048+v2_score_weights_s2522__map": 0.4,
+      "g16_2048+v2_score_weights_s77__map": 0.3,
+      "g8_640+v2_score_weights_s11__map": 0.25,
+      "g8_640+v2_score_weights_s2522__map": 0.25,
+      "g8_640+v2_score_weights_s77__map": 0.15,
+      "v2_map": 0.1
+    },
+    "8": {
+      "g16_2048+v2_score_weights_s11__map": 0.4,
+      "g16_2048+v2_score_weights_s2522__map": 0.35,
+      "g16_2048+v2_score_weights_s77__map": 0.45,
+      "g8_640+v2_score_weights_s11__map": 0.3,
+      "g8_640+v2_score_weights_s2522__map": 0.3,
+      "g8_640+v2_score_weights_s77__map": 0.25,
+      "v2_map": 0.1
+    }
+  },
+  "models": {
+    "v3_large": [
+      "g16_2048+v2_score_weights_s2522",
+      "g16_2048+v2_score_weights_s11",
+      "g16_2048+v2_score_weights_s77"
+    ],
+    "v3_small": [
+      "g8_640+v2_score_weights_s2522",
+      "g8_640+v2_score_weights_s11",
+      "g8_640+v2_score_weights_s77"
+    ]
+  }
+}
