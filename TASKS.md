@@ -82,11 +82,14 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Rule 3 test of `feature_attack` (`outputs/v3/whitebox/rule3.json`): no clear gain, not adopted
 - [x] Design chosen by the fixed rule (`screen.py`, recorded at the end of `docs_v3/PLAN.md`): `v2_score_weights`
       adopted; final sizes `g8_640` and `g16_2048`
-- [ ] Combinations (`train_combined.py`, `configs_v3/combined.yaml`), then seeds 11 and 77 of both final models
+- [x] Combinations (`train_combined.py`, `configs_v3/combined.yaml`), then seeds 11 and 77 of both final models
+- [x] All 420 tests pass (v2 and v3 together), 599 v2 checksums OK, design frozen and committed (`a21f8ce`, tag
+      `v3-frozen`) on 2026-12-02 at 18:30, before any test image was scored
+- [ ] `scripts_v3/final_tests.sh` (log `logs/v3/final_steps.log`), started 18:31
 - [x] Guard for every test script (`is_mlph_v3/frozen.py`): the design and the code must be committed and
       unchanged. Tried on the real test lists: refused. SDXL VAE revision fixed
 - [x] `screen.py` (the design rule), `predict.py`, `freeze.py` and `evaluate.py`, with tests
-- [ ] Design chosen by the rule, final models trained with 3 seeds, thresholds set, `FROZEN.md` committed
+- [x] Design chosen by the rule, final models trained with 3 seeds, thresholds set, `FROZEN.md` committed
 - [ ] Test features and scores for every method on the same images, then the evaluation and the attacks
 - [x] Blind label review page made: 192 pairs, `outputs/v3/review/review.html` (stays on this PC)
 - [ ] **Needs people:** one or better two reviewers fill it in, without opening `answer_key.csv`
