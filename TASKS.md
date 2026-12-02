@@ -73,10 +73,15 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Rule for choosing the final design, committed before the first training run
 - [ ] 19 training runs (`scripts_v3/run_experiments.py`), started on 2026-12-02 at 02:34. Until they end, do not
       change `train.py`, `training.py`, `model.py`, `store.py` or `is_mlph/`: each run loads the code when it starts
-- [ ] Validation scores of v2 and every baseline (`score_others.py`, log `logs/v3/score_val.log`). The
-      20-photo smoke test passed
+- [x] Validation scores of v2 and every baseline (`cache/v3/scores_val`, 22,165 images, complete).
+      Validation thresholds at 1% FPR in `outputs/v3/thresholds.json` (`val_cuts.py`)
 - [x] Stronger white-box attacks (4 per model, worst case) and a check that each one lowers its target: code and tests
-- [ ] The same attacks run on validation edits with trained models, and checked before any robustness claim
+- [x] Attack settings and the exact `feature_attack` test committed before that run was trained (`ebf8a2e`)
+- [x] Validation attack on v2 and `g16_1152_s2522` (30 edits, 2/255 and 8/255, `outputs/v3/whitebox/val_base*`):
+      every attack lowered its own target; nothing the head caught survived for v3 (28 of 28), 1 of 13 for v2.
+      Validation only, not a result
+- [ ] After `feature_attack` is trained: `predict.py --name val`, `val_cuts.py` (list every run), `whitebox.py
+      --name val_feature_attack --no-v2`, then `attack_rule.py` -> `outputs/v3/whitebox/rule3.json`
 - [x] Guard for every test script (`is_mlph_v3/frozen.py`): the design and the code must be committed and
       unchanged. Tried on the real test lists: refused. SDXL VAE revision fixed
 - [x] `screen.py` (the design rule), `predict.py`, `freeze.py` and `evaluate.py`, with tests
