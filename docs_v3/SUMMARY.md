@@ -182,9 +182,39 @@ The v3 numbers are the mean of three seeds. Intervals are 95% over photos. The f
 - The benign-change false-alarm rate of v3 on the test is 0.012, slightly above the 1% target that was set on
   validation.
 
-**[Old tests (post-hoc) and the final white-box attack are added when they finish.]**
+## 8. Results on v2's old tests (POST-HOC)
+v2's results on these photos were known before v3 was designed, and they shaped v3. So these numbers are not proof
+that v3 works on new data. They are reported because they are the numbers the first version was judged on.
+21,373 images from 1,692 photos; the leaked SAGI-D photo is left out.
 
-## 8. Limits
+**Check that the comparison is fair:** with v2's own thresholds, re-scoring v2 here gives its published TPR again:
+0.465 (MagicBrush turn 1), 0.324 (later turns), 0.535 (OpenSDI), 0.339 (TGIF2) and 0.858 on SAGI-D (0.857 published,
+0.858 without the leaked photo).
+
+**TPR of labelled edits** (main setup; the false-alarm rate on benign changes is between 0.000 and 0.009 for these rows):
+
+| Method | Bits | SAGI-D | MagicBrush turn 1 | MagicBrush later | OpenSDI | TGIF2 | All |
+|---|---|---|---|---|---|---|---|
+| v3 large, head | 2,048 | 0.961 | 0.935 | 0.949 | 0.945 | 0.842 | **0.908** |
+| v3 small, head | 640 | 0.896 | 0.737 | 0.799 | 0.733 | 0.651 | **0.745** |
+| v3 large, hash only | 2,048 | 0.807 | 0.385 | 0.287 | 0.485 | 0.198 | 0.395 |
+| v2 hash | 640 | 0.820 | 0.415 | 0.272 | 0.495 | 0.292 | 0.437 |
+| MADPHash-lite (reduced) | 2,048 | 0.614 | 0.246 | 0.157 | 0.267 | 0.082 | 0.246 |
+
+- **All real edits** (the ambiguous edits count as edits, the harder view): v3 large head 0.791 and v3 small head
+  0.569, against 0.287 for the v2 hash. TGIF2 is the hardest: 0.690 against 0.155.
+- **With every method at its own v2 threshold** (v3 at its threshold for v2's kinds of benign change): v3 large head
+  0.917, v3 small head 0.768, v2 hash 0.483, MADPHash-lite 0.684 (labelled edits, all sets). MADPHash-lite is higher
+  than the v3 small head on SAGI-D (0.946 against 0.904) in this setup.
+- **Localization** (same rule for all, 8x8 grid): mean IoU 0.609 (v3 large) and 0.499 (v3 small) against 0.170
+  (v2). Outside SAGI-D v2 stays between 0.095 and 0.177, while v3 large reaches 0.513 to 0.652.
+- **Three classes:** macro-F1 0.858 (v3 large) and 0.721 (v3 small) against 0.499 (v2).
+- **Harmless AI copies** (SAGI-D, SD VAE copies): 0.016 (v3 large head) against 0.014 (v2 hash). No improvement here.
+- **The hash code alone** is again not better than v2's (0.395 and 0.403 against 0.437 in the main setup).
+
+**[The final white-box attack is added when it finishes.]**
+
+## 10. Limits
 - No person has checked the labels yet. The blind review page with 192 pairs is ready on this PC
   (`outputs/v3/review/review.html`).
 - The validation photos also chose the epochs and thresholds, so validation numbers are not results.
@@ -192,7 +222,7 @@ The v3 numbers are the mean of three seeds. Intervals are 95% over photos. The f
 - The white-box attack uses the model's own gradients. A model that resists it can still be weak against
   other attacks.
 
-## 9. What only the user can do
+## 11. What only the user can do
 - Check the DISC21 licence with the supervisor before sharing anything that uses it.
 - Ask one or two people to fill in the blind label review. They must not open `answer_key.csv`.
 - Add the missing own images (43 + 172) to `data/own/`.
