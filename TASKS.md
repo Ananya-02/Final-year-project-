@@ -71,8 +71,7 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Features of all training and validation images (79,958 stored, 5 made-up edits not made)
 - [x] Model, training, attack, label review and comparison code, with tests
 - [x] Rule for choosing the final design, committed before the first training run
-- [ ] 19 training runs (`scripts_v3/run_experiments.py`), started on 2026-12-02 at 02:34. Until they end, do not
-      change `train.py`, `training.py`, `model.py`, `store.py` or `is_mlph/`: each run loads the code when it starts
+- [x] 19 training runs (`scripts_v3/run_experiments.py`), 02:34 to 15:24 on 2026-12-02, all exit 0
 - [x] Validation scores of v2 and every baseline (`cache/v3/scores_val`, 22,165 images, complete).
       Validation thresholds at 1% FPR in `outputs/v3/thresholds.json` (`val_cuts.py`)
 - [x] Stronger white-box attacks (4 per model, worst case) and a check that each one lowers its target: code and tests
@@ -80,8 +79,10 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Validation attack on v2 and `g16_1152_s2522` (30 edits, 2/255 and 8/255, `outputs/v3/whitebox/val_base*`):
       every attack lowered its own target; nothing the head caught survived for v3 (28 of 28), 1 of 13 for v2.
       Validation only, not a result
-- [ ] After `feature_attack` is trained: `predict.py --name val`, `val_cuts.py` (list every run), `whitebox.py
-      --name val_feature_attack --no-v2`, then `attack_rule.py` -> `outputs/v3/whitebox/rule3.json`
+- [x] Rule 3 test of `feature_attack` (`outputs/v3/whitebox/rule3.json`): no clear gain, not adopted
+- [x] Design chosen by the fixed rule (`screen.py`, recorded at the end of `docs_v3/PLAN.md`): `v2_score_weights`
+      adopted; final sizes `g8_640` and `g16_2048`
+- [ ] Combinations (`train_combined.py`, `configs_v3/combined.yaml`), then seeds 11 and 77 of both final models
 - [x] Guard for every test script (`is_mlph_v3/frozen.py`): the design and the code must be committed and
       unchanged. Tried on the real test lists: refused. SDXL VAE revision fixed
 - [x] `screen.py` (the design rule), `predict.py`, `freeze.py` and `evaluate.py`, with tests
