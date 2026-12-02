@@ -1,0 +1,19 @@
+{
+  "set": "new",
+  "post_hoc": false,
+  "images": 25283,
+  "resamples": 1000,
+  "photos": 1592,
+  "models": {
+    "v3_large": [
+      "g16_2048+v2_score_weights_s2522",
+      "g16_2048+v2_score_weights_s11",
+      "g16_2048+v2_score_weights_s77"
+    ],
+    "v3_small": [
+      "g8_640+v2_score_weights_s2522",
+      "g8_640+v2_score_weights_s11",
+      "g8_640+v2_score_weights_s77"
+    ]
+  }
+}

@@ -31,3 +31,13 @@ def test_v2_pdf_is_never_replaced(monkeypatch):
     monkeypatch.setattr("sys.argv", ["make_pdf.py", "--out", "IS-MLPH_Project_Summary.pdf"])
     with pytest.raises(SystemExit, match="v2's PDF"):
         mp.main()
+
+
+def test_wide_tables_are_split_and_keep_the_first_column():
+    header = "| name | " + " | ".join(f"c{i}" for i in range(14)) + " |"
+    row = "| x | " + " | ".join(str(i) for i in range(14)) + " |"
+    parts = mp.tables([header, "|" + "---|" * 15, row])
+    assert len(parts) == 2
+    cells = [[p.text for p in r] for t in parts for r in t._cellvalues]
+    assert cells[0][0] == "name" and cells[2][0] == "name"
+    assert [c for r in cells[1::2] for c in r[1:]] == [str(i) for i in range(14)]

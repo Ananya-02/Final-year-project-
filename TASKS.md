@@ -85,12 +85,15 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Combinations (`train_combined.py`, `configs_v3/combined.yaml`), then seeds 11 and 77 of both final models
 - [x] All 420 tests pass (v2 and v3 together), 599 v2 checksums OK, design frozen and committed (`a21f8ce`, tag
       `v3-frozen`) on 2026-12-02 at 18:30, before any test image was scored
-- [ ] `scripts_v3/final_tests.sh` (log `logs/v3/final_steps.log`), started 18:31
+- [x] `scripts_v3/final_tests.sh`: new tests, post-hoc old tests and the final attack, all exit 0 (2026-12-02 18:31
+      to 2026-12-03 01:27, `logs/v3/final_steps.log`)
 - [x] Guard for every test script (`is_mlph_v3/frozen.py`): the design and the code must be committed and
       unchanged. Tried on the real test lists: refused. SDXL VAE revision fixed
 - [x] `screen.py` (the design rule), `predict.py`, `freeze.py` and `evaluate.py`, with tests
 - [x] Design chosen by the rule, final models trained with 3 seeds, thresholds set, `FROZEN.md` committed
-- [ ] Test features and scores for every method on the same images, then the evaluation and the attacks
+- [x] Test features and scores for every method on the same images, then the evaluation and the attacks
 - [x] Blind label review page made: 192 pairs, `outputs/v3/review/review.html` (stays on this PC)
 - [ ] **Needs people:** one or better two reviewers fill it in, without opening `answer_key.csv`
-- [ ] Results and documents, a separate v3 PDF, all tests, checksums, project size and backup of `outputs/`
+- [x] Results and documents (RESULTS, README, DECISIONS, CLAUDE, DATASETS, `docs_v3/SUMMARY.md`), the separate
+      `IS-MLPH_v3_Summary.pdf`, 421 tests pass, 599 v2 checksums OK, project 42 GB without `.venv` (data 21 GB,
+      cache 21 GB of which v3 13 GB), results pushed to GitHub (photos, review page and `last.pt` stay local)

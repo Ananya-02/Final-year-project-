@@ -1660,4 +1660,24 @@ FragFake, HumanEdit and 500 edits on unused SAGI-D test photos: 25,283 images fr
 - Without TAESD harmless copies in training, harmless-copy false alarms rise from at most 0.045 to 0.203.
 
 ## White-box attack on the new tests
-[Added when `logs/v3/final_attack_new.log` finishes.]
+30 HumanEdit and SAGI-D edits with masks (one per photo, seed 2522), 10 steps, four attacks, the strongest counts;
+settings fixed before the freeze. Edits caught before and after the attack:
+
+| Model | Bits | Head: before / after 2/255 / after 8/255 | Hash: before / after 2/255 / after 8/255 |
+|---|---|---|---|
+| v2 | 640 | 9 / 1 / 1 | 10 / 1 / 0 |
+| v3 small | 640 | 19 / 0 / 0 | 9 / 1 / 0 |
+| v3 large | 2,048 | 26 / 1 / 0 | 12 / 4 / 1 |
+
+- **No model resists this attack.** A change of at most 2 out of 255 per colour value removes almost every detection
+  of the head, for v2 and for v3. The v3 heads catch more edits before the attack, but not after it.
+- The hash attack on v3 did not always lower its own target (on 81% to 95% of the edits), so the few hash detections
+  that remain are not evidence of robustness. Every head attack lowered its target on at least 96% of the edits.
+- `feature_attack` was the planned defence and failed its validation test, so v3 has no working defence. This weak
+  point of v2 is **not** fixed. Results: `outputs/v3/whitebox/final_new*.csv`, log `logs/v3/final_attack_new.log`.
+
+
+## Size and checks (2026-12-03)
+- Project size without `.venv`: 42 GB (data 21 GB, cache 21 GB of which v3 features 13 GB, outputs 434 MB). The first
+  version used 29.2 GB; v3 goes over the planned 30 GB because nothing of v2 was deleted.
+- 421 tests pass (v2 and v3 together, `run.ps1 test`). All 599 v2 checksums are unchanged.

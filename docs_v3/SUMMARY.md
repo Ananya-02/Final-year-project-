@@ -212,17 +212,49 @@ that v3 works on new data. They are reported because they are the numbers the fi
 - **Harmless AI copies** (SAGI-D, SD VAE copies): 0.016 (v3 large head) against 0.014 (v2 hash). No improvement here.
 - **The hash code alone** is again not better than v2's (0.395 and 0.403 against 0.437 in the main setup).
 
-**[The final white-box attack is added when it finishes.]**
+## 9. White-box attack
+**Final white-box attack on the new tests** (fixed before the freeze: 30 HumanEdit and SAGI-D edits with masks, one per
+photo, 10 steps, four attacks, the strongest one counts; seed 2522 of each v3 model). Edits caught before and after:
 
-## 10. Limits
+| Model | Bits | Head: before / after 2/255 / after 8/255 | Hash: before / after 2/255 / after 8/255 |
+|---|---|---|---|
+| v2 | 640 | 9 / 1 / 1 | 10 / 1 / 0 |
+| v3 small | 640 | 19 / 0 / 0 | 9 / 1 / 0 |
+| v3 large | 2,048 | 26 / 1 / 0 | 12 / 4 / 1 |
+
+- **No model resists this attack.** A change of at most 2 out of 255 per colour value removes almost every detection
+  of the head, for v2 and for v3. The v3 heads catch more edits before the attack, but not after it.
+- The hash attack on v3 did not always lower its own target (on 81% to 95% of the edits), so the few hash detections
+  that remain are not evidence of robustness. Every head attack lowered its target on at least 96% of the edits.
+- `feature_attack` was the planned defence and failed its validation test, so v3 has no working defence. This weak
+  point of v2 is **not** fixed. Results: `outputs/v3/whitebox/final_new*.csv`, log `logs/v3/final_attack_new.log`.
+
+
+## 10. Answer to v2's six weak points (new tests unless stated)
+| v2 weak point | Result for v3 |
+|---|---|
+| 1. Worse on other datasets | **Improved.** On three new test sets the 2,048-bit head finds 0.863 to 0.918 of the edits and the 640-bit head 0.706 to 0.753, against 0.227 to 0.594 for v2, at a similar benign false-alarm rate. But on a training source left out of training (validation), detection still drops a lot. |
+| 2. Small edits missed | **Improved, not solved.** Edits under 3%: 0.608 and 0.314 against 0.057. |
+| 3. Weak localization outside SAGI-D | **Improved.** IoU 0.599 and 0.483 against 0.129 (same rule for all). |
+| 4. Harmless copies confused with normal changes | **Improved.** Macro-F1 0.899 and 0.795 against 0.548; benign changes called harmless 0.027 and 0.101 against 0.288. Harmless copies are still flagged as edits more often than by MADPHash-lite and classical hashes. |
+| 5. White-box attacks succeed | **Not fixed.** The defence failed its test, and the final attack removes almost every detection. |
+| 6. MADPHash-lite better on several numbers | **Mostly reversed in the main setup;** with only v2's kinds of benign change it ties the 640-bit head on TPR and has a higher AUC, but flags 0.333 of harmless copies against 0.064. |
+
+Not every claim is allowed: the gain comes from the trained head, not from a better hash code; the 2,048-bit model is
+larger than v2; and these are three test sets and the editing tools in them, not every image source or editor.
+
+## 11. Limits
 - No person has checked the labels yet. The blind review page with 192 pairs is ready on this PC
   (`outputs/v3/review/review.html`).
 - The validation photos also chose the epochs and thresholds, so validation numbers are not results.
 - The old tests are post-hoc for v3.
-- The white-box attack uses the model's own gradients. A model that resists it can still be weak against
+- The final attack used 30 edits; it shows weakness clearly, but its rates are rough.
+- The white-box attack uses the model's own gradients. A model that resisted it could still be weak against
   other attacks.
+- FragFake has no masks, so its edit sizes are unknown and it has no localization result.
+- v3's benign false-alarm rate on the test (0.012) is slightly above the 1% target set on validation.
 
-## 11. What only the user can do
+## 12. What only the user can do
 - Check the DISC21 licence with the supervisor before sharing anything that uses it.
 - Ask one or two people to fill in the blind label review. They must not open `answer_key.csv`.
 - Add the missing own images (43 + 172) to `data/own/`.

@@ -68,13 +68,31 @@ def split_row(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
-def table(lines: list[str]) -> Table:
+MAX_COLUMNS = 9
+
+
+def parse(lines: list[str]) -> list[list[str]]:
     rows = [split_row(x) for x in lines if not re.fullmatch(r"\|?(\s*:?-+:?\s*\|)+\s*:?-*:?\s*\|?", x.strip())]
     n = max(len(r) for r in rows)
-    rows = [r + [""] * (n - len(r)) for r in rows]
+    return [r + [""] * (n - len(r)) for r in rows]
+
+
+def tables(lines: list[str]) -> list[Table]:
+    """A table with more than MAX_COLUMNS columns is split into several, each repeating the first column."""
+    rows = parse(lines)
+    n = len(rows[0])
+    if n <= MAX_COLUMNS:
+        return [table(rows)]
+    step = MAX_COLUMNS - 1
+    return [table([[r[0], *r[k:k + step]] for r in rows]) for k in range(1, n, step)]
+
+
+def table(rows: list[list[str]]) -> Table:
+    n = len(rows[0])
     cell, head = cell_style(n)
-    lengths = [max(len(r[i]) for r in rows) for i in range(n)]
-    shares = [min(max(v, 6), 40) for v in lengths]
+    longest_word = [max((len(w) for w in rows[0][i].split()), default=0) for i in range(n)]
+    lengths = [max(len(r[i]) for r in rows[1:]) if len(rows) > 1 else 0 for i in range(n)]
+    shares = [min(max(v + 3, w + 1, 9), 40) for v, w in zip(lengths, longest_word)]
     body = [[Paragraph(inline(c), head) for c in rows[0]]] + [[Paragraph(inline(c), cell) for c in r] for r in rows[1:]]
     t = Table(body, colWidths=[WIDTH * s / sum(shares) for s in shares], repeatRows=1)
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), NAVY), ("GRID", (0, 0), (-1, -1), 0.4, LINE),
@@ -110,7 +128,8 @@ def convert(text: str, base: Path) -> list:
             while i < len(lines) and lines[i].strip().startswith("|"):
                 block.append(lines[i])
                 i += 1
-            out += [table(block), Spacer(1, 6)]
+            for part in tables(block):
+                out += [part, Spacer(1, 6)]
             continue
         elif re.match(r"^\s*[-*] ", line):
             end_paragraph()
