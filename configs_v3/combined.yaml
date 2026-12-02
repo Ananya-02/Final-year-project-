@@ -1,0 +1,6 @@
+# Rule 5 of docs_v3/PLAN.md: the adopted changes, trained at both final sizes with seed 2522.
+# Adopted by rules 2 and 3 (validation only, outputs/v3/screening.csv and outputs/v3/whitebox/rule3.json):
+# only v2_score_weights. feature_attack did not lower the pixel attack's success clearly, so it is not used.
+# Each combination is kept only if its head_selection is higher than that of the same size without changes.
+g8_640+v2_score_weights: {size: g8_640, changes: [v2_score_weights]}
+g16_2048+v2_score_weights: {size: g16_2048, changes: [v2_score_weights]}

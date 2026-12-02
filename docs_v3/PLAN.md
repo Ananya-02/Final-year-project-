@@ -151,3 +151,23 @@ validation images, including the strong changes (blur 2, resize 25%, crops, nois
 - **Final attacks:** the same settings on 30 edits with masks from the new tests, for v2 and for seed 2522 of both
   final models. FragFake has no masks and is not attacked. If time allows more edits or seeds, that is decided
   before the first final attack is run.
+
+## Design chosen by the fixed rule (2026-12-02, 15:25, validation only, before any test image was scored)
+- All 19 runs ended with exit 0 (`logs/v3/experiments.log`). `scripts_v3/screen.py` wrote `outputs/v3/screening.csv`
+  and `design.json`. Base range (`g16_1152`, seeds 2522, 11, 77): head_selection 0.843 to 0.858, harmless-copy
+  false alarms at most 0.045, IoU at least 0.582.
+- **Adopted by rule 2:** only `v2_score_weights` (0.865, harmless 0.031, IoU 0.600). `no_taesd` had 0.866 but
+  harmless-copy false alarms of 0.203, so it fails. Every other change is below the best base seed.
+- **Rule 3, `feature_attack`: not adopted.** Its three numbers are within the base range (0.845, 0.027, 0.617),
+  but the fixed attack test did not show a clear gain: head score at 2/255, 27 edits caught by both models,
+  attack success 1.000 (base) against 0.963, difference -0.037 with 95% interval [-0.111, 0.000], which includes 0.
+  At 8/255 both are 1.000. (`outputs/v3/whitebox/rule3.json`.) v3 is therefore **not** claimed to resist this attack.
+- **Rule 4:** `g8_640` (0.758) is better than `g16_640` (0.713), so the two final sizes are `g8_640` and `g16_2048`.
+- **Rule 5:** `configs_v3/combined.yaml` lists `g8_640+v2_score_weights` and `g16_2048+v2_score_weights`, trained with
+  `scripts_v3/train_combined.py` and seed 2522. Each is kept only if its head_selection beats its size without changes
+  (0.758 and 0.891).
+- **Unseen sources (rule 8, diagnostics only):** on the validation photos of the source that was left out,
+  head TPR falls from 0.841-0.886 (base seeds) to 0.531 without PIPE, from 0.743-0.807 to 0.524 without UltraEdit,
+  and from 0.899-0.920 to 0.775 without SAGI-D. Trained on SAGI-D only: PIPE 0.478, UltraEdit 0.553. This suggests that
+  generalisation to a source that is not in training is still much weaker. These photos also chose the epoch and
+  threshold, so they are not a fully unseen test.
