@@ -65,7 +65,8 @@ def label(name: str, frozen: dict) -> str:
         for kind in ("head", "hash"):
             if name == f"{model}_{kind}":
                 main = " (main score)" if kind == score else ""
-                return f"v3 {model} {kind}, {frozen['bits'][model]} bits{main}"
+                shown = model if model.startswith("v3") else f"v3 {model}"
+                return f"{shown} {kind}, {frozen['bits'][model]} bits{main}"
     return NAMES.get(name, name)
 
 
