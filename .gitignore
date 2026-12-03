@@ -13,6 +13,7 @@ logs/
 !IS-MLPH_Project_Summary.pdf
 !IS-MLPH_Full_Summary_*.pdf
 !IS-MLPH_v3_Summary.pdf
+!IS-MLPH_Novelty_and_Related_Work.pdf
 !mid_sem.pdf
 !outputs/**/best.pt
 *.npy
