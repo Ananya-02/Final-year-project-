@@ -1,0 +1,25 @@
+photo,recipe,label,model,score,cut,flagged,class
+ex_car_variants.png,v2:jpeg50,benign,v2,0.003319306531921029,0.7915691137313843,False,benign
+ex_car_variants.png,v2:jpeg50,benign,v3 large,-6.869377136230469,0.17931880056858063,False,benign
+ex_car_variants.png,v2:resize_half,benign,v2,0.009184053167700768,0.7915691137313843,False,benign
+ex_car_variants.png,v2:resize_half,benign,v3 large,-4.33689022064209,0.17931880056858063,False,harmless AI copy
+ex_car_variants.png,hard:blur2,benign,v2,0.016874048858880997,0.7915691137313843,False,harmless AI copy
+ex_car_variants.png,hard:blur2,benign,v3 large,-4.282796382904053,0.17931880056858063,False,benign
+ex_car_variants.png,hard:crop25,benign,v2,0.057315897196531296,0.7915691137313843,False,harmless AI copy
+ex_car_variants.png,hard:crop25,benign,v3 large,-1.895561933517456,0.17931880056858063,False,benign
+ex_car_variants.png,ai:taesd:spliced,harmless_regen,v2,0.0035402318462729454,0.7915691137313843,False,benign
+ex_car_variants.png,ai:taesd:spliced,harmless_regen,v3 large,0.11163747310638428,0.17931880056858063,False,semantic edit
+ex_car_variants.png,file,semantic_edit,v2,0.017737749963998795,0.7915691137313843,False,harmless AI copy
+ex_car_variants.png,file,semantic_edit,v3 large,14.304122924804688,0.17931880056858063,True,semantic edit
+ex_glasses_variants.png,v2:jpeg50,benign,v2,0.004605504218488932,0.7915691137313843,False,benign
+ex_glasses_variants.png,v2:jpeg50,benign,v3 large,-7.2890625,0.17931880056858063,False,benign
+ex_glasses_variants.png,v2:resize_half,benign,v2,0.0031704234424978495,0.7915691137313843,False,benign
+ex_glasses_variants.png,v2:resize_half,benign,v3 large,-5.598165512084961,0.17931880056858063,False,benign
+ex_glasses_variants.png,hard:blur2,benign,v2,0.003635222790762782,0.7915691137313843,False,benign
+ex_glasses_variants.png,hard:blur2,benign,v3 large,-1.6753296852111816,0.17931880056858063,False,benign
+ex_glasses_variants.png,v2:crop30,benign,v2,0.01400800421833992,0.7915691137313843,False,harmless AI copy
+ex_glasses_variants.png,v2:crop30,benign,v3 large,0.711220383644104,0.17931880056858063,True,semantic edit
+ex_glasses_variants.png,ai:taesd:full,harmless_regen,v2,0.9726845026016235,0.7915691137313843,True,semantic edit
+ex_glasses_variants.png,ai:taesd:full,harmless_regen,v3 large,-6.841517925262451,0.17931880056858063,False,harmless AI copy
+ex_glasses_variants.png,file,semantic_edit,v2,0.02654368244111538,0.7915691137313843,False,harmless AI copy
+ex_glasses_variants.png,file,semantic_edit,v3 large,-3.3332247734069824,0.17931880056858063,False,harmless AI copy

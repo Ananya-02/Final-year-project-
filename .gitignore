@@ -29,3 +29,5 @@ outputs/figures/localization_examples.png
 outputs/diffusion/timing_train_example.png
 outputs/**/*smoke*
 outputs/eval/smoke/
+# example panels of the results guide show dataset photos (this PC only); its PDF is covered by *.pdf
+explain/figures/ex_*.png
