@@ -156,3 +156,79 @@ def test_a4_soft_mask_reproduces_splice():
     soft = soft_mask(mask, a.size, "cpu")
     got = (soft * to_tensor(b, "cpu") + (1 - soft) * to_tensor(a, "cpu"))[0].permute(1, 2, 0).numpy()
     assert np.abs(got - want).max() <= 1.5 / 255          # PIL rounds the blend to 8 bits
+
+
+def _toy_pairs(grid=4, n_ref=3):
+    import numpy as np
+    import pandas as pd
+    from is_mlph_v3.training import Pairs
+
+    class Toy:
+        missing = set()
+
+        def __init__(self):
+            self.rng = np.random.default_rng(0)
+            self.data = {}
+
+        def __contains__(self, item):
+            return True
+
+        def get(self, item):
+            if item not in self.data:
+                self.data[item] = self.rng.integers(-60, 60, (1 + 16 * 16, 384)).astype(np.int8)
+            return self.data[item]
+
+        def grid(self, item):
+            m = np.zeros((16, 16), np.float32)
+            m[:2, :2] = 1.0 if item.endswith("e0") else 0.0
+            m[:8, :8] = m[:8, :8] if item.endswith("e0") else 1.0
+            return m
+
+    rows = []
+    for r in range(n_ref):
+        rows.append({"image_id": f"r{r}", "ref_id": f"r{r}", "label": "ref", "recipe": "ref"})
+        for k in range(3):
+            rows.append({"image_id": f"r{r}b{k}", "ref_id": f"r{r}", "label": "benign", "recipe": "v2:jpeg50"})
+        for k in range(2):
+            rows.append({"image_id": f"r{r}e{k}", "ref_id": f"r{r}", "label": "semantic_edit", "recipe": "x"})
+    return Pairs(pd.DataFrame(rows), Toy(), grid)
+
+
+def test_v4_loss_with_no_change_equals_v3_loss_and_changes_alter_it():
+    import numpy as np
+    import torch
+    from is_mlph_v3.training import TrainConfig, build, total_loss
+    from is_mlph_v4.changes import make_loss
+
+    pairs = _toy_pairs()
+    model = {"grid": 4, "global_bits": 32, "cell_bits": 4, "hidden": 32, "head_channels": 16}
+    rows = np.arange(len(pairs))
+    cfg = TrainConfig()
+    torch.manual_seed(0)
+    net, head = build(model)
+    a = total_loss(net, head, pairs, rows, cfg)
+    b = make_loss({})(net, head, pairs, rows, cfg)
+    for k in a:
+        assert torch.allclose(a[k], b[k], atol=1e-6), k
+    c = make_loss({"M6_small_edit_iou_loss": {"small_area": 0.03, "small_weight": 3.0}})(net, head, pairs, rows, cfg)
+    assert not torch.allclose(a["loc"], c["loc"])
+    d = make_loss({"M4_distil_hash": {"weight": 1.0}})(net, head, pairs, rows, cfg)
+    assert "distil" in d and torch.allclose(d["total"], a["total"] + d["distil"], atol=1e-5)
+
+
+def test_m2_moves_keep_codes_at_share_zero_and_search_never_raises_the_score():
+    import torch
+    from is_mlph_v3.training import build, predict
+    from is_mlph_v4.changes import crop_moves, move_codes, predict_search
+
+    codes = torch.where(torch.randn(2, 8, 8, 5) >= 0, 1.0, -1.0)
+    assert torch.equal(move_codes(codes, 0.0, 0.0, 0.0), codes)
+    assert len(crop_moves([0.025, 0.05, 0.1])) == 27
+    shifted = move_codes(codes, 0.125, 0.125, 0.125)      # keeps 7/8: query cell 0 sits in reference cell 1
+    assert shifted.abs().eq(1).all()
+    pairs = _toy_pairs()
+    torch.manual_seed(0)
+    net, head = build({"grid": 4, "global_bits": 32, "cell_bits": 4, "hidden": 32, "head_channels": 16})
+    plain, searched = predict(net, head, pairs), predict_search(net, head, pairs, [0.05, 0.1])
+    assert (searched["head_score"] <= plain["head_score"] + 1e-6).all()
+    assert (searched["hash_score"] == plain["hash_score"]).all()

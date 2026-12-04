@@ -1,0 +1,31 @@
+# v4 changes tested one at a time against the G2 baseline (docs_v4/PLAN_v4.md, section 4). Plan A (2026-12-04).
+# Every value here was fixed before any of these changes was trained or scored. Validation only.
+baseline: train_448_gpu        # checkpoints of gate G2: outputs/v4/checkpoints/train_448_gpu/<run>_s<seed>/
+runs: [g8_640+v2_score_weights, g16_2048+v2_score_weights]
+seeds: [2522, 11, 77]
+
+M6_small_edit_iou_loss:
+  # The localization loss (focal BCE and Dice) of an edit under 3% of the image counts small_weight times;
+  # the weights are normalised so that the loss keeps its size.
+  small_area: 0.03
+  small_weight: 3.0
+  target: iou_small            # mean IoU (map >= 0.5) on real edits under 3%
+
+M4_distil_hash:
+  # The soft hash distance learns the order of the head: within a batch, both are standardised and their
+  # squared difference is added to the loss (the head is the teacher, its score is detached).
+  weight: 1.0
+  target: hash_tpr             # hash-only TPR at 1% benign false alarms
+
+M2_alignment_search:
+  # Check time only, nothing is trained. The reference cell codes are moved as for a crop of a share c of each
+  # side, taken at a corner, an edge middle or the centre (9 places), for c in shares; the code values are
+  # interpolated and signed again. The head score is the lowest over the original and the 27 moved references;
+  # its map is the one of that lowest score. The global hash is not moved.
+  shares: [0.025, 0.05, 0.1]
+  target: fpr_crop_resize      # mean false alarms on hard:crop25, hard:crop50 and hard:resize25
+
+rule:                           # PLAN_v4.md, section 4, fixed there
+  overall_tpr_drop: 0.01
+  harmless_fpr_rise: 0.01
+  iou_drop: 0.01

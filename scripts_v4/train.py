@@ -9,6 +9,8 @@ v3's own checkpoint of the same run and seed; otherwise it stops. Only training 
 and never a post-hoc test store (posthoc_v3_*). Checkpoints: outputs/v4/checkpoints/<store>/<run>_s<seed>/,
 so models trained on different feature stores (machines) are never mixed. Gate G2 compares them with v3.
 Changes (M3-M12) are added here as switches when they are built; a switch that is on but not built stops the run.
+--change M6_small_edit_iou_loss (or several) turns changes on for this run only, with their settings from
+configs_v4/changes.yaml; checkpoints then go to outputs/v4/checkpoints/<store>/<changes joined by +>/<run>_s<seed>/.
 """
 from pathlib import Path
 import argparse
@@ -24,12 +26,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.utils.config import ROOT  # noqa: E402
 from is_mlph_v3.training import Pairs, keep_rows  # noqa: E402
 from is_mlph_v4 import manifest  # noqa: E402
+from is_mlph_v4.changes import make_loss  # noqa: E402
 from is_mlph_v4.guard import guard_v4, refuse_posthoc  # noqa: E402
 from is_mlph_v4.store import ColourStore  # noqa: E402
 from scripts_v3 import train as v3_train  # noqa: E402
 from scripts_v3.train_combined import combined_settings  # noqa: E402
 
-BUILT_SWITCHES: set[str] = set()       # none yet: v4 trains exactly as v3
+BUILT_SWITCHES = {"M4_distil_hash", "M6_small_edit_iou_loss"}
+CHANGES = ROOT / "configs_v4" / "changes.yaml"
 
 
 def switches(path: Path = ROOT / "configs_v4" / "v4.yaml") -> dict[str, bool]:
@@ -55,14 +59,22 @@ def main() -> None:
     ap.add_argument("--items", default="data/v3/items_clean.parquet")
     ap.add_argument("--smoke", type=int, default=0, help="this many photos per dataset and split, 1 epoch")
     ap.add_argument("--threads", type=int, default=15)
+    ap.add_argument("--change", nargs="*", default=[], help="changes to turn on for this run")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
-    on = switches()
+    on = {**switches(), **{c: True for c in args.change}}
+    unknown = set(on) - BUILT_SWITCHES
+    if unknown:
+        raise SystemExit(f"changes not built: {sorted(unknown)}")
     cfg = combined_settings(args.run, args.seed)
-    if not on:
-        known = v3_config(args.run, args.seed)
-        if known is None or known != cfg:
-            raise SystemExit("with every switch off, the settings must equal v3's checkpoint of this run and seed")
+    known = v3_config(args.run, args.seed)
+    if known is None or known != cfg:
+        raise SystemExit("the base settings must equal v3's checkpoint of this run and seed")
+    plan = yaml.safe_load(CHANGES.read_text(encoding="utf-8"))
+    settings = {name: plan[name] for name in sorted(on)}
+    if settings:
+        cfg["v4_changes"] = settings
+        v3_train.total_loss = make_loss(settings)
     folder_in = Path(args.store) if ("/" in args.store or "\\" in args.store) else ROOT / "cache" / "v4" / args.store
     refuse_posthoc(folder_in)
     items = pd.read_parquet(ROOT / args.items)
@@ -85,7 +97,10 @@ def main() -> None:
     print(f"process RAM {psutil.Process().memory_info().rss / 1e9:.1f} GB, switches on: {sorted(on) or 'none'}",
           flush=True)
     name = f"{args.run}_s{args.seed}" + ("_smoke" if args.smoke else "")
-    folder = ROOT / "outputs" / "v4" / "checkpoints" / folder_in.name / name
+    folder = ROOT / "outputs" / "v4" / "checkpoints" / folder_in.name
+    if on:
+        folder = folder / "+".join(sorted(on))
+    folder = folder / name
     manifest.write(folder, ROOT, f"train_{name}", vars(args), {"switches": sorted(on)})
     result = v3_train.fit(cfg, train, val, folder, v3_train.fingerprint(items, folder_in.name))
     (folder / "result.json").write_text(json.dumps({**result, "config": cfg, "switches": sorted(on),
