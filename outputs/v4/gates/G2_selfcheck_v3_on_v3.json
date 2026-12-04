@@ -1,0 +1,24 @@
+{
+  "gate": "G2",
+  "store": "train_448",
+  "seeds": [
+    2522
+  ],
+  "limit": 0.02,
+  "data": "validation only",
+  "verdict": {
+    "v3_small": {
+      "v4_head_tpr": 0.809402332361516,
+      "v3_head_tpr": 0.809402332361516,
+      "difference": 0.0,
+      "pass": true
+    },
+    "v3_large": {
+      "v4_head_tpr": 0.9249271137026239,
+      "v3_head_tpr": 0.9249271137026239,
+      "difference": 0.0,
+      "pass": true
+    }
+  },
+  "pass": true
+}
