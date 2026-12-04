@@ -1,18 +1,22 @@
 #!/bin/bash
-# Colab setup for IS-MLPH v4. Run from a notebook cell: !bash /content/ismlph/colab_v4/setup.sh
-# 1. updates the code, 2. installs the pinned packages, 3. copies each uploaded zip from Drive,
-# checks its SHA-256 against SHA256SUMS.txt and unpacks it into the project (only once per session).
+# Colab setup for IS-MLPH v4. The notebook updates the code first (git pull), then runs:
+#   !bash /content/ismlph/colab_v4/setup.sh
+# 1. installs the pinned packages, 2. copies each uploaded zip from Drive, checks its SHA-256 against
+# SHA256SUMS.txt and unpacks it into the project (only once per Colab session).
+# SHA256SUMS.txt may have Windows line endings (it is written on the PC), so carriage returns are removed.
 set -euo pipefail
 DRIVE=/content/drive/MyDrive/ismlph
 REPO=/content/ismlph
-git -C "$REPO" pull --ff-only
 pip install -q -r "$REPO/colab_v4/requirements_colab.txt"
+SUMS=/content/SHA256SUMS.lf.txt
+tr -d '\r' < "$DRIVE/upload/SHA256SUMS.txt" > "$SUMS"
 for z in ismlph_smoke.zip ismlph_train.zip ismlph_newtest.zip; do
   if [ ! -f "$DRIVE/upload/$z" ]; then echo "not on Drive (skipped): $z"; continue; fi
   if [ -f "$REPO/.unzipped_$z" ]; then echo "already unpacked: $z"; continue; fi
+  if ! grep -q "  $z\$" "$SUMS"; then echo "STOP: $z is not listed in SHA256SUMS.txt"; exit 1; fi
   echo "copying $z from Drive ..."
   cp "$DRIVE/upload/$z" "/content/$z"
-  (cd /content && grep "  $z\$" "$DRIVE/upload/SHA256SUMS.txt" | sha256sum -c -)
+  (cd /content && grep "  $z\$" "$SUMS" | sha256sum -c -) || { echo "STOP: $z is damaged, upload it again"; rm -f "/content/$z"; exit 1; }
   unzip -q -o "/content/$z" -d "$REPO"
   rm "/content/$z"
   touch "$REPO/.unzipped_$z"
@@ -24,3 +28,4 @@ print("torch", torch.__version__, "| transformers", transformers.__version__, "|
       "| Pillow", PIL.__version__, "| numpy", numpy.__version__)
 PY
 df -h /content | tail -1
+echo "SETUP DONE"

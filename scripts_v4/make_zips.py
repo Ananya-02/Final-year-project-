@@ -98,13 +98,15 @@ def main() -> None:
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     sums = OUT / "SHA256SUMS.txt"
-    known = dict(line.split("  ")[::-1] for line in sums.read_text().splitlines()) if sums.is_file() else {}
+    lines = sums.read_text().splitlines() if sums.is_file() else []
+    known = dict(line.strip().split("  ")[::-1] for line in lines if line.strip())
     for key in args.which:
         name, lister = ZIPS[key]
         path = build(name, lister())
         known[name] = sha256(path)
         print(f"DONE {name}: {path.stat().st_size / 1e9:.2f} GB, sha256 {known[name]}", flush=True)
-    sums.write_text("".join(f"{h}  {n}\n" for n, h in sorted(known.items())))
+    # LF line endings (write_text would write CRLF on Windows): sha256sum on Colab reads this file
+    sums.write_bytes("".join(f"{h}  {n}\n" for n, h in sorted(known.items())).encode())
 
 
 if __name__ == "__main__":
