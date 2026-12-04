@@ -63,7 +63,9 @@ unpacks it to `cache/v4/train_448_gpu/` and checks that all 79,963 items are the
   SAGI-D photos. First upload `upload_drive/a3_jobs.parquet` (prompts, stays off GitHub) to
   `MyDrive/ismlph/upload/`. Bring back `results/A3_best_of_n/` (not `a3_images/`) as
   `outputs/v4/colab/A3_best_of_n/` and tell Claude "A3 is back".
-- A4 guided inpainting: a later notebook.
+- Notebook 04 (`colab_v4/04_attack_A4_guided.ipynb`), after notebook 03: A4 guided inpainting on the same photos
+  (uses the same `a3_jobs.parquet`). Bring back `results/A4_guided/` as `outputs/v4/colab/A4_guided/` and tell
+  Claude "A4 is back".
 - Notebook 03: GPU baseline (all switches off, 3 seeds), needed for the GPU-only changes.
 - Bring back each `results/<job>/` folder as in Phase 1.
 

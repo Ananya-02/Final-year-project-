@@ -142,3 +142,17 @@ def test_pgd_stays_in_the_limit_on_8bit_values_and_is_never_worse_than_the_start
     flat = pgd(x0, lambda x: torch.zeros(len(x)) + 1.0 + 0 * x.sum((1, 2, 3)), 2, 5, 2,
                torch.Generator().manual_seed(3), False)
     assert torch.equal(flat, x0)                  # nothing better than the start: the start is kept
+
+
+def test_a4_soft_mask_reproduces_splice():
+    from is_mlph.data.vae_regen import splice
+    from scripts_v4.attack_guided import soft_mask, to_tensor
+    rng = np.random.default_rng(5)
+    a = Image.fromarray(rng.integers(0, 255, (40, 60, 3)).astype(np.uint8))
+    b = Image.fromarray(rng.integers(0, 255, (40, 60, 3)).astype(np.uint8))
+    mask = np.zeros((20, 30), bool)
+    mask[5:12, 8:20] = True
+    want = np.asarray(splice(a, b, mask), np.float32) / 255
+    soft = soft_mask(mask, a.size, "cpu")
+    got = (soft * to_tensor(b, "cpu") + (1 - soft) * to_tensor(a, "cpu"))[0].permute(1, 2, 0).numpy()
+    assert np.abs(got - want).max() <= 1.5 / 255          # PIL rounds the blend to 8 bits

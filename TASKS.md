@@ -123,4 +123,6 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
 - [x] v4 training script and gate G2 (self-check: v3 against itself differs by exactly 0)
 - [x] A3 code (`scripts_v4/attack_inpaint.py`, `configs_v4/attacks.yaml`), 1-photo CPU smoke test, notebook 03
 - [ ] A3 on the L4 (user, notebook 03), then "A3 is back"
-- [ ] A4 guided inpainting: settings, code and notebook
+- [x] A4 guided inpainting: settings (`configs_v4/attacks.yaml`), `scripts_v4/attack_guided.py`, 1-photo CPU smoke
+      test (2 steps lowered v3 large's exact head 15.8 -> 4.0 and 16.3 -> 9.3, still counted), notebook 04
+- [ ] A4 on the L4 (user, notebook 04), then "A4 is back"

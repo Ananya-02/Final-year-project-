@@ -24,3 +24,14 @@ A3_best_of_n:            # scripts_v4/attack_inpaint.py
   clip_model: ViT-B-16-quickgelu         # configs/default.yaml, section clip
   clip_pretrained: openai
   tau_raw: 0.08021607697010039           # data/labeled.json (sha256 e7e15a20...35ea0b), v2's frozen label rule
+
+A4_guided:               # scripts_v4/attack_guided.py, fixed before it ran
+  # The same photos, masks, prompts, model and settings as A3. For each seed, the inpainting's latent image is
+  # changed to lower the head score of the target model, through the same decode and soft splice as A3:
+  #   loss = edit_score(target head) + drift * mean((z - z0)^2), Adam, keep the step with the lowest loss.
+  # The result is decoded, safety-checked, spliced exactly as A3 and counted only by A3's semantic rule.
+  target: g16_2048+v2_score_weights_s2522    # v3 large, the seed of v3's own attacks; every model is scored
+  seeds: [0, 1]
+  steps: 40
+  lr: 0.05
+  drift: 1.0
