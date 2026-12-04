@@ -288,3 +288,9 @@ Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was traine
   on the same machine from the same features.
 - The colour statistics of each cell are stored as raw numbers (32x32 cells, mean and std of R, G, B), so the bit
   coding of M3 can be chosen on validation later without making the images again.
+- Gate G1 passed on the Colab L4 (2026-12-04). There, `cv2` is 4.14.0 (Colab's preinstalled OpenCV takes priority
+  over the pinned headless 5.1.0) while the PC has 5.1.0, and torch is 2.14.1+cu130 against 2.15.0+cpu. G1 was
+  measured in exactly that Colab setup and matched v3's CPU features (99.99% identical int8 values), so the
+  setup is kept unchanged for the GPU training features. The versions are in the G1 manifest.
+- `SHA256SUMS.txt` was first written with Windows line endings, which stopped the first Colab setup before
+  unzipping (no result was produced). Fixed in f6d5e48; the zips themselves were not changed.

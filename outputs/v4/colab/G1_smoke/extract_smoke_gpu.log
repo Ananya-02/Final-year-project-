@@ -1,0 +1,13 @@
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+ids in cache/v3/train_448_smoke: 288, found in data/v3/items.parquet: 288
+items=288 already stored=0 to do=288
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 5280.59it/s]
+DINOv2 facebook/dinov2-small@ed25f3a3 on cuda (NVIDIA L4)
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+stored 256/288 10.29 images/s (model 44.34/s), about 0 min left
+stored 288/288 11.33 images/s (model 45.98/s), about 0 min left
+DONE new=288 not made=0 failed photos=0 stored=288 clipped=7.92e-06 25s RAM=2.3GB

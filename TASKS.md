@@ -108,5 +108,9 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
 - [x] Fresh test (D1): 1,600 photos downloaded (HumanEdit 900, SAGI-D 450, FragFake 250), 11 removed by
       `clean_fresh.py` (`outputs/v4/checks/fresh_removed.csv`), `data/v4/test_fresh.parquet`: 26,830 images of
       1,589 photos. Never scored; the v4 guard refuses its features before the freeze (checked)
-- [ ] Gate G1 on Colab (user), then the GPU training features (user)
+- [x] Gate G1 on Colab L4 (2026-12-04, commit f6d5e48): 288 smoke images, all four checks PASS. Mean cell cosine
+      1.000000, lowest CLS cosine 0.99998, lowest cell cosine 0.99989, identical int8 values 0.99988, largest
+      int8 step 1 (`outputs/v4/colab/G1_smoke/`). Speed test: 11 images/s, estimate 2.0 h for all 79,963
+      (the GPU did about 58 images/s; image making on Colab's CPU is the limit)
+- [ ] GPU training features E1 (user, notebook 01), then "E1 is back"
 - [ ] PC lane of Phase 1: R1, R2, R3, M1, D2, R4

@@ -1,0 +1,5 @@
+items=276 already stored=0 to do=276
+stored 256/276 10.38 images/s (model 57.48/s), about 0 min left
+stored 276/276 11.06 images/s (model 58.32/s), about 0 min left
+DONE new=276 not made=0 failed photos=0 stored=276 clipped=2.53e-07 25s RAM=2.3GB
+ESTIMATE for all 79963 images: 2.01 h
