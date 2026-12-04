@@ -113,4 +113,11 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
       int8 step 1 (`outputs/v4/colab/G1_smoke/`). Speed test: 11 images/s, estimate 2.0 h for all 79,963
       (the GPU did about 58 images/s; image making on Colab's CPU is the limit)
 - [ ] GPU training features E1 (user, notebook 01), then "E1 is back"
-- [ ] PC lane of Phase 1: R1, R2, R3, M1, D2, R4
+- [x] R1-R3 post-hoc tables (`outputs/v4/posthoc_v3/r1_*`, `r2_*`, `r3_*`); the 1% rows and the IoU reproduce
+      v3's published tables exactly
+- [x] M1 map rule on v3 validation (halves): fails the keeping rule for both sizes, switch stays off
+- [x] D2 approximate FragFake masks (rule fitted on validation masks, IoU 0.643 on HumanEdit's true masks)
+- [ ] R4 base-paper protocol: code and 20-photo smoke done; full run on the CPU (`scripts_v4/run_r4.sh`)
+- [x] A1/A2 pixel attack code (`scripts_v4/attack_pixels.py`, `attack_summary.py`), CPU smoke test, notebook 02
+- [ ] A1/A2 on the L4 (user, notebook 02), then "A1 is back"
+- [ ] A3/A4 diffusion attack notebook; v4 training script for gate G2

@@ -124,3 +124,21 @@ def test_pointing_hit_near_and_an_empty_map():
     prob[1] = 0
     prob[1, 3, 3] = 0.9                      # two cells away
     assert pointing(prob, share)[1].tolist() == [True, False, False]
+
+
+def test_pgd_stays_in_the_limit_on_8bit_values_and_is_never_worse_than_the_start():
+    import torch
+    from scripts_v4.attack_pixels import pgd, to_8bit
+    x0 = to_8bit(torch.rand(1, 3, 8, 8, generator=torch.Generator().manual_seed(0)))
+    target = to_8bit(torch.rand(1, 3, 8, 8, generator=torch.Generator().manual_seed(1)))
+
+    def objective(x):
+        return ((x - target) ** 2).flatten(1).sum(1)
+
+    adv = pgd(x0, objective, 2, 20, 3, torch.Generator().manual_seed(2), False)
+    assert float((adv - x0).abs().max()) * 255 <= 2 + 1e-4
+    assert torch.allclose(adv, to_8bit(adv))
+    assert float(objective(adv)) < float(objective(x0))
+    flat = pgd(x0, lambda x: torch.zeros(len(x)) + 1.0 + 0 * x.sum((1, 2, 3)), 2, 5, 2,
+               torch.Generator().manual_seed(3), False)
+    assert torch.equal(flat, x0)                  # nothing better than the start: the start is kept

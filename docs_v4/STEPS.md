@@ -38,12 +38,10 @@ The rules behind every step are in `docs_v4/PLAN_v4.md`. Item IDs (M1, A1, ...) 
    `MyDrive/ismlph/results/E1_train_features/train_448_gpu.zip`. Download it to the PC (one large file).
 
 ### PC (Claude, while Colab works; nothing needs the GPU)
-- R1 results at 0.5%, 1% and 2% false alarms, R2 16x16 IoU and "within one cell" hit, R3 results by edit
-  type, from v3's saved scores. Labelled post-hoc.
-- M1 map rule developed on v3's saved validation predictions.
-- D2 approximate FragFake masks (reported separately).
-- R4 base-paper protocol (JPEG 50-100, crops of 1-50 lines) on the frozen v3, overnight on the CPU.
-- Claude writes the Colab notebooks for Phase 2 (attacks A1-A4, GPU baseline).
+- Done: R1 (0.5%, 1%, 2% false alarms), R2 (pointing on 8x8 and 16x16), R3 (by edit type), D2 (approximate
+  FragFake masks), all post-hoc, in `outputs/v4/posthoc_v3/`. M1 map rule: fails the keeping rule, dropped.
+- R4 base-paper protocol (JPEG 50-100, crops of 1-50 lines) on the frozen v3: running on the CPU.
+- Notebook 02 (attacks A1 and A2) is ready. Notebooks for A3/A4 and the GPU baseline follow.
 
 ## Phase 2
 ### Handoff
@@ -57,8 +55,11 @@ unpacks it to `cache/v4/train_448_gpu/` and checks that all 79,963 items are the
   M6 small-edit loss. Each kept or dropped by the fixed rule (PLAN_v4.md, section 4).
 
 ### Colab (you)
-- Notebook 02: attacks on the frozen v3 with the v3 new tests (A1 white-box on 500+ edits, A2 transfer,
-  A3 best-of-N, A4 guided inpainting). Post-hoc tests of v3, not v4 results.
+- Notebook 02 (`colab_v4/02_attacks_A1_A2_pixels.ipynb`), after notebook 01: pixel attacks A1 (white-box) and
+  A2 (transfer) on v2 and the frozen v3, 500 edits. Run the speed test cell first; if its ESTIMATE is above
+  30 hours, tell Claude. It resumes across sessions. Bring back `results/A1_pixels/` as
+  `outputs/v4/colab/A1_pixels/` and tell Claude "A1 is back". Post-hoc tests of v3, not v4 results.
+- A3 best-of-N and A4 guided inpainting: a later notebook.
 - Notebook 03: GPU baseline (all switches off, 3 seeds), needed for the GPU-only changes.
 - Bring back each `results/<job>/` folder as in Phase 1.
 
