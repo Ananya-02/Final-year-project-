@@ -9,6 +9,8 @@ the GPU. Each image gets:
 - the edited share of each cell (as in v3),
 - colour statistics of each cell on a `--colour-grid` layout (default 32), see is_mlph_v4/colour.py.
 Only training and validation images are allowed until the v4 design is frozen (is_mlph_v4/guard.py).
+--posthoc-v3: v3's test images for post-hoc tests of the frozen v3 (R4, A1-A4), only into a store named
+posthoc_v3_*, which v4 training never reads. The base-paper recipes are in is_mlph_v4/recipes.py.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -24,12 +26,13 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.data.images import model_input  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
-from is_mlph_v3.recipes import Job, Maker, TinyRoundTrip, grid_of  # noqa: E402
+from is_mlph_v3.recipes import Job, TinyRoundTrip, grid_of  # noqa: E402
 from is_mlph_v3.store import pool_tokens, to_grid_bytes, to_int8  # noqa: E402
 from is_mlph_v4 import manifest  # noqa: E402
 from is_mlph_v4.backbone import DINO, Backbone  # noqa: E402
 from is_mlph_v4.colour import cell_stats  # noqa: E402
-from is_mlph_v4.guard import guard_v4  # noqa: E402
+from is_mlph_v4.guard import guard_posthoc_v3, guard_v4  # noqa: E402
+from is_mlph_v4.recipes import V4Maker  # noqa: E402
 from is_mlph_v4.store import ColourStore  # noqa: E402
 
 FIELDS = ("image_id", "recipe", "query_path", "mask_path", "mask_kind", "donor_path", "donor_mask",
@@ -49,7 +52,7 @@ def ids_in(folder: Path) -> set[str]:
 
 def make_photo(ref_path: str, jobs: list[Job], models: dict, size: int, grid: int, colour_grid: int) -> list:
     """(id, model-sized image or None, cell grid, colour stats) for every image of one photo."""
-    maker, out = Maker(ref_path, models), []
+    maker, out = V4Maker(ref_path, models), []
     for job in jobs:
         made = maker.make(job)
         if made is None:
@@ -75,6 +78,7 @@ def main() -> None:
     ap.add_argument("--ids-from", default="", help="only the ids of this existing store (for the smoke check)")
     ap.add_argument("--limit", type=int, default=0, help="only this many photos (smoke test)")
     ap.add_argument("--max-gb", type=float, default=25.0)
+    ap.add_argument("--posthoc-v3", action="store_true", help="v3 test images, for post-hoc tests of v3 only")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
@@ -87,9 +91,11 @@ def main() -> None:
         refs = sorted(items["ref_id"].unique())
         chosen = np.random.default_rng(1).choice(refs, min(args.limit, len(refs)), replace=False)
         items = items[items["ref_id"].isin(set(chosen))]
-    guard_v4(items["split"].unique())
-
     folder = Path(args.out) if args.out else ROOT / "cache" / "v4" / args.store
+    if args.posthoc_v3:
+        guard_posthoc_v3(items["split"].unique(), folder.name)
+    else:
+        guard_v4(items["split"].unique())
     store = ColourStore(folder)
     todo = items[[i not in store for i in items["image_id"]]]
     print(f"items={len(items)} already stored={len(items) - len(todo)} to do={len(todo)}", flush=True)

@@ -83,3 +83,30 @@ def test_files_of_collects_every_path_column_once():
     df = pd.DataFrame({"ref_path": ["a", "a"], "query_path": ["b", ""], "mask_path": ["", "c"],
                        "donor_path": ["", ""], "donor_mask": ["d", ""]})
     assert make_zips.files_of(df) == {"a", "b", "c", "d"}
+
+
+def test_base_recipes_repeat_v3_images_and_refuse_unknown_settings(tmp_path):
+    from is_mlph_v3.recipes import Job
+    from is_mlph_v4.recipes import BASE_OPS, V4Maker
+    rng = np.random.default_rng(3)
+    Image.fromarray(rng.integers(0, 255, (300, 400, 3)).astype(np.uint8)).save(tmp_path / "p.png")
+    maker = V4Maker(str(tmp_path / "p.png"))
+    for base, v3 in (("base:jpeg50", "v2:jpeg50"), ("base:crop25", "hard:crop25"), ("base:crop10", "v2:crop10")):
+        a, b = maker.make(Job("a", base)).image, maker.make(Job("b", v3)).image
+        assert np.array_equal(np.asarray(a), np.asarray(b))
+    assert len(BASE_OPS) == 14
+    with pytest.raises(ValueError):
+        maker.make(Job("c", "base:jpeg33"))
+
+
+def test_posthoc_guard_needs_v3_tests_a_posthoc_store_and_never_the_fresh_test(tmp_path):
+    from is_mlph_v4.guard import guard_posthoc_v3, refuse_posthoc
+    with pytest.raises(SystemExit, match="fresh test"):
+        guard_posthoc_v3({"fresh_test"}, "posthoc_v3_x", root=tmp_path)
+    with pytest.raises(SystemExit, match="only v3's test images"):
+        guard_posthoc_v3({"new_test", "train"}, "posthoc_v3_x", root=tmp_path)
+    with pytest.raises(SystemExit, match="posthoc_v3_"):
+        guard_posthoc_v3({"new_test"}, "train_448_gpu", root=tmp_path)
+    with pytest.raises(SystemExit):
+        refuse_posthoc(tmp_path / "posthoc_v3_r4")
+    refuse_posthoc(tmp_path / "train_448_gpu")
