@@ -1,0 +1,350 @@
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+items=79963 already stored=0 to do=79963
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 6473.59it/s]
+DINOv2 facebook/dinov2-small@ed25f3a3 on cuda (NVIDIA L4)
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+stored 256/79963 9.62 images/s (model 57.17/s), about 138 min left
+stored 512/79963 12.91 images/s (model 59.13/s), about 103 min left
+stored 768/79963 12.25 images/s (model 60.38/s), about 108 min left
+stored 1024/79963 13.39 images/s (model 61.20/s), about 98 min left
+stored 1280/79963 12.48 images/s (model 61.84/s), about 105 min left
+stored 1536/79963 13.15 images/s (model 62.20/s), about 99 min left
+stored 1792/79963 12.68 images/s (model 62.26/s), about 103 min left
+stored 2048/79963 13.23 images/s (model 62.39/s), about 98 min left
+stored 2304/79963 13.62 images/s (model 62.45/s), about 95 min left
+stored 2560/79963 13.18 images/s (model 62.36/s), about 98 min left
+stored 2816/79963 12.71 images/s (model 62.51/s), about 101 min left
+stored 3072/79963 13.02 images/s (model 62.75/s), about 98 min left
+stored 3328/79963 13.22 images/s (model 62.97/s), about 97 min left
+stored 3584/79963 12.92 images/s (model 62.81/s), about 99 min left
+stored 3840/79963 13.07 images/s (model 62.74/s), about 97 min left
+stored 4096/79963 12.78 images/s (model 62.68/s), about 99 min left
+stored 4352/79963 12.95 images/s (model 62.63/s), about 97 min left
+stored 4608/79963 13.16 images/s (model 62.61/s), about 95 min left
+stored 4864/79963 13.00 images/s (model 62.49/s), about 96 min left
+stored 5120/79963 13.16 images/s (model 62.42/s), about 95 min left
+stored 5376/79963 13.03 images/s (model 62.43/s), about 95 min left
+stored 5632/79963 13.23 images/s (model 62.43/s), about 94 min left
+stored 5888/79963 13.08 images/s (model 62.43/s), about 94 min left
+stored 6144/79963 13.22 images/s (model 62.47/s), about 93 min left
+stored 6400/79963 13.08 images/s (model 62.43/s), about 94 min left
+stored 6656/79963 13.20 images/s (model 62.42/s), about 93 min left
+stored 6912/79963 13.30 images/s (model 62.43/s), about 92 min left
+stored 7168/79963 13.22 images/s (model 62.39/s), about 92 min left
+stored 7424/79963 13.34 images/s (model 62.36/s), about 91 min left
+stored 7680/79963 13.23 images/s (model 62.35/s), about 91 min left
+stored 7936/79963 13.38 images/s (model 62.35/s), about 90 min left
+stored 8192/79963 13.23 images/s (model 62.40/s), about 90 min left
+stored 8448/79963 13.35 images/s (model 62.45/s), about 89 min left
+stored 8704/79963 13.25 images/s (model 62.45/s), about 90 min left
+stored 8960/79963 13.35 images/s (model 62.44/s), about 89 min left
+stored 9216/79963 13.44 images/s (model 62.46/s), about 88 min left
+stored 9472/79963 13.31 images/s (model 62.44/s), about 88 min left
+stored 9728/79963 13.22 images/s (model 62.40/s), about 89 min left
+stored 9984/79963 13.30 images/s (model 62.38/s), about 88 min left
+stored 10240/79963 13.38 images/s (model 62.36/s), about 87 min left
+stored 10496/79963 13.34 images/s (model 62.34/s), about 87 min left
+stored 10752/79963 13.42 images/s (model 62.34/s), about 86 min left
+stored 11008/79963 13.31 images/s (model 62.36/s), about 86 min left
+stored 11264/79963 13.38 images/s (model 62.36/s), about 86 min left
+stored 11520/79963 13.29 images/s (model 62.35/s), about 86 min left
+stored 11776/79963 13.37 images/s (model 62.33/s), about 85 min left
+stored 12032/79963 13.33 images/s (model 62.36/s), about 85 min left
+stored 12288/79963 13.39 images/s (model 62.34/s), about 84 min left
+stored 12544/79963 13.46 images/s (model 62.32/s), about 83 min left
+stored 12800/79963 13.41 images/s (model 62.36/s), about 83 min left
+stored 13056/79963 13.47 images/s (model 62.40/s), about 83 min left
+stored 13312/79963 13.40 images/s (model 62.39/s), about 83 min left
+stored 13568/79963 13.48 images/s (model 62.37/s), about 82 min left
+stored 13824/79963 13.43 images/s (model 62.36/s), about 82 min left
+stored 14080/79963 13.50 images/s (model 62.35/s), about 81 min left
+stored 14336/79963 13.44 images/s (model 62.34/s), about 81 min left
+stored 14592/79963 13.49 images/s (model 62.33/s), about 81 min left
+stored 14848/79963 13.55 images/s (model 62.33/s), about 80 min left
+stored 15104/79963 13.48 images/s (model 62.33/s), about 80 min left
+stored 15360/79963 13.54 images/s (model 62.33/s), about 80 min left
+stored 15616/79963 13.49 images/s (model 62.31/s), about 80 min left
+stored 15872/79963 13.53 images/s (model 62.29/s), about 79 min left
+stored 16128/79963 13.59 images/s (model 62.27/s), about 78 min left
+stored 16384/79963 13.53 images/s (model 62.26/s), about 78 min left
+stored 16640/79963 13.58 images/s (model 62.25/s), about 78 min left
+stored 16896/79963 13.54 images/s (model 62.25/s), about 78 min left
+stored 17152/79963 13.59 images/s (model 62.28/s), about 77 min left
+stored 17408/79963 13.55 images/s (model 62.26/s), about 77 min left
+stored 17664/79963 13.59 images/s (model 62.26/s), about 76 min left
+stored 17920/79963 13.53 images/s (model 62.24/s), about 76 min left
+stored 18176/79963 13.57 images/s (model 62.23/s), about 76 min left
+stored 18432/79963 13.51 images/s (model 62.20/s), about 76 min left
+stored 18688/79963 13.56 images/s (model 62.18/s), about 75 min left
+stored 18944/79963 13.61 images/s (model 62.18/s), about 75 min left
+stored 19200/79963 13.57 images/s (model 62.17/s), about 75 min left
+stored 19456/79963 13.62 images/s (model 62.16/s), about 74 min left
+stored 19712/79963 13.55 images/s (model 62.15/s), about 74 min left
+stored 19968/79963 13.58 images/s (model 62.22/s), about 74 min left
+stored 20224/79963 13.61 images/s (model 62.27/s), about 73 min left
+stored 20480/79963 13.62 images/s (model 62.26/s), about 73 min left
+stored 20736/79963 13.64 images/s (model 62.25/s), about 72 min left
+stored 20992/79963 13.65 images/s (model 62.25/s), about 72 min left
+stored 21248/79963 13.68 images/s (model 62.25/s), about 72 min left
+stored 21504/79963 13.71 images/s (model 62.25/s), about 71 min left
+stored 21760/79963 13.71 images/s (model 62.25/s), about 71 min left
+stored 22016/79963 13.63 images/s (model 62.29/s), about 71 min left
+stored 22272/79963 13.66 images/s (model 62.28/s), about 70 min left
+stored 22528/79963 13.68 images/s (model 62.34/s), about 70 min left
+stored 22784/79963 13.71 images/s (model 62.40/s), about 70 min left
+stored 23040/79963 13.73 images/s (model 62.47/s), about 69 min left
+stored 23296/79963 13.76 images/s (model 62.54/s), about 69 min left
+stored 23552/79963 13.67 images/s (model 62.54/s), about 69 min left
+stored 23808/79963 13.69 images/s (model 62.52/s), about 68 min left
+stored 24064/79963 13.72 images/s (model 62.52/s), about 68 min left
+stored 24320/79963 13.74 images/s (model 62.52/s), about 67 min left
+stored 24576/79963 13.77 images/s (model 62.51/s), about 67 min left
+stored 24832/79963 13.80 images/s (model 62.51/s), about 67 min left
+stored 25088/79963 13.82 images/s (model 62.52/s), about 66 min left
+stored 25344/79963 13.74 images/s (model 62.51/s), about 66 min left
+stored 25600/79963 13.76 images/s (model 62.51/s), about 66 min left
+stored 25856/79963 13.79 images/s (model 62.56/s), about 65 min left
+stored 26112/79963 13.81 images/s (model 62.62/s), about 65 min left
+stored 26368/79963 13.82 images/s (model 62.62/s), about 65 min left
+stored 26624/79963 13.84 images/s (model 62.69/s), about 64 min left
+stored 26880/79963 13.86 images/s (model 62.76/s), about 64 min left
+stored 27136/79963 13.87 images/s (model 62.75/s), about 63 min left
+stored 27392/79963 13.89 images/s (model 62.75/s), about 63 min left
+stored 27648/79963 13.82 images/s (model 62.74/s), about 63 min left
+stored 27904/79963 13.84 images/s (model 62.74/s), about 63 min left
+stored 28160/79963 13.86 images/s (model 62.82/s), about 62 min left
+stored 28416/79963 13.88 images/s (model 62.89/s), about 62 min left
+stored 28672/79963 13.90 images/s (model 62.96/s), about 62 min left
+stored 28928/79963 13.92 images/s (model 63.04/s), about 61 min left
+stored 29184/79963 13.94 images/s (model 63.02/s), about 61 min left
+stored 29440/79963 13.96 images/s (model 63.01/s), about 60 min left
+stored 29696/79963 13.90 images/s (model 63.00/s), about 60 min left
+stored 29952/79963 13.91 images/s (model 62.99/s), about 60 min left
+stored 30208/79963 13.93 images/s (model 62.99/s), about 60 min left
+stored 30464/79963 13.94 images/s (model 62.99/s), about 59 min left
+stored 30720/79963 13.94 images/s (model 62.98/s), about 59 min left
+stored 30976/79963 13.94 images/s (model 62.98/s), about 59 min left
+stored 31232/79963 13.85 images/s (model 62.96/s), about 59 min left
+stored 31488/79963 13.85 images/s (model 62.95/s), about 58 min left
+stored 31744/79963 13.77 images/s (model 62.95/s), about 58 min left
+stored 32000/79963 13.69 images/s (model 62.95/s), about 58 min left
+stored 32256/79963 13.69 images/s (model 62.95/s), about 58 min left
+stored 32512/79963 13.63 images/s (model 62.94/s), about 58 min left
+stored 32768/79963 13.62 images/s (model 62.93/s), about 58 min left
+stored 33024/79963 13.55 images/s (model 62.93/s), about 58 min left
+stored 33280/79963 13.55 images/s (model 62.93/s), about 57 min left
+stored 33536/79963 13.48 images/s (model 62.92/s), about 57 min left
+stored 33792/79963 13.49 images/s (model 62.92/s), about 57 min left
+stored 34048/79963 13.43 images/s (model 62.91/s), about 57 min left
+stored 34304/79963 13.36 images/s (model 62.91/s), about 57 min left
+stored 34560/79963 13.29 images/s (model 62.90/s), about 57 min left
+stored 34816/79963 13.30 images/s (model 62.90/s), about 57 min left
+stored 35072/79963 13.22 images/s (model 62.89/s), about 57 min left
+stored 35328/79963 13.23 images/s (model 62.89/s), about 56 min left
+stored 35584/79963 13.17 images/s (model 62.89/s), about 56 min left
+stored 35840/79963 13.17 images/s (model 62.88/s), about 56 min left
+stored 36096/79963 13.11 images/s (model 62.87/s), about 56 min left
+stored 36352/79963 13.04 images/s (model 62.86/s), about 56 min left
+stored 36608/79963 13.05 images/s (model 62.85/s), about 55 min left
+stored 36864/79963 13.00 images/s (model 62.84/s), about 55 min left
+stored 37120/79963 13.01 images/s (model 62.84/s), about 55 min left
+stored 37376/79963 12.94 images/s (model 62.83/s), about 55 min left
+stored 37632/79963 12.89 images/s (model 62.83/s), about 55 min left
+stored 37888/79963 12.90 images/s (model 62.83/s), about 54 min left
+stored 38144/79963 12.85 images/s (model 62.82/s), about 54 min left
+stored 38400/79963 12.79 images/s (model 62.82/s), about 54 min left
+stored 38656/79963 12.80 images/s (model 62.81/s), about 54 min left
+stored 38912/79963 12.74 images/s (model 62.80/s), about 54 min left
+stored 39168/79963 12.69 images/s (model 62.80/s), about 54 min left
+stored 39424/79963 12.70 images/s (model 62.80/s), about 53 min left
+stored 39680/79963 12.65 images/s (model 62.80/s), about 53 min left
+stored 39936/79963 12.62 images/s (model 62.79/s), about 53 min left
+stored 40192/79963 12.62 images/s (model 62.78/s), about 53 min left
+stored 40448/79963 12.57 images/s (model 62.78/s), about 52 min left
+stored 40704/79963 12.51 images/s (model 62.77/s), about 52 min left
+stored 40960/79963 12.53 images/s (model 62.76/s), about 52 min left
+stored 41216/79963 12.48 images/s (model 62.75/s), about 52 min left
+stored 41472/79963 12.49 images/s (model 62.75/s), about 51 min left
+stored 41728/79963 12.45 images/s (model 62.75/s), about 51 min left
+stored 41984/79963 12.46 images/s (model 62.75/s), about 51 min left
+stored 42240/79963 12.42 images/s (model 62.74/s), about 51 min left
+stored 42496/79963 12.37 images/s (model 62.74/s), about 50 min left
+stored 42752/79963 12.33 images/s (model 62.74/s), about 50 min left
+stored 43008/79963 12.33 images/s (model 62.74/s), about 50 min left
+stored 43264/79963 12.29 images/s (model 62.73/s), about 50 min left
+stored 43520/79963 12.24 images/s (model 62.72/s), about 50 min left
+stored 43776/79963 12.25 images/s (model 62.72/s), about 49 min left
+stored 44032/79963 12.21 images/s (model 62.72/s), about 49 min left
+stored 44288/79963 12.17 images/s (model 62.71/s), about 49 min left
+stored 44544/79963 12.17 images/s (model 62.70/s), about 48 min left
+stored 44800/79963 12.14 images/s (model 62.70/s), about 48 min left
+stored 45056/79963 12.14 images/s (model 62.70/s), about 48 min left
+stored 45312/79963 12.11 images/s (model 62.70/s), about 48 min left
+stored 45568/79963 12.08 images/s (model 62.68/s), about 47 min left
+stored 45824/79963 12.09 images/s (model 62.67/s), about 47 min left
+stored 46080/79963 12.05 images/s (model 62.67/s), about 47 min left
+stored 46336/79963 12.01 images/s (model 62.66/s), about 47 min left
+stored 46592/79963 12.02 images/s (model 62.65/s), about 46 min left
+stored 46848/79963 12.00 images/s (model 62.63/s), about 46 min left
+stored 47104/79963 12.00 images/s (model 62.62/s), about 46 min left
+stored 47360/79963 11.96 images/s (model 62.61/s), about 45 min left
+stored 47616/79963 11.94 images/s (model 62.60/s), about 45 min left
+stored 47872/79963 11.94 images/s (model 62.61/s), about 45 min left
+stored 48128/79963 11.91 images/s (model 62.60/s), about 45 min left
+stored 48384/79963 11.87 images/s (model 62.59/s), about 44 min left
+stored 48640/79963 11.88 images/s (model 62.58/s), about 44 min left
+stored 48896/79963 11.85 images/s (model 62.58/s), about 44 min left
+stored 49152/79963 11.86 images/s (model 62.59/s), about 43 min left
+stored 49408/79963 11.83 images/s (model 62.58/s), about 43 min left
+stored 49664/79963 11.81 images/s (model 62.57/s), about 43 min left
+stored 49920/79963 11.81 images/s (model 62.56/s), about 42 min left
+stored 50176/79963 11.79 images/s (model 62.56/s), about 42 min left
+stored 50432/79963 11.80 images/s (model 62.55/s), about 42 min left
+stored 50688/79963 11.77 images/s (model 62.56/s), about 41 min left
+stored 50944/79963 11.74 images/s (model 62.55/s), about 41 min left
+stored 51200/79963 11.75 images/s (model 62.54/s), about 41 min left
+stored 51456/79963 11.72 images/s (model 62.53/s), about 41 min left
+stored 51712/79963 11.68 images/s (model 62.52/s), about 40 min left
+stored 51968/79963 11.68 images/s (model 62.51/s), about 40 min left
+stored 52224/79963 11.66 images/s (model 62.50/s), about 40 min left
+stored 52480/79963 11.67 images/s (model 62.50/s), about 39 min left
+stored 52736/79963 11.64 images/s (model 62.50/s), about 39 min left
+stored 52992/79963 11.60 images/s (model 62.50/s), about 39 min left
+stored 53248/79963 11.61 images/s (model 62.50/s), about 38 min left
+stored 53504/79963 11.59 images/s (model 62.50/s), about 38 min left
+stored 53760/79963 11.56 images/s (model 62.50/s), about 38 min left
+stored 54016/79963 11.53 images/s (model 62.50/s), about 38 min left
+stored 54272/79963 11.50 images/s (model 62.51/s), about 37 min left
+stored 54528/79963 11.51 images/s (model 62.50/s), about 37 min left
+stored 54784/79963 11.49 images/s (model 62.50/s), about 37 min left
+stored 55040/79963 11.46 images/s (model 62.50/s), about 36 min left
+stored 55296/79963 11.47 images/s (model 62.50/s), about 36 min left
+stored 55552/79963 11.44 images/s (model 62.49/s), about 36 min left
+stored 55808/79963 11.42 images/s (model 62.49/s), about 35 min left
+stored 56064/79963 11.40 images/s (model 62.48/s), about 35 min left
+stored 56320/79963 11.41 images/s (model 62.48/s), about 35 min left
+stored 56576/79963 11.38 images/s (model 62.48/s), about 34 min left
+stored 56832/79963 11.35 images/s (model 62.48/s), about 34 min left
+stored 57088/79963 11.37 images/s (model 62.48/s), about 34 min left
+Traceback (most recent call last):
+  File "/content/ismlph/scripts_v4/extract.py", line 173, in <module>
+    main()
+    ~~~~^^
+  File "/content/ismlph/scripts_v4/extract.py", line 152, in main
+    flush(SHARD)
+    ~~~~~^^^^^^^
+  File "/content/ismlph/scripts_v4/extract.py", line 119, in flush
+    store.add(ids[:count], np.concatenate(parts), np.stack(grids[:count]), skipped,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              np.stack(colours[:count]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/ismlph/is_mlph_v4/store.py", line 24, in add
+    np.save(tmp, colour)
+    ~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/numpy/lib/_npyio_impl.py", line 568, in save
+    file_ctx = open(file, "wb")
+FileNotFoundError: [Errno 2] No such file or directory: '/content/drive/MyDrive/ismlph/cache/v4/train_448_gpu/tmp_colour.npy'
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+items=79963 already stored=57090 to do=22873
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 5879.95it/s]
+DINOv2 facebook/dinov2-small@ed25f3a3 on cuda (NVIDIA L4)
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+stored 256/22873 7.65 images/s (model 40.26/s), about 49 min left
+stored 512/22873 7.64 images/s (model 48.15/s), about 49 min left
+stored 768/22873 7.46 images/s (model 51.59/s), about 49 min left
+stored 1024/22873 8.37 images/s (model 53.35/s), about 44 min left
+stored 1280/22873 8.29 images/s (model 54.41/s), about 43 min left
+stored 1536/22873 8.83 images/s (model 55.27/s), about 40 min left
+stored 1792/22873 8.65 images/s (model 55.89/s), about 41 min left
+stored 2048/22873 8.48 images/s (model 56.25/s), about 41 min left
+stored 2304/22873 8.84 images/s (model 56.56/s), about 39 min left
+stored 2560/22873 8.78 images/s (model 56.77/s), about 39 min left
+stored 2816/22873 9.13 images/s (model 56.89/s), about 37 min left
+stored 3072/22873 8.99 images/s (model 57.01/s), about 37 min left
+stored 3328/22873 9.17 images/s (model 57.11/s), about 36 min left
+stored 3584/22873 9.02 images/s (model 57.05/s), about 36 min left
+stored 3840/22873 9.23 images/s (model 57.05/s), about 34 min left
+stored 4096/22873 9.17 images/s (model 57.06/s), about 34 min left
+stored 4352/22873 9.34 images/s (model 57.04/s), about 33 min left
+stored 4608/22873 9.27 images/s (model 57.00/s), about 33 min left
+stored 4864/22873 9.44 images/s (model 56.98/s), about 32 min left
+stored 5120/22873 9.34 images/s (model 56.97/s), about 32 min left
+stored 5376/22873 9.50 images/s (model 56.96/s), about 31 min left
+stored 5632/22873 9.39 images/s (model 56.94/s), about 31 min left
+stored 5888/22873 9.49 images/s (model 56.96/s), about 30 min left
+stored 6144/22873 9.44 images/s (model 56.97/s), about 30 min left
+stored 6400/22873 9.34 images/s (model 56.96/s), about 29 min left
+stored 6656/22873 9.44 images/s (model 56.95/s), about 29 min left
+stored 6912/22873 9.37 images/s (model 56.96/s), about 28 min left
+stored 7168/22873 9.31 images/s (model 56.98/s), about 28 min left
+stored 7424/22873 9.41 images/s (model 56.96/s), about 27 min left
+stored 7680/22873 9.30 images/s (model 56.98/s), about 27 min left
+stored 7936/22873 9.39 images/s (model 57.00/s), about 26 min left
+stored 8192/22873 9.34 images/s (model 57.02/s), about 26 min left
+stored 8448/22873 9.42 images/s (model 57.04/s), about 26 min left
+stored 8704/22873 9.38 images/s (model 57.05/s), about 25 min left
+stored 8960/22873 9.31 images/s (model 57.06/s), about 25 min left
+stored 9216/22873 9.39 images/s (model 57.08/s), about 24 min left
+stored 9472/22873 9.33 images/s (model 57.08/s), about 24 min left
+stored 9728/22873 9.40 images/s (model 57.08/s), about 23 min left
+stored 9984/22873 9.38 images/s (model 57.10/s), about 23 min left
+stored 10240/22873 9.43 images/s (model 57.12/s), about 22 min left
+stored 10496/22873 9.40 images/s (model 57.10/s), about 22 min left
+stored 10752/22873 9.34 images/s (model 57.11/s), about 22 min left
+stored 11008/22873 9.42 images/s (model 57.13/s), about 21 min left
+stored 11264/22873 9.39 images/s (model 57.14/s), about 21 min left
+stored 11520/22873 9.47 images/s (model 57.15/s), about 20 min left
+stored 11776/22873 9.44 images/s (model 57.14/s), about 20 min left
+stored 12032/22873 9.38 images/s (model 57.16/s), about 19 min left
+stored 12288/22873 9.45 images/s (model 57.16/s), about 19 min left
+stored 12544/22873 9.42 images/s (model 57.15/s), about 18 min left
+stored 12800/22873 9.47 images/s (model 57.15/s), about 18 min left
+stored 13056/22873 9.52 images/s (model 57.15/s), about 17 min left
+stored 13312/22873 9.49 images/s (model 57.16/s), about 17 min left
+stored 13568/22873 9.45 images/s (model 57.17/s), about 16 min left
+stored 13824/22873 9.51 images/s (model 57.18/s), about 16 min left
+stored 14080/22873 9.49 images/s (model 57.19/s), about 15 min left
+stored 14336/22873 9.55 images/s (model 57.20/s), about 15 min left
+stored 14592/22873 9.51 images/s (model 57.20/s), about 15 min left
+stored 14848/22873 9.46 images/s (model 57.22/s), about 14 min left
+stored 15104/22873 9.52 images/s (model 57.23/s), about 14 min left
+stored 15360/22873 9.55 images/s (model 57.21/s), about 13 min left
+stored 15616/22873 9.51 images/s (model 57.22/s), about 13 min left
+stored 15872/22873 9.56 images/s (model 57.23/s), about 12 min left
+stored 16128/22873 9.52 images/s (model 57.22/s), about 12 min left
+stored 16384/22873 9.50 images/s (model 57.22/s), about 11 min left
+stored 16640/22873 9.55 images/s (model 57.23/s), about 11 min left
+stored 16896/22873 9.52 images/s (model 57.23/s), about 10 min left
+stored 17152/22873 9.56 images/s (model 57.22/s), about 10 min left
+stored 17408/22873 9.61 images/s (model 57.22/s), about 9 min left
+stored 17664/22873 9.57 images/s (model 57.23/s), about 9 min left
+stored 17920/22873 9.62 images/s (model 57.23/s), about 9 min left
+stored 18176/22873 9.58 images/s (model 57.23/s), about 8 min left
+stored 18432/22873 9.55 images/s (model 57.23/s), about 8 min left
+stored 18688/22873 9.59 images/s (model 57.23/s), about 7 min left
+stored 18944/22873 9.56 images/s (model 57.24/s), about 7 min left
+stored 19200/22873 9.60 images/s (model 57.25/s), about 6 min left
+stored 19456/22873 9.56 images/s (model 57.25/s), about 6 min left
+stored 19712/22873 9.61 images/s (model 57.25/s), about 5 min left
+stored 19968/22873 9.58 images/s (model 57.26/s), about 5 min left
+stored 20224/22873 9.53 images/s (model 57.25/s), about 5 min left
+stored 20480/22873 9.57 images/s (model 57.26/s), about 4 min left
+stored 20736/22873 9.54 images/s (model 57.27/s), about 4 min left
+stored 20992/22873 9.57 images/s (model 57.25/s), about 3 min left
+stored 21248/22873 9.55 images/s (model 57.26/s), about 3 min left
+stored 21504/22873 9.54 images/s (model 57.26/s), about 2 min left
+stored 21760/22873 9.50 images/s (model 57.26/s), about 2 min left
+stored 22016/22873 9.54 images/s (model 57.26/s), about 1 min left
+stored 22272/22873 9.54 images/s (model 57.27/s), about 1 min left
+stored 22528/22873 9.51 images/s (model 57.28/s), about 1 min left
+stored 22784/22873 9.55 images/s (model 57.29/s), about 0 min left
+stored 22870/22873 9.55 images/s (model 57.29/s), about 0 min left
+DONE new=22870 not made=5 failed photos=0 stored=79958 clipped=3.41e-06 2394s RAM=2.3GB

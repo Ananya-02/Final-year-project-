@@ -35,3 +35,6 @@ explain/figures/ex_*.png
 
 # zips for Google Drive (dataset photos, this PC only)
 upload_drive/
+
+# downloaded Colab archives (features, results): never pushed
+outputs/**/*.zip

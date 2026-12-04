@@ -112,7 +112,10 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
       1.000000, lowest CLS cosine 0.99998, lowest cell cosine 0.99989, identical int8 values 0.99988, largest
       int8 step 1 (`outputs/v4/colab/G1_smoke/`). Speed test: 11 images/s, estimate 2.0 h for all 79,963
       (the GPU did about 58 images/s; image making on Colab's CPU is the limit)
-- [ ] GPU training features E1 (user, notebook 01), then "E1 is back"
+- [x] GPU training features E1 (Colab L4, 2,394 s for the last 22,873 images): SHA-256 checked, unpacked to
+      `cache/v4/train_448_gpu/`. 79,958 stored, the same 5 not made as v3. 2,000 random images against v3's CPU
+      features: 99.984% identical int8 values, lowest CLS cosine 0.99996, lowest cell cosine 0.99958
+- [ ] Gate G2: 6 baseline runs on the PC (`scripts_v4/run_g2.sh`, logs `logs/v4/train_train_448_gpu_*.log`)
 - [x] R1-R3 post-hoc tables (`outputs/v4/posthoc_v3/r1_*`, `r2_*`, `r3_*`); the 1% rows and the IoU reproduce
       v3's published tables exactly
 - [x] M1 map rule on v3 validation (halves): fails the keeping rule for both sizes, switch stays off
