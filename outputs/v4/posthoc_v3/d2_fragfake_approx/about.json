@@ -1,0 +1,13 @@
+{
+  "post_hoc": true,
+  "approximate": true,
+  "what": "D2: v3 and v2 localization on FragFake against approximate masks from image differences",
+  "rule": "cell edited if D > median(D) + k * max(MAD(D), floor), k=2.0, floor=4.0, chosen on validation",
+  "fit_edits": 653,
+  "check_edits": 895,
+  "check_iou_against_true_masks": 0.6427598540001528,
+  "fragfake_edits": 1000,
+  "fragfake_usable": 976,
+  "max_cover": 0.5,
+  "resamples": 1000
+}
