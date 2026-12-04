@@ -310,3 +310,18 @@ Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was traine
 - A3 uses Phase 8's model and settings with 8 seeds on the 404 SAGI-D photos of v3's new test that have a prompt.
   HumanEdit's instructions were not saved, so HumanEdit is not part of A3. The prompts stay off GitHub (Drive upload).
 - v2's DINOv2 is replaced by the pinned version in v4's attack code; it is the only version that was ever cached here.
+
+### Plan A (2026-12-04, chosen by the user because of the end-semester deadline)
+- Only M6 (small-edit localization loss), M4 (hash distillation) and M2 (check-time crop alignment) are tested before
+  the v4 freeze. M3, M5 and M7-M12 are left for later work. Their settings were written into `configs_v4/changes.yaml`
+  before any of them was trained or scored.
+- If two kept changes fail together, only the single kept change with the larger target gain is used (fixed in
+  `scripts_v4/run_plan_a.py` before any verdict).
+- The final fresh test runs A3 and A4 on v4 (Colab), but not A1/A2 (about 15 GPU hours). This departs from
+  PLAN_v4.md section 5; pixel attacks on v4 are reported as not done.
+- The fresh test features are made on the PC CPU (about 5 images/s), not on Colab, after the freeze commit.
+- A first M2 check on the small size ran while the third small baseline (seed 77) was still training; that result was
+  deleted unread by any rule and M2 is judged again by the runner on the finished models. On the two finished seeds,
+  M2 lowered head TPR from about 0.80 to 0.71.
+- The freeze script refits v3's thresholds and map cut-offs together with v4's and stops unless v3's come out equal to
+  its frozen values (checked on 2026-12-04: equal).
