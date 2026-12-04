@@ -1740,3 +1740,27 @@ the other. v3 large: small-edit TPR 0.865 to 0.868 (gains 0.005, -0.001, 0.006 p
 0.035), harmless false alarms 0.038 to 0.043. v3 small: no gain. M1 fails the keeping rule (PLAN_v4, section 4) and
 stays off. The head already pools the strongest map cell, so a separate map rule adds almost nothing.
 File: `outputs/v4/m1_map_rule/verdict.json`.
+
+### R4: base-paper protocol (post-hoc, frozen v3, new-test photos)
+Each of 1,592 photos of v3's new test is JPEG-compressed (quality 100 to 50) or cropped (1 to 50 lines) as in the base
+paper, and compared with its own original. Thresholds are the frozen ones (`configs_v4`/`configs_v3/frozen.json`);
+nothing was chosen here. Control: the settings that also exist in the published runs (jpeg50, jpeg90, crop10, crop25,
+crop50) were scored again; head scores differ by up to 1.4 in log-odds on single images, and 2 of 1,592 x 24 checked
+photo-score pairs (not per cell) changed their flag (v2 head on crop25; v3 small head, seed 77, on crop50). The hash
+scores differ by at most 0.02. Methods with exactly 0 difference are deterministic.
+
+False-alarm rate on the harmless benign edits (share of the 1,592 photos flagged):
+
+| point | method | jpeg50 | crop10 | crop50 |
+|---|---|---|---|---|
+| all_benign (1%) | v3 large head | 0.0031 | 0.0082 | 0.0136 |
+| all_benign (1%) | v3 small head | 0.0036 | 0.0065 | 0.0438 |
+| all_benign (1%) | v2 head | 0.0006 | 0.0019 | 0.0239 |
+| all_benign (1%) | PDQ | 0.0000 | 0.0000 | 0.1256 |
+| standard | v3 large head | 0.0038 | 0.0124 | 0.0182 |
+| standard | PDQ | 0.0000 | 0.0000 | 0.8053 |
+
+Closest edit above the benign scores (share of semantic edits scored above the benign image, 1,592 photos): v3 large
+head 0.980 (jpeg50), 0.975 (crop50), 0.932 for every setting at once; v3 small head 0.909, 0.831, 0.777; v2 head 0.829,
+0.638, 0.598. Seed range for v3 large head at every setting: 0.925 to 0.936. Files:
+`outputs/v4/posthoc_v3/r4_base_protocol/` (`false_alarms.csv`, `closest_edit_above_benign.csv`, `control.csv`).

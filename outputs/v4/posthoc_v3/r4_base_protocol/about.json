@@ -1,0 +1,12 @@
+{
+  "post_hoc": true,
+  "what": "R4: base-paper JPEG and crop settings on v3's new-test photos",
+  "store": "posthoc_v3_r4",
+  "photos": 1592,
+  "images": 22288,
+  "edits_from": "outputs/v3/final_new/scores.parquet (semantic_edit rows)",
+  "edits": 2395,
+  "thresholds": "configs_v3/frozen.json (cuts all_benign and standard), not chosen here",
+  "resamples": 1000,
+  "note": "crop1 and crop2 remove the same single line at 512 pixels"
+}

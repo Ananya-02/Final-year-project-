@@ -40,7 +40,7 @@ The rules behind every step are in `docs_v4/PLAN_v4.md`. Item IDs (M1, A1, ...) 
 ### PC (Claude, while Colab works; nothing needs the GPU)
 - Done: R1 (0.5%, 1%, 2% false alarms), R2 (pointing on 8x8 and 16x16), R3 (by edit type), D2 (approximate
   FragFake masks), all post-hoc, in `outputs/v4/posthoc_v3/`. M1 map rule: fails the keeping rule, dropped.
-- R4 base-paper protocol (JPEG 50-100, crops of 1-50 lines) on the frozen v3: running on the CPU.
+- R4 base-paper protocol: done, in RESULTS.md.
 - Notebook 02 (attacks A1 and A2) is ready. Notebooks for A3/A4 and the GPU baseline follow.
 
 ## Phase 2

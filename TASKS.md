@@ -120,7 +120,7 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
       v3's published tables exactly
 - [x] M1 map rule on v3 validation (halves): fails the keeping rule for both sizes, switch stays off
 - [x] D2 approximate FragFake masks (rule fitted on validation masks, IoU 0.643 on HumanEdit's true masks)
-- [ ] R4 base-paper protocol: code and 20-photo smoke done; full run on the CPU (`scripts_v4/run_r4.sh`)
+- [x] R4 base-paper protocol done 2026-12-04 (RESULTS.md)
 - [x] A1/A2 pixel attack code (`scripts_v4/attack_pixels.py`, `attack_summary.py`), CPU smoke test, notebook 02
 - [ ] A1/A2 on the L4 (user, notebook 02), then "A1 is back"
 - [x] v4 training script and gate G2 (self-check: v3 against itself differs by exactly 0)
