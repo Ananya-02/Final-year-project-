@@ -1,0 +1,81 @@
+{
+  "what": "M1 map-based second rule on v3's validation predictions (v4 change, rule of PLAN_v4 section 4)",
+  "data": "validation only; s chosen on one half of the photos, measured on the other half",
+  "photos": 891,
+  "models": {
+    "v3_large": {
+      "shares_chosen_on_each_half": [
+        0.1,
+        0.2
+      ],
+      "small_tpr_gain_per_seed": [
+        0.004807692307692291,
+        -0.0012019230769230171,
+        0.006009615384615308
+      ],
+      "baseline_seed_range": 0.03485576923076916,
+      "held_out_mean": {
+        "v3": {
+          "tpr_small": 0.8649839743589745,
+          "tpr_small_real": 0.7511111111111112,
+          "tpr_all": 0.9252915451895044,
+          "fpr_benign": 0.00998878923766816,
+          "fpr_harmless": 0.037620555729329576
+        },
+        "m1": {
+          "tpr_small": 0.8681891025641025,
+          "tpr_small_real": 0.7544444444444444,
+          "tpr_all": 0.9266277939747328,
+          "fpr_benign": 0.00998878923766816,
+          "fpr_harmless": 0.0431094255030758
+        }
+      },
+      "checks": {
+        "1_target_up_in_every_seed": false,
+        "1_mean_gain_above_seed_range": false,
+        "2_tpr_all_drop_at_most_0.01": true,
+        "3_harmless_fpr_rise_at_most_0.01": true,
+        "4_iou_unchanged": true
+      },
+      "keep": false,
+      "share_on_all_validation": 0.2
+    },
+    "v3_small": {
+      "shares_chosen_on_each_half": [
+        0.0,
+        0.2
+      ],
+      "small_tpr_gain_per_seed": [
+        0.0,
+        -0.0024038461538461453,
+        0.0
+      ],
+      "baseline_seed_range": 0.0360576923076924,
+      "held_out_mean": {
+        "v3": {
+          "tpr_small": 0.7091346153846154,
+          "tpr_small_real": 0.4977777777777778,
+          "tpr_all": 0.8137755102040817,
+          "fpr_benign": 0.00998878923766816,
+          "fpr_harmless": 0.030533182149932225
+        },
+        "m1": {
+          "tpr_small": 0.7083333333333334,
+          "tpr_small_real": 0.49666666666666676,
+          "tpr_all": 0.8140184645286687,
+          "fpr_benign": 0.00998878923766816,
+          "fpr_harmless": 0.030772990303409447
+        }
+      },
+      "checks": {
+        "1_target_up_in_every_seed": false,
+        "1_mean_gain_above_seed_range": false,
+        "2_tpr_all_drop_at_most_0.01": true,
+        "3_harmless_fpr_rise_at_most_0.01": true,
+        "4_iou_unchanged": true
+      },
+      "keep": false,
+      "share_on_all_validation": 0.3
+    }
+  }
+}
