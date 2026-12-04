@@ -32,3 +32,6 @@ outputs/**/*smoke*
 outputs/eval/smoke/
 # example panels of the results guide show dataset photos (this PC only); its PDF is covered by *.pdf
 explain/figures/ex_*.png
+
+# zips for Google Drive (dataset photos, this PC only)
+upload_drive/

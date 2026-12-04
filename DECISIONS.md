@@ -277,3 +277,14 @@ training, the attack test committed before `feature_attack` was trained, and the
   tests when `run.ps1 test` collects the whole folder. No v2 file changed.
 - The v3 IoU counts every real edit with a known area (the most edited cell when none is half edited), so it is not
   v2's published IoU rule. v2 and v3 are compared with the same rule in the v3 tables.
+
+## v4 (from 2026-12-04, post-hoc)
+Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was trained or scored.
+- v4 is post-hoc: it is chosen after the v3 test results were read. Its only claim will come from a fresh test set
+  (HumanEdit from the 22 parquet files v3 never sampled, unused SAGI-D test photos, unused FragFake photos, seed
+  4040), scored once after `FROZEN_v4.md` is committed. v3's new tests are used only for post-hoc tests of v3.
+- Features may be made on Colab (L4 GPU). Images are always made on the CPU, so both machines use the same images.
+  GPU features must pass gate G1 against v3's CPU features, and every change is compared with a baseline trained
+  on the same machine from the same features.
+- The colour statistics of each cell are stored as raw numbers (32x32 cells, mean and std of R, G, B), so the bit
+  coding of M3 can be chosen on validation later without making the images again.

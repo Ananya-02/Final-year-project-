@@ -97,3 +97,14 @@ A ticked box means the step is finished. Code that is written but has not run on
 - [x] Results and documents (RESULTS, README, DECISIONS, CLAUDE, DATASETS, `docs_v3/SUMMARY.md`), the separate
       `IS-MLPH_v3_Summary.pdf`, 421 tests pass, 599 v2 checksums OK, project 42 GB without `.venv` (data 21 GB,
       cache 21 GB of which v3 13 GB), results pushed to GitHub (photos, review page and `last.pt` stay local)
+
+## v4: post-hoc improvements (started 2026-12-04)
+Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
+- [x] Phase 0: v4 folders, plan, `configs_v4/v4.yaml` (all switches off), 9 v4 tests
+- [x] `scripts_v4/extract.py` (CPU or GPU, plus colour statistics); on this PC it reproduces v3's smoke features
+      (288 images, 99.99% identical int8 values, `outputs/v4/checks/smoke_cpu_vs_v3.csv`)
+- [x] Zips for Google Drive in `upload_drive/` (train 10.82 GB, new tests 1.35 GB, smoke 0.03 GB, SHA-256 checked)
+- [x] Colab notebooks `colab_v4/00_setup_and_gate_G1.ipynb` and `01_extract_train_features.ipynb`
+- [ ] Fresh test (D1): download, `clean_fresh.py`, `build_fresh_items.py`
+- [ ] Gate G1 on Colab (user), then the GPU training features (user)
+- [ ] PC lane of Phase 1: R1, R2, R3, M1, D2, R4

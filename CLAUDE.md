@@ -81,6 +81,17 @@ rule for choosing the design and the final evaluation rules. `docs_v3/DIAGNOSIS.
   attacks are needed, and each must be shown to lower its own target.
 - The next steps are in `TASKS.md`.
 
+## v4: post-hoc improvements (started 2026-12-04)
+**Read `docs_v4/PLAN_v4.md` and `docs_v4/STEPS.md` first.** v4 code is in `is_mlph_v4/`, `scripts_v4/`, `configs_v4/`,
+`tests/v4/` and `colab_v4/`; results in `outputs/v4/`, logs in `logs/v4/`, features in `cache/v4/`. Work is on the git
+branch `v4-dev`; `main` and the tag `v3-frozen` keep v3.
+- Two lanes: the PC (CPU) and the user's Colab Pro L4. The user runs the notebooks and brings `MyDrive/ismlph/results/<job>/`
+  back to `outputs/v4/colab/<job>/`. Check every gate (G1 CPU against GPU, G2 baseline) before using GPU results.
+- The fresh test (`data/v4/test_fresh.parquet`) is never scored, looked at by a model, or uploaded before the v4 freeze
+  (`is_mlph_v4/guard.py`). v3's new tests may be used only for post-hoc tests of the frozen v3.
+- Keep or drop each change only by the fixed rule in PLAN_v4.md, section 4. Never change v2 or v3 files.
+- `upload_drive/` holds dataset photos in zips: never push it.
+
 ## Phases
 0 setup and data audit, 1 caches, 2 model, 3 training, 4 baselines, 5 evaluation, 6 ablations,
 7 reporting, 8 optional diffusion attacker. See `TASKS.md`.
