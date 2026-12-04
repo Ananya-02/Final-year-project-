@@ -1745,8 +1745,9 @@ File: `outputs/v4/m1_map_rule/verdict.json`.
 Each of 1,592 photos of v3's new test is JPEG-compressed (quality 100 to 50) or cropped (1 to 50 lines) as in the base
 paper, and compared with its own original. Thresholds are the frozen ones (`configs_v4`/`configs_v3/frozen.json`);
 nothing was chosen here. Control: the settings that also exist in the published runs (jpeg50, jpeg90, crop10, crop25,
-crop50) were scored again; head scores differ by up to 1.4 in log-odds on single images, and 2 of 1,592 x 24 checked
-photo-score pairs (not per cell) changed their flag (v2 head on crop25; v3 small head, seed 77, on crop50). The hash
+crop50) were scored again; head scores differ by up to 1.4 in log-odds on single images, and across all
+1,592 photos x 5 settings x 15 scores only 2 flags changed, one photo each (v2 head on crop25; v3 small head, seed 77,
+on crop50). The hash
 scores differ by at most 0.02. Methods with exactly 0 difference are deterministic.
 
 False-alarm rate on the harmless benign edits (share of the 1,592 photos flagged):
