@@ -1681,3 +1681,62 @@ settings fixed before the freeze. Edits caught before and after the attack:
 - Project size without `.venv`: 42 GB (data 21 GB, cache 21 GB of which v3 features 13 GB, outputs 434 MB). The first
   version used 29.2 GB; v3 goes over the planned 30 GB because nothing of v2 was deleted.
 - 421 tests pass (v2 and v3 together, `run.ps1 test`). All 599 v2 checksums are unchanged.
+
+
+## v4 work: post-hoc tests of the frozen v3 (from 2026-12-04)
+**Post-hoc.** v3's test results were read on 2026-12-03, so nothing here is a new claim, and nothing here chooses v4.
+They use v3's saved scores and its new tests only (`docs_v4/PLAN_v4.md`). Code: `scripts_v4/`. Tables:
+`outputs/v4/posthoc_v3/`. Intervals resample whole photos (1000 draws).
+
+### R1: other false-alarm levels (new tests, all sets, all benign kinds)
+Thresholds for 0.5% and 2% are fitted on validation benign images exactly as v3's 1% ones. Check: the refitted 1%
+thresholds equal `frozen.json`, and the 1% rows reproduce all 240 published detection rows exactly.
+
+| Method | TPR at 0.5% | TPR at 1% | TPR at 2% | Test FPR at 0.5% / 1% / 2% |
+|---|---|---|---|---|
+| v3 large head | 0.871 | 0.897 | 0.919 | 0.005 / 0.012 / 0.022 |
+| v3 small head | 0.674 | 0.718 | 0.757 | 0.006 / 0.012 / 0.021 |
+| v3 large hash | 0.366 | 0.415 | 0.469 | 0.005 / 0.011 / 0.022 |
+| v2 head | 0.349 | 0.400 | 0.450 | 0.005 / 0.010 / 0.019 |
+| v2 hash | 0.367 | 0.406 | 0.453 | 0.005 / 0.010 / 0.019 |
+| PDQ | 0.037 | 0.050 | 0.079 | 0.006 / 0.010 / 0.023 |
+| Sharpness alone | 0.003 | 0.004 | 0.004 | 0.006 / 0.013 / 0.030 |
+
+v3's lead over v2 holds at every level. Harmless AI copies: v3 large flags 0.042 / 0.060 / 0.099 of them at the three
+levels, v2's head 0.042 / 0.068 / 0.094. File: `r1_operating_points/detection.csv`.
+
+### R2: pointing (does the strongest map cell touch the edit?)
+1,395 HumanEdit and SAGI-D edits with masks. "Hit": the strongest map cell touches the edit. "Near": within one cell.
+The IoU column reproduces v3's published localization exactly.
+
+| Edit size | v3 large hit (8x8) | v3 large near (8x8) | v3 large IoU (8x8) | v3 small hit (8x8) | v2 hit (8x8) | v2 IoU (8x8) |
+|---|---|---|---|---|---|---|
+| all | 0.974 | 0.981 | 0.599 | 0.924 | 0.431 | 0.129 |
+| small (under 3%) | 0.881 | 0.907 | 0.321 | 0.703 | 0.039 | 0.001 |
+| medium (3-15%) | 0.988 | 0.992 | 0.588 | 0.949 | 0.306 | 0.055 |
+| large (over 15%) | 1.000 | 1.000 | 0.743 | 0.993 | 0.780 | 0.288 |
+
+On the 16x16 grid, v3 large hits 0.966 (small edits 0.850). Every v3 difference from v2 is clear. So v3 usually
+**finds** a small edit (hit 0.881) but its thresholded map covers it poorly (IoU 0.321): the weak part for small
+edits is the size and shape of the map, not finding the place. File: `r2_pointing/pointing.csv`.
+
+### R3: by edit type (frozen 1% thresholds)
+v3 large head TPR: HumanEdit Action 0.894, Add 0.942, Counting 0.944, Relation 0.962 (35 edits), Remove 0.911,
+Replace 0.893; SAGI-D fully regenerated (fr) 0.831, spliced (sp) 0.892; FragFake 0.875 to 0.927 for its four types.
+v2's head is weakest on HumanEdit Action edits (0.058). File: `r3_edit_types/`.
+
+### D2: FragFake against approximate masks (approximate, reported separately)
+FragFake has no masks. A cell counts as edited if its CIE Lab difference is well above the image's own median
+(rule fitted on validation masks: IoU 0.693; on HumanEdit's true masks, which it was not fitted on: 0.643).
+976 of 1,000 edits got a usable mask. GoT recolours whole photos, so its approximate masks are the least reliable
+(seen on a private check sheet). On the 8x8 grid: v3 large hit 0.938, IoU 0.578; v3 small hit 0.857, IoU 0.454;
+v2 hit 0.481, IoU 0.151. These are agreement with an approximation, not true localization scores.
+File: `d2_fragfake_approx/`.
+
+### M1 (a v4 change, validation only): map-based second rule, dropped
+Flag if the head is above its threshold or the strongest map cell is above a second threshold, together at 1%
+false alarms; the share of the 1% given to the map was chosen on one half of the validation photos and measured on
+the other. v3 large: small-edit TPR 0.865 to 0.868 (gains 0.005, -0.001, 0.006 per seed, against a seed range of
+0.035), harmless false alarms 0.038 to 0.043. v3 small: no gain. M1 fails the keeping rule (PLAN_v4, section 4) and
+stays off. The head already pools the strongest map cell, so a separate map rule adds almost nothing.
+File: `outputs/v4/m1_map_rule/verdict.json`.

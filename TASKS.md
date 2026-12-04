@@ -120,4 +120,7 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
 - [ ] R4 base-paper protocol: code and 20-photo smoke done; full run on the CPU (`scripts_v4/run_r4.sh`)
 - [x] A1/A2 pixel attack code (`scripts_v4/attack_pixels.py`, `attack_summary.py`), CPU smoke test, notebook 02
 - [ ] A1/A2 on the L4 (user, notebook 02), then "A1 is back"
-- [ ] A3/A4 diffusion attack notebook; v4 training script for gate G2
+- [x] v4 training script and gate G2 (self-check: v3 against itself differs by exactly 0)
+- [x] A3 code (`scripts_v4/attack_inpaint.py`, `configs_v4/attacks.yaml`), 1-photo CPU smoke test, notebook 03
+- [ ] A3 on the L4 (user, notebook 03), then "A3 is back"
+- [ ] A4 guided inpainting: settings, code and notebook

@@ -14,3 +14,5 @@ psutil
 pyyaml
 tqdm
 pytest
+open_clip_torch==4.2.2     # Phase 8 label rule (CLIP delta) for attack A3
+timm==1.0.31

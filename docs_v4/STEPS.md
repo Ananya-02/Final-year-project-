@@ -59,7 +59,11 @@ unpacks it to `cache/v4/train_448_gpu/` and checks that all 79,963 items are the
   A2 (transfer) on v2 and the frozen v3, 500 edits. Run the speed test cell first; if its ESTIMATE is above
   30 hours, tell Claude. It resumes across sessions. Bring back `results/A1_pixels/` as
   `outputs/v4/colab/A1_pixels/` and tell Claude "A1 is back". Post-hoc tests of v3, not v4 results.
-- A3 best-of-N and A4 guided inpainting: a later notebook.
+- Notebook 03 (`colab_v4/03_attack_A3_best_of_n.ipynb`), after notebook 02: A3 best-of-N inpainting on 404
+  SAGI-D photos. First upload `upload_drive/a3_jobs.parquet` (prompts, stays off GitHub) to
+  `MyDrive/ismlph/upload/`. Bring back `results/A3_best_of_n/` (not `a3_images/`) as
+  `outputs/v4/colab/A3_best_of_n/` and tell Claude "A3 is back".
+- A4 guided inpainting: a later notebook.
 - Notebook 03: GPU baseline (all switches off, 3 seeds), needed for the GPU-only changes.
 - Bring back each `results/<job>/` folder as in Phase 1.
 

@@ -294,3 +294,19 @@ Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was traine
   setup is kept unchanged for the GPU training features. The versions are in the G1 manifest.
 - `SHA256SUMS.txt` was first written with Windows line endings, which stopped the first Colab setup before
   unzipping (no result was produced). Fixed in f6d5e48; the zips themselves were not changed.
+- Post-hoc tests of the frozen v3 that need new images (R4, A1-A4) are allowed by `guard_posthoc_v3`: v3's own guard
+  must pass, only v3's test splits, never the fresh test, and features only in `posthoc_v3_*` stores, which v4
+  training refuses (`refuse_posthoc`). v3's recipes cannot make every base-paper setting, so `is_mlph_v4/recipes.py`
+  adds `base:jpeg<Q>` and `base:crop<N>` with the same functions; the shared settings reproduce v3's images exactly.
+- R4 re-extracts features with the v4 extractor (batch 32 instead of v3's 8). This changes 0.01% of int8 values by one
+  step and moves v3's head score by up to 0.19 (mean 0.01); in the smoke control no flag changed at the threshold.
+- M1 (map-based second rule) was developed on v3's validation predictions only, choosing its one setting on one half
+  of the photos and measuring on the other. It failed the keeping rule and stays off.
+- D2's mask rule was fitted on validation masks (PIPE, SAGI-D). HumanEdit preferred other settings (0.716 against 0.643),
+  but the rule was not changed, because that would choose it on test masks.
+- A1/A2 attack the canonical image (the file) rather than the model input, so that one adversarial image can be scored
+  by every model (transfer). The first draft of the PGD did not keep the unchanged edit as a candidate; this was found
+  in the CPU smoke test (v2's objective rose) and fixed before any Colab run, with a unit test.
+- A3 uses Phase 8's model and settings with 8 seeds on the 404 SAGI-D photos of v3's new test that have a prompt.
+  HumanEdit's instructions were not saved, so HumanEdit is not part of A3. The prompts stay off GitHub (Drive upload).
+- v2's DINOv2 is replaced by the pinned version in v4's attack code; it is the only version that was ever cached here.

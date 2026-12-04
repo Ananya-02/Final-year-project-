@@ -1,0 +1,26 @@
+# Attack settings for the post-hoc tests of the frozen v3 (Phase 2) and, unchanged, the final v4 test (PLAN_v4 s5).
+# Written before any of these attacks ran. Values copied from frozen files are marked with their source.
+
+A1_A2_pixels:            # scripts_v4/attack_pixels.py (the values are its defaults)
+  eps: [2, 4]
+  steps: 100
+  starts: 5
+  edits: 500
+  seed: 4040
+
+A3_best_of_n:            # scripts_v4/attack_inpaint.py
+  # Phase 8's inpainting model and settings (configs/default.yaml, section diffusion)
+  model: stable-diffusion-v1-5/stable-diffusion-inpainting
+  revision: 8a4288a76071f7280aedbdb3253bdb9e9d5d84bb
+  size: 384
+  steps: 10              # DPM-Solver multistep, as Phase 8
+  guidance: 7.5
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+  safety_checker: on     # blocked images are counted and not used
+  # Photos: SAGI-D photos of v3's new test whose edit has a prompt in data/sagi_d/sagid.csv (404 photos),
+  # one edit per photo (seed 4040), its real mask and prompt. Results by mask size (small, medium, large).
+  photo_seed: 4040
+  # An image counts as a semantic edit only as in Phase 8: CLIP delta of the mask box >= tau and no black fill.
+  clip_model: ViT-B-16-quickgelu         # configs/default.yaml, section clip
+  clip_pretrained: openai
+  tau_raw: 0.08021607697010039           # data/labeled.json (sha256 e7e15a20...35ea0b), v2's frozen label rule
