@@ -25,7 +25,8 @@ The rules behind every step are in `docs_v4/PLAN_v4.md`. Item IDs (M1, A1, ...) 
 ### Colab (you)
 1. Open drive.google.com, make the folder `MyDrive/ismlph/upload/`.
 2. Upload `ismlph_smoke.zip`, `ismlph_train.zip`, `ismlph_newtest.zip` and `SHA256SUMS.txt` from the PC
-   folder `upload_drive/` into it. (About 12.2 GB. Check that you have at least 25 GB free on Drive.)
+   folder `upload_drive/` into it. (About 12.2 GB. Drive needs about 30 GB free in total, because the
+   feature store and its download zip add about 17 GB. The free Drive plan has only 15 GB.)
 3. In Colab: File > Upload notebook > `colab_v4/00_setup_and_gate_G1.ipynb` (from the project folder).
    Runtime > Change runtime type > L4 GPU. Run all cells from top to bottom.
 4. Look at the end of the gate cell. **Four lines must say PASS.** Note the ESTIMATE line of the speed test.

@@ -1,0 +1,12 @@
+ref_id,set,reason,other,pdq,cosine
+fresh_humanedit/vCKl84jpaZM(1)_ref,humanedit,looks like a photo in v3 test humanedit,humanedit/vCKl84jpaZM_ref,0,0.9999999403953552
+fresh_humanedit/4mdsPUtN0P0(2)_ref,humanedit,looks like a photo in v3 test humanedit,humanedit/4mdsPUtN0P0_ref,0,1.0
+fresh_humanedit/ChRIiQZ9h1M_ref,humanedit,looks like a photo in v3 test humanedit,humanedit/LUPXhXj2ip0_ref,122,0.9093466997146606
+fresh_humanedit/9TdomzK-2d0_ref,humanedit,looks like a photo in v3 test humanedit,humanedit/_2d__opfZFM_ref,124,0.9309494495391846
+fresh_humanedit/7YLe87dcrm8_ref,humanedit,looks like a photo in v3 test humanedit,humanedit/7YLe87dcrm8(1)_ref,0,1.0000001192092896
+fresh_sagid/test__raise__original__r12daa983t_Q63,sagid,looks like a photo in v2 val,sagid/rdf223677t_Q79,0,0.9986685514450073
+fresh_sagid/test__raise__original__r80c22640t_Q89,sagid,looks like a photo in v2 train,sagid/r42835b48t_Q74,128,0.9114642143249512
+fresh_fragfake/toaster_000000147042_ref,fragfake,looks like a photo in v3 val,ultraedit/3569832896_18918_ref,86,0.9205451011657715
+fresh_humanedit/OvPmFELbSBA_ref,humanedit,looks like a fresh photo in humanedit,fresh_humanedit/5bwgW8_9OPs_ref,122,0.9073889255523682
+fresh_humanedit/OVS3rqXq9gg_ref,humanedit,looks like a fresh photo in humanedit,fresh_humanedit/OVS3rqXq9gg(1)_ref,0,1.000000238418579
+fresh_humanedit/pjjOpkk5i1k(1)_ref,humanedit,looks like a fresh photo in humanedit,fresh_humanedit/pjjOpkk5i1k_ref,0,0.9999996423721313

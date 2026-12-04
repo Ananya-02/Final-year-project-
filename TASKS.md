@@ -105,6 +105,8 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
       (288 images, 99.99% identical int8 values, `outputs/v4/checks/smoke_cpu_vs_v3.csv`)
 - [x] Zips for Google Drive in `upload_drive/` (train 10.82 GB, new tests 1.35 GB, smoke 0.03 GB, SHA-256 checked)
 - [x] Colab notebooks `colab_v4/00_setup_and_gate_G1.ipynb` and `01_extract_train_features.ipynb`
-- [ ] Fresh test (D1): download, `clean_fresh.py`, `build_fresh_items.py`
+- [x] Fresh test (D1): 1,600 photos downloaded (HumanEdit 900, SAGI-D 450, FragFake 250), 11 removed by
+      `clean_fresh.py` (`outputs/v4/checks/fresh_removed.csv`), `data/v4/test_fresh.parquet`: 26,830 images of
+      1,589 photos. Never scored; the v4 guard refuses its features before the freeze (checked)
 - [ ] Gate G1 on Colab (user), then the GPU training features (user)
 - [ ] PC lane of Phase 1: R1, R2, R3, M1, D2, R4
