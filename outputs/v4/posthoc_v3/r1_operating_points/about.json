@@ -1,0 +1,6 @@
+{
+  "post_hoc": true,
+  "what": "R1: detection on v3's new tests at 0.5%, 1% and 2% benign false alarms on validation",
+  "thresholds": "fitted on validation benign images only; the 1% ones equal configs_v3/frozen.json",
+  "resamples": 1000
+}

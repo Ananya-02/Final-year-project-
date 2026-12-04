@@ -1,0 +1,6 @@
+{
+  "post_hoc": true,
+  "what": "R3: detection (frozen thresholds), IoU and pointing by edit type",
+  "resamples": 1000,
+  "note": "edit types are the labels of each data set; FragFake has detection only (no masks)"
+}

@@ -1,0 +1,9 @@
+{
+  "post_hoc": true,
+  "what": "R2: IoU (frozen map cut-offs), hit and near pointing, on 8x8 and 16x16 grids",
+  "hit": "the strongest map cell touches the edit",
+  "near": "within one cell of a touched cell",
+  "edits": 1395,
+  "resamples": 1000,
+  "note": "FragFake has no masks and is not included"
+}

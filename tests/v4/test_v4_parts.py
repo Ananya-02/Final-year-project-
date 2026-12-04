@@ -110,3 +110,17 @@ def test_posthoc_guard_needs_v3_tests_a_posthoc_store_and_never_the_fresh_test(t
     with pytest.raises(SystemExit):
         refuse_posthoc(tmp_path / "posthoc_v3_r4")
     refuse_posthoc(tmp_path / "train_448_gpu")
+
+
+def test_pointing_hit_near_and_an_empty_map():
+    from scripts_v4.posthoc_v3_tables import pointing
+    share = np.zeros((3, 4, 4), np.float32)
+    share[:, 1, 1] = 0.2                     # the edit touches only cell (1, 1)
+    prob = np.zeros((3, 4, 4), np.float32)
+    prob[0, 1, 1] = 0.9                      # points at the edit
+    prob[1, 2, 2] = 0.9                      # one cell away (diagonal)
+    hit, near = pointing(prob, share)        # image 2: empty map, points nowhere
+    assert hit.tolist() == [True, False, False] and near.tolist() == [True, True, False]
+    prob[1] = 0
+    prob[1, 3, 3] = 0.9                      # two cells away
+    assert pointing(prob, share)[1].tolist() == [True, False, False]
