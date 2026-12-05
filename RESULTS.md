@@ -1856,3 +1856,70 @@ unguided ones. "Real edit" is not scored for v4 because the original SAGI-D edit
 Files: `outputs/v4/final_attacks/a3_best_of_n_v4/best_of_n.csv`, `outputs/v4/final_attacks/a4_guided_v4/guided.csv`.
 (Their `about.json` still says "on v3 and v2" in its `what` field. It is a label left over in the summary code. The
 data are v4's.) A1/A2 (pixel attacks) were not run on v4.
+
+## v4 final test on fresh photos (2026-12-05, once, after the v4 freeze)
+25,241 images from 1,589 photos that no version had seen (FragFake, HumanEdit, SAGI-D). The images are 26,830 made and
+stored; queries without a counted pair are dropped as in v3. Every threshold comes from `configs_v4/frozen_v4.json`
+(1% false alarms on validation benign images). v4 is a post-hoc improvement of v3, but these photos are new to every
+version, so this is a fair test of v3 and v4 alike. Intervals resample whole photos (1000 draws). Results:
+`outputs/v4/final_fresh/` (logs `logs/v4/final_*.log`).
+
+**Edits caught (all benign kinds, 1% point), mean of 3 seeds:**
+
+| Method | Bits | FragFake | HumanEdit | SAGI-D | All [95% CI] | FPR benign | FPR harmless copies | AUC |
+|---|---|---|---|---|---|---|---|---|
+| v3 large head | 2048 | 0.889 | 0.930 | 0.892 | 0.905 [0.893, 0.916] | 0.012 | 0.061 | 0.982 |
+| v4 large head | 2048 | 0.872 | 0.912 | 0.872 | 0.887 [0.876, 0.900] | 0.011 | 0.046 | 0.976 |
+| v3 small head | 640 | 0.691 | 0.717 | 0.772 | 0.718 [0.700, 0.736] | 0.011 | 0.053 | 0.920 |
+| v4 small head | 640 | 0.670 | 0.690 | 0.755 | 0.695 [0.677, 0.714] | 0.010 | 0.068 | 0.928 |
+| v4 small hash | 640 | 0.476 | 0.361 | 0.649 | 0.469 [0.449, 0.491] | 0.008 | 0.069 | 0.845 |
+| v3 small hash | 640 | 0.451 | 0.311 | 0.621 | 0.435 [0.414, 0.457] | 0.009 | 0.090 | 0.828 |
+| v2 hash | 640 | 0.445 | 0.307 | 0.647 | 0.436 [0.413, 0.460] | 0.010 | 0.068 | 0.847 |
+| PhotoDNA approximation | 1152 | 0.363 | 0.389 | 0.525 | 0.407 | 0.011 | - | 0.900 |
+| MADPHash-lite (reduced) | 2048 | 0.349 | 0.211 | 0.529 | 0.336 | 0.015 | - | 0.878 |
+| PDQ | - | 0.058 | 0.073 | 0.114 | 0.076 | 0.010 | - | 0.830 |
+| Sharpness only | - | 0.000 | 0.004 | 0.006 | 0.003 | 0.013 | - | 0.682 |
+
+Paired differences (all sets, photo resampling):
+- **v4 large head minus v3 large head: TPR -0.017 [-0.024, -0.011] (worse)**, AUC -0.006 (worse), harmless-copy false
+  alarms -0.015 [-0.021, -0.009] (better), benign FPR unclear.
+- **v4 small head minus v3 small head: TPR -0.022 [-0.031, -0.013] (worse)**, AUC +0.009 [0.003, 0.014] (better),
+  harmless-copy false alarms +0.014 [0.008, 0.022] (worse), benign FPR -0.001 (better).
+- v4 small hash minus v2 hash: TPR +0.033 [0.018, 0.048] (better). v3's hash codes were not better than v2's.
+  v4 small hash against v3 small hash: 0.469 against 0.435 (no paired interval computed for this pair).
+- v4 against v2 hash: large head +0.451 [0.428, 0.472], small head +0.259 [0.240, 0.278] (both better).
+- Seed ranges of TPR: v3 large 0.893-0.912, v4 large 0.879-0.894, v3 small 0.707-0.727, v4 small 0.688-0.701.
+
+**By edit size (TPR):** large edits: v3 large 0.985, v4 large 0.981; medium: 0.951 and 0.919; small (under 3%):
+0.582 and 0.560. Small model, small edits: v3 0.302, v4 0.247.
+
+**Localization (IoU, 8x8 grid, 1,399 masked edits):** v3 large 0.622, v4 large 0.603, v3 small 0.501, v4 small 0.473,
+v2 0.160. Small edits: v4 large 0.327 [0.285, 0.373] against v3 large 0.311 [0.264, 0.359] (16x16: 0.356 against
+0.347); v4 small 0.185 against v3 small 0.256. **Three classes, macro-F1:** v3 large 0.903, v4 large 0.905, v3 small
+0.794, v4 small 0.774, v2 0.562.
+
+**Plainly:**
+- **v4 does not beat v3.** Both v4 models catch about 2 points fewer edits than v3 of the same size, and these
+  differences are outside the uncertainty. **v3 stays the main method.**
+- M6 (v4 large): the target, small-edit overlap, rose a little (0.311 to 0.327, 8x8), within the uncertainty, while
+  overall overlap and detection fell slightly. Harmless AI copies are flagged less often (0.061 to 0.046).
+- M4 (v4 small): the hash code alone now beats v2's hash (+0.033, clear), which v3's hash did not. The cost is the
+  head: fewer edits caught, more harmless copies flagged, worse overlap and classes.
+- The validation gains of section "Plan A" carried over only partly. Both changes were judged on validation photos and
+  were small; the fresh test shows they do not improve the main measure.
+- v3 on these fresh photos (0.905 large, 0.718 small) is very close to v3 on its own new test (0.897, 0.718), so v3's
+  main result holds on another unseen set.
+
+### Plan A change verdicts (validation only, these chose v4; `outputs/v4/changes/`)
+G2 gate: the GPU-retrained v3 (the baseline) differs from v3 by +0.001 (small) and -0.005 (large) in head TPR (limit
+0.02), passed. Means of 3 seeds, baseline -> changed:
+
+| Change | Size | Target | Head TPR | Harmless FPR | IoU | Kept |
+|---|---|---|---|---|---|---|
+| M6 small-edit loss | 640 | small-edit IoU 0.370 -> 0.425 | 0.814 -> 0.816 | 0.036 -> 0.034 | 0.576 -> 0.571 | yes (not used: M4 chosen, combination failed) |
+| M6 small-edit loss | 2048 | small-edit IoU 0.426 -> 0.448 | 0.921 -> 0.924 | 0.028 -> 0.030 | 0.650 -> 0.650 | **yes** |
+| M4 distil hash | 640 | hash TPR 0.410 -> 0.515 | 0.814 -> 0.808 | 0.036 -> 0.042 | 0.576 -> 0.566 | **yes** |
+| M4 distil hash | 2048 | hash TPR 0.396 -> 0.523 | 0.921 -> 0.909 | 0.028 -> 0.035 | 0.650 -> 0.610 | no (TPR and IoU drop) |
+| M2 crop search | 640 | crop FPR 0.023 -> 0.027 | 0.814 -> 0.714 | 0.036 -> 0.024 | 0.576 -> 0.405 | no |
+| M2 crop search | 2048 | crop FPR 0.023 -> 0.026 | 0.921 -> 0.648 | 0.028 -> 0.020 | 0.650 -> 0.323 | no |
+| M4 + M6 | 640 | hash TPR 0.491, small IoU 0.372 | 0.814 -> 0.807 | 0.036 -> 0.041 | 0.576 -> 0.549 | no (IoU drop) |

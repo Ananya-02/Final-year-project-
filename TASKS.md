@@ -134,3 +134,8 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
       `scripts_v4/final_fresh.py` and `scripts_v4/run_final.sh`
 - [x] Plan A on the PC (run by Claude as a scheduled task): G2, M6, M4, M2 judged; v4 frozen 2026-12-05 08:23
 - [x] After the freeze: A3 and A4 on v4 (Colab notebook 05, back 2026-12-05), in RESULTS.md. Summary PDF after the fresh test
+- [x] v4 fresh test (2026-12-05 18:51, `outputs/v4/final_fresh/`), in RESULTS.md with the Plan A verdicts:
+      v4 does not beat v3; v3 stays the main method
+- [x] Plain-language summary for the presentation: `docs_v4/RESULTS_FOR_TEACHER.md`, PDF `outputs/v4/RESULTS_FOR_TEACHER.pdf`
+- [ ] Future work (end-sem slide): A1/A2 on v4, two-model defence against steered attacks, M3, M5, M7-M12, O1-O4, D4,
+      own images, DISC21 licence

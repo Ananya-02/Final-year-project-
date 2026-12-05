@@ -335,3 +335,10 @@ Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was traine
   by v4 training), but they are not new photos, so these are reported as "same photos as v3's A3/A4", not as fresh.
   A3 for v4 scores A3's own saved images (identical counted images for v3 and v4). A4 for v4 targets the frozen v4 large
   model of the same seed (`target_v4` in `configs_v4/attacks.yaml`); all other A4 settings are unchanged.
+- The fresh test's `predict` step stopped once (2026-12-05 17:02) because the v4 guard found an uncommitted file in
+  `scripts_v4/` (`teacher_pdf.py`, a documentation script added during the run). It was committed (8177d4e, method
+  unchanged) and the run resumed at 18:07 from the stored features. No fresh-test score had been read.
+- Fresh test result (2026-12-05 18:51): v4 catches fewer edits than v3 at both sizes. As fixed in PLAN_v4, a worse
+  result is reported as it is: **v3 stays the main method**, v4 is reported as a post-hoc experiment with its gains
+  (fewer harmless-copy alarms for v4 large, a hash code that beats v2's for v4 small) and losses. Nothing is changed
+  or re-chosen after this result.

@@ -1,0 +1,37 @@
+{
+  "set": "fresh",
+  "post_hoc_note": "v4 is a post-hoc improvement of v3; the fresh photos were never used before",
+  "images": 25241,
+  "resamples": 1000,
+  "photos": 1589,
+  "models": {
+    "v3_large": [
+      "g16_2048+v2_score_weights_s2522",
+      "g16_2048+v2_score_weights_s11",
+      "g16_2048+v2_score_weights_s77"
+    ],
+    "v3_small": [
+      "g8_640+v2_score_weights_s2522",
+      "g8_640+v2_score_weights_s11",
+      "g8_640+v2_score_weights_s77"
+    ],
+    "v4_large": [
+      "v4~g16_2048+v2_score_weights_s2522",
+      "v4~g16_2048+v2_score_weights_s11",
+      "v4~g16_2048+v2_score_weights_s77"
+    ],
+    "v4_small": [
+      "v4~g8_640+v2_score_weights_s2522",
+      "v4~g8_640+v2_score_weights_s11",
+      "v4~g8_640+v2_score_weights_s77"
+    ]
+  },
+  "changes_kept": {
+    "v4_large": [
+      "M6_small_edit_iou_loss"
+    ],
+    "v4_small": [
+      "M4_distil_hash"
+    ]
+  }
+}
