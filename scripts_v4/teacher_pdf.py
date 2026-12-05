@@ -1,6 +1,7 @@
 """Turn docs_v4/RESULTS_FOR_TEACHER.md into a PDF (headings, paragraphs, lists, tables, bold).
 
 python scripts_v4/teacher_pdf.py      # writes outputs/v4/RESULTS_FOR_TEACHER.pdf
+python scripts_v4/teacher_pdf.py SRC.md OUT.pdf "Title"
 """
 from pathlib import Path
 import re
@@ -50,8 +51,8 @@ def table(rows: list[str]):
     return [t, Spacer(1, 6)]
 
 
-def main() -> None:
-    story, lines, i = [], SRC.read_text(encoding="utf-8").splitlines(), 0
+def main(src: Path = SRC, out: Path = OUT, title: str = "IS-MLPH results in plain words") -> None:
+    story, lines, i = [], src.read_text(encoding="utf-8").splitlines(), 0
     while i < len(lines):
         line = lines[i]
         if line.startswith("|"):
@@ -75,11 +76,14 @@ def main() -> None:
                 i += 1; text += " " + lines[i].strip()
             story.append(Paragraph(inline(text), BODY))
         i += 1
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.5 * cm,
-                            bottomMargin=1.5 * cm, title="IS-MLPH results in plain words")
+    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=1.5 * cm, rightMargin=1.5 * cm, topMargin=1.5 * cm,
+                            bottomMargin=1.5 * cm, title=title)
     doc.build(story)
-    print("wrote", OUT)
+    print("wrote", out)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2:
+        main(Path(sys.argv[1]), Path(sys.argv[2]), *sys.argv[3:4])
+    else:
+        main()
