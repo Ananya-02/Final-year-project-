@@ -26,7 +26,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from is_mlph.data.images import model_input  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
-from is_mlph_v3.recipes import Job, TinyRoundTrip, grid_of  # noqa: E402
+from is_mlph_v3.recipes import Job, TinyRoundTrip, sdxl_round_trip, grid_of  # noqa: E402
 from is_mlph_v3.store import pool_tokens, to_grid_bytes, to_int8  # noqa: E402
 from is_mlph_v4 import manifest  # noqa: E402
 from is_mlph_v4.backbone import DINO, Backbone  # noqa: E402
@@ -102,9 +102,11 @@ def main() -> None:
     net = Backbone(args.size, args.device)
     print(f"DINOv2 {DINO[0]}@{DINO[1][:8]} on {net.device}"
           + (f" ({torch.cuda.get_device_name(0)})" if net.device.type == "cuda" else ""), flush=True)
-    if items["recipe"].str.startswith("ai:sdxl").any():
-        raise SystemExit("SDXL copies are only for tests; v4 extraction is for training and validation")
     models = {"taesd": TinyRoundTrip(revision=TAESD_REVISION)}            # stays on the CPU, as in v3
+    if items["recipe"].str.startswith("ai:sdxl").any():
+        if set(items["split"]) <= {"train", "val"}:
+            raise SystemExit("SDXL copies are only for tests; v4 extraction is for training and validation")
+        models["sdxl"] = sdxl_round_trip()      # test images only: the guard above has checked the v4 freeze
     manifest.write(folder, ROOT, f"extract_{args.store}", vars(args), {"todo": len(todo), "items": len(items)})
 
     photos = [(g["ref_path"].iloc[0], [Job(**{f: getattr(r, f) for f in FIELDS}) for r in g.itertuples()])

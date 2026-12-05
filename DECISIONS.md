@@ -325,3 +325,7 @@ Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was traine
   M2 lowered head TPR from about 0.80 to 0.71.
 - The freeze script refits v3's thresholds and map cut-offs together with v4's and stops unless v3's come out equal to
   its frozen values (checked on 2026-12-04: equal).
+- After the v4 freeze (2026-12-05 08:23), the fresh test's first extraction stopped because `scripts_v4/extract.py`
+  refused every SDXL copy. It now loads the SDXL round trip when the images are test images (the v4 freeze guard has
+  passed), as v3's extractor does. This changes only which images can be made, not the method, models or thresholds;
+  the commit is after the tag `v4-frozen`.
