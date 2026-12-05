@@ -35,3 +35,6 @@ A4_guided:               # scripts_v4/attack_guided.py, fixed before it ran
   steps: 40
   lr: 0.05
   drift: 1.0
+  # Final test of v4 (added after the v4 freeze, before any v4 attack ran): the same attack against the frozen v4
+  # large model of the same seed, so that it is adaptive to v4. Every v3 and v4 model is scored.
+  target_v4: v4~g16_2048+v2_score_weights_s2522

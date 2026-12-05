@@ -18,6 +18,33 @@ from is_mlph_v4.changes import crop_moves, move_codes
 PREFIX = "v4~"
 
 
+def model_path(run: str, root: Path = ROOT) -> Path:
+    """Checkpoint of a v3 run, or of a frozen v4 run (name starting with v4~, file from frozen_v4.json)."""
+    if run.startswith(PREFIX):
+        return root / json.loads((root / "configs_v4" / "frozen_v4.json").read_text(encoding="utf-8"))["files"][run]
+    return root / "outputs" / "v3" / "checkpoints" / run / "best.pt"
+
+
+def frozen_runs(root: Path = ROOT) -> tuple[dict, list[str]]:
+    """For attacks on v4: (frozen_v4.json, every v3 and v4 run). Stops unless v3 and v4 are frozen and every model
+    file is the frozen one. v4 runs use no check-time search (none was kept), which is checked here."""
+    import hashlib
+
+    from is_mlph_v3.frozen import require_frozen
+    from is_mlph_v4.guard import require_frozen_v4
+
+    require_frozen(root)
+    require_frozen_v4(root)
+    fz = json.loads((root / "configs_v4" / "frozen_v4.json").read_text(encoding="utf-8"))
+    if any(v for v in fz["search"].values()):
+        raise SystemExit("a frozen v4 model uses M2's search; the attack scripts do not support it")
+    runs = [r for names in fz["models"].values() for r in names]
+    for r in runs:
+        if hashlib.sha256(model_path(r, root).read_bytes()).hexdigest() != fz["checkpoints"][r]:
+            raise SystemExit(f"{r} is not the model file that was frozen")
+    return fz, runs
+
+
 def load_checkpoint(path: Path):
     state = torch.load(path, weights_only=True)
     net, head = build(json.loads(state["config"])["model"])

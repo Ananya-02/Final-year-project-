@@ -2,6 +2,7 @@
 
 python scripts_v4/attack_guided.py run --out <folder> [--limit 2] [--steps 3]    # Colab (or a CPU smoke test)
 python scripts_v4/attack_guided.py summary <folder>                              # PC
+python scripts_v4/attack_guided.py run --out <folder> --v4    /   summary <folder> --v4   # final v4 test
 
 Same photos, masks, prompts and inpainting settings as A3 (scripts_v4/attack_inpaint.py). For each seed the
 inpainting's latent image z0 is made, then changed with Adam to lower the head score of the target model (v3 large):
@@ -33,6 +34,7 @@ from is_mlph.data.vae_regen import BLUR_RADIUS, splice  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
 from is_mlph_v3.compare import Resampler  # noqa: E402
 from is_mlph_v3.frozen import require_frozen  # noqa: E402
+from is_mlph_v4.final import frozen_runs  # noqa: E402
 from is_mlph_v3.model import edit_score  # noqa: E402
 from is_mlph_v3.store import pool_tokens  # noqa: E402
 from is_mlph_v4 import manifest  # noqa: E402
@@ -56,13 +58,13 @@ def to_tensor(img: Image.Image, device) -> torch.Tensor:
 
 
 class Guided:
-    def __init__(self, device: torch.device) -> None:
+    def __init__(self, device: torch.device, target: str) -> None:
         from scripts.diffusion_attack import Inpainter
 
         self.paint = Inpainter({k: A3[k] for k in ("model", "revision", "size", "steps", "guidance")})
         self.pipe = self.paint.pipe.to(device)
         self.pipe.vae.requires_grad_(False)
-        self.target = V3Model(A4["target"], device)
+        self.target = V3Model(target, device)
         self.device = device
 
     def latent(self, ref: Image.Image, mask: np.ndarray, prompt: str, seed: int) -> torch.Tensor:
@@ -113,22 +115,26 @@ class Guided:
         return best_z, first, best
 
 
-def run(out: Path, limit: int, steps: int, device_name: str) -> None:
+def run(out: Path, limit: int, steps: int, device_name: str, v4: bool = False) -> None:
     from is_mlph.data.quality import black_shares, is_black_fill
     from is_mlph.data.semantic import ClipDelta, crop_box, mask_box
     from scripts_v3.predict import check_models
     from scripts_v4.attack_pixels import V2Model
 
-    frozen = require_frozen()
-    runs = [r for names in frozen["models"].values() for r in names]
-    check_models(runs, frozen)
+    if v4:
+        _, runs = frozen_runs()
+    else:
+        frozen = require_frozen()
+        runs = [r for names in frozen["models"].values() for r in names]
+        check_models(runs, frozen)
+    target = A4["target_v4"] if v4 else A4["target"]
     device = pick_device(device_name)
     jobs = pd.read_parquet(JOBS)
     jobs = jobs.head(limit) if limit else jobs
     out.mkdir(parents=True, exist_ok=True)
-    manifest.write(out, ROOT, "attack_guided", {"out": str(out), "limit": limit, "steps": steps},
+    manifest.write(out, ROOT, "attack_guided", {"out": str(out), "limit": limit, "steps": steps, "target": target},
                    {"A3": A3, "A4": A4, "photos": len(jobs)})
-    g = Guided(device)
+    g = Guided(device, target)
     clip = ClipDelta(A3["clip_model"], A3["clip_pretrained"])
     v3, v2 = V3Scores(runs, device), V2Model(device)
     start, done = time.perf_counter(), 0
@@ -175,8 +181,8 @@ def run(out: Path, limit: int, steps: int, device_name: str) -> None:
     print("DONE")
 
 
-def summary(folder: Path, n: int = 1000) -> None:
-    frozen = require_frozen()
+def summary(folder: Path, n: int = 1000, v4: bool = False) -> None:
+    frozen = frozen_runs()[0] if v4 else require_frozen()
     res = pd.concat([pd.read_parquet(p) for p in sorted(folder.glob("part_*.parquet"))], ignore_index=True)
     cuts = frozen["cuts"]["all_benign"]
     models = {"v2_head": (["v2__head"], [cuts["v2_head"]]), "v2_hash": (["v2__hash"], [cuts["v2_hash"]]),
@@ -197,7 +203,7 @@ def summary(folder: Path, n: int = 1000) -> None:
                              "images": len(d), "caught_one_image": float(np.mean([(d[col] > cut).mean()
                                                                                   for col, cut in zip(cols, cs)])),
                              "caught_worst_seed": float(per_photo.mean()), "low": low, "high": high})
-    target = f"{A4['target']}__head"
+    target = f"{A4['target_v4'] if v4 else A4['target']}__head"
     pair = res.pivot_table(index=["job", "seed"], columns="version", values=target)
     moved = {"pairs": int(pair.dropna().shape[0]),
              "exact_target_lowered": float((pair["guided"] < pair["unguided"]).mean()),
@@ -206,7 +212,8 @@ def summary(folder: Path, n: int = 1000) -> None:
              "counted_unguided": int(res[(res["version"] == "unguided")]["counted"].sum()),
              "counted_guided": int(res[(res["version"] == "guided")]["counted"].sum()),
              "blocked": int((~res["made"]).sum())}
-    out = OUT if not folder.name.endswith("smoke") else OUT.with_name(OUT.name + "_smoke")
+    out = ROOT / "outputs" / "v4" / "final_attacks" / "a4_guided_v4" if v4 else OUT
+    out = out if not folder.name.endswith("smoke") else out.with_name(out.name + "_smoke")
     out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out / "guided.csv", index=False)
     (out / "about.json").write_text(json.dumps({"post_hoc": True, "what": "A4 guided inpainting on v3 and v2",
@@ -226,11 +233,12 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--steps", type=int, default=A4["steps"])
     ap.add_argument("--device", default="auto")
+    ap.add_argument("--v4", action="store_true", help="the final v4 test: target v4 large, score v3 and v4")
     args = ap.parse_args()
     if args.step == "run":
-        run(Path(args.out), args.limit, args.steps, args.device)
+        run(Path(args.out), args.limit, args.steps, args.device, args.v4)
     else:
-        summary(Path(args.folder))
+        summary(Path(args.folder), v4=args.v4)
 
 
 if __name__ == "__main__":

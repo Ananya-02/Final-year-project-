@@ -329,3 +329,9 @@ Every v4 rule is in `docs_v4/PLAN_v4.md`, written before any v4 model was traine
   refused every SDXL copy. It now loads the SDXL round trip when the images are test images (the v4 freeze guard has
   passed), as v3's extractor does. This changes only which images can be made, not the method, models or thresholds;
   the commit is after the tag `v4-frozen`.
+- A3 and A4 on v4 (2026-12-05, after the v4 freeze, before any v4 attack ran) use the same 404 SAGI-D photos of v3's
+  new test as the v3 runs, not fresh photos: the fresh SAGI-D photos have no saved prompts, and the same photos make
+  v3 and v4 directly comparable. v4 never trained or chose anything on these photos (the post-hoc stores are refused
+  by v4 training), but they are not new photos, so these are reported as "same photos as v3's A3/A4", not as fresh.
+  A3 for v4 scores A3's own saved images (identical counted images for v3 and v4). A4 for v4 targets the frozen v4 large
+  model of the same seed (`target_v4` in `configs_v4/attacks.yaml`); all other A4 settings are unchanged.

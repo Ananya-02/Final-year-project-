@@ -37,6 +37,7 @@ from is_mlph.data.objects import cluster_patches  # noqa: E402
 from is_mlph.losses.objective import soft_distance as v2_soft_distance  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
 from is_mlph_v3.frozen import require_frozen  # noqa: E402
+from is_mlph_v4.final import model_path  # noqa: E402
 from is_mlph_v3.model import edit_score  # noqa: E402
 from is_mlph_v3.recipes import open_image  # noqa: E402
 from is_mlph_v3.store import SCALE, pool_tokens  # noqa: E402
@@ -87,7 +88,7 @@ def combine(distance, head, target: str) -> torch.Tensor:
 
 class V3Model:
     def __init__(self, run: str, device: torch.device) -> None:
-        state = torch.load(ROOT / "outputs" / "v3" / "checkpoints" / run / "best.pt", weights_only=True)
+        state = torch.load(model_path(run), weights_only=True)
         self.net, self.head = build(json.loads(state["config"])["model"])
         self.net.load_state_dict(state["net"])
         self.head.load_state_dict(state["head"])

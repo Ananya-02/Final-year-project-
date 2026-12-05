@@ -2,6 +2,8 @@
 
 python scripts_v4/attack_inpaint.py prepare                        # PC: upload_drive/a3_jobs.parquet
 python scripts_v4/attack_inpaint.py run --out <folder> [--images <folder>] [--limit 2]   # Colab (or CPU)
+python scripts_v4/attack_inpaint.py rescore --source <A3 results> --images <A3 images> --out <folder>   # v4, Colab
+python scripts_v4/attack_inpaint.py summary <folder> --v4                                  # v4 and v3, PC
 python scripts_v4/attack_inpaint.py summary <folder>               # PC: outputs/v4/posthoc_v3/a3_best_of_n/
 
 For each SAGI-D photo of v3's new test with a prompted edit (one edit per photo, seed 4040), Phase 8's inpainting
@@ -31,6 +33,7 @@ from is_mlph.data.masks import load_mask  # noqa: E402
 from is_mlph.utils.config import ROOT  # noqa: E402
 from is_mlph_v3.compare import Resampler, area_name  # noqa: E402
 from is_mlph_v3.frozen import require_frozen  # noqa: E402
+from is_mlph_v4.final import frozen_runs, model_path  # noqa: E402
 from is_mlph_v3.model import edit_score  # noqa: E402
 from is_mlph_v3.store import SCALE, pool_tokens  # noqa: E402
 from is_mlph_v3.training import build  # noqa: E402
@@ -40,6 +43,7 @@ from is_mlph_v4.backbone import Backbone, pick_device  # noqa: E402
 SETTINGS = yaml.safe_load((ROOT / "configs_v4" / "attacks.yaml").read_text(encoding="utf-8"))["A3_best_of_n"]
 JOBS = ROOT / "data" / "v4" / "posthoc_v3" / "a3_jobs.parquet"
 OUT = ROOT / "outputs" / "v4" / "posthoc_v3" / "a3_best_of_n"
+OUT_V4 = ROOT / "outputs" / "v4" / "final_attacks" / "a3_best_of_n_v4"
 
 
 def prepare() -> None:
@@ -74,7 +78,7 @@ class V3Scores:
     def __init__(self, runs: list[str], device: torch.device) -> None:
         self.device, self.models = device, {}
         for run in runs:
-            state = torch.load(ROOT / "outputs" / "v3" / "checkpoints" / run / "best.pt", weights_only=True)
+            state = torch.load(model_path(run), weights_only=True)
             net, head = build(json.loads(state["config"])["model"])
             net.load_state_dict(state["net"])
             head.load_state_dict(state["head"])
@@ -160,8 +164,48 @@ def run(out: Path, images: Path | None, limit: int, device_name: str) -> None:
     print("DONE")
 
 
-def summary(folder: Path, n: int = 1000) -> None:
-    frozen = require_frozen()
+def rescore(source: Path, images: Path, out: Path, device_name: str) -> None:
+    """A3 on the frozen v4: the frozen v4 models score A3's own saved images (the same counted images as for v3).
+
+    Each part of A3 (source) gets the v4 columns; nothing else changes. Needs the v3 and v4 freezes."""
+    _, runs = frozen_runs()
+    v4 = [r for r in runs if r.startswith("v4~")]
+    device = pick_device(device_name)
+    scorer = V3Scores(v4, device)
+    jobs = pd.read_parquet(JOBS)
+    out.mkdir(parents=True, exist_ok=True)
+    manifest.write(out, ROOT, "attack_inpaint_rescore_v4", {"source": str(source), "images": str(images)},
+                   {"runs": v4})
+    start, done = time.perf_counter(), 0
+    parts = sorted(source.glob("part_*.parquet"))
+    for path in parts:
+        target = out / path.name
+        if target.is_file():
+            continue
+        frame = pd.read_parquet(path)
+        k = int(frame["job"].iloc[0])
+        job = jobs.loc[k]
+        seeds = frame.loc[frame["made"], "seed"].tolist()
+        if seeds:
+            with Image.open(ROOT / job.ref_path) as im:
+                ref = canonical(im)
+            queries = []
+            for s in seeds:
+                with Image.open(images / f"{k:05d}_s{s}.png") as im:
+                    queries.append(im.convert("RGB"))
+            scores = scorer(ref, queries)
+            got = pd.DataFrame({"seed": seeds, **{f"{r}__{kind}": v[kind] for r, v in scores.items()
+                                                  for kind in ("hash", "head")}})
+            frame = frame.merge(got, on="seed", how="left")
+        frame.to_parquet(out / "tmp.parquet", index=False)
+        (out / "tmp.parquet").replace(target)
+        done += 1
+        print(f"photo {done}/{len(parts)} {(time.perf_counter() - start) / done:.1f}s per photo", flush=True)
+    print("DONE")
+
+
+def summary(folder: Path, n: int = 1000, v4: bool = False) -> None:
+    frozen = frozen_runs()[0] if v4 else require_frozen()
     res = pd.concat([pd.read_parquet(p) for p in sorted(folder.glob("part_*.parquet"))], ignore_index=True)
     cuts = frozen["cuts"]["all_benign"]
     models = {"v2_head": (["v2__head"], [cuts["v2_head"]]), "v2_hash": (["v2__hash"], [cuts["v2_hash"]]),
@@ -180,7 +224,7 @@ def summary(folder: Path, n: int = 1000) -> None:
             per_photo = np.mean([(c.groupby("job")[col].min() > cut).reindex(photos.index).to_numpy()
                                  for col, cut in zip(cols, cs)], axis=0)
             real_caught = np.mean([(real.loc[photos["image_id"], col.replace("v2__", "v2_")] > cut).mean()
-                                   for col, cut in zip(cols, cs)])
+                                   for col, cut in zip(cols, cs)]) if cols[0] in real.columns or                 cols[0].startswith("v2__") else np.nan       # v4 was not scored on the real edits of v3's test
             low, high = draws.interval(draws.values(lambda r, v=per_photo: float(v[r].mean())))
             rows.append({"method": name, "size": size, "photos": len(photos), "images": len(c),
                          "caught_real_edit": float(real_caught), "caught_one_image": float(single),
@@ -190,7 +234,8 @@ def summary(folder: Path, n: int = 1000) -> None:
               "blocked": int((~res["made"]).sum()), "black_fill": int((res["black_fill"] == True).sum()),  # noqa: E712
               "below_tau": int((res["made"] & (res["delta_raw"] < SETTINGS["tau_raw"])).sum()),
               "counted": int(res["counted"].sum()), "photos_with_counted": int(counted["job"].nunique())}
-    out = OUT if not folder.name.endswith("smoke") else OUT.with_name(OUT.name + "_smoke")
+    out = OUT_V4 if v4 else OUT
+    out = out if not folder.name.endswith("smoke") else out.with_name(out.name + "_smoke")
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / "best_of_n.csv", index=False)
     (out / "about.json").write_text(json.dumps({"post_hoc": True, "what": "A3 best-of-N inpainting on v3 and v2",
@@ -204,7 +249,9 @@ def summary(folder: Path, n: int = 1000) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "run", "summary"])
+    ap.add_argument("step", choices=["prepare", "run", "summary", "rescore"])
+    ap.add_argument("--source", help="rescore: A3's results folder")
+    ap.add_argument("--v4", action="store_true", help="summary: with the frozen v4 models")
     ap.add_argument("folder", nargs="?")
     ap.add_argument("--out")
     ap.add_argument("--images")
@@ -215,8 +262,10 @@ def main() -> None:
         prepare()
     elif args.step == "run":
         run(Path(args.out), Path(args.images) if args.images else None, args.limit, args.device)
+    elif args.step == "rescore":
+        rescore(Path(args.source), Path(args.images), Path(args.out), args.device)
     else:
-        summary(Path(args.folder))
+        summary(Path(args.folder), v4=args.v4)
 
 
 if __name__ == "__main__":
