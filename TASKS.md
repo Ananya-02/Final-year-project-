@@ -122,16 +122,15 @@ Plan: `docs_v4/PLAN_v4.md`. Steps for the PC and Colab L4: `docs_v4/STEPS.md`.
 - [x] D2 approximate FragFake masks (rule fitted on validation masks, IoU 0.643 on HumanEdit's true masks)
 - [x] R4 base-paper protocol done 2026-12-04 (RESULTS.md)
 - [x] A1/A2 pixel attack code (`scripts_v4/attack_pixels.py`, `attack_summary.py`), CPU smoke test, notebook 02
-- [ ] A1/A2 on the L4 (user, notebook 02), then "A1 is back"
+- [x] A1/A2 on the L4 (notebook 02), back 2026-12-05, in RESULTS.md
 - [x] v4 training script and gate G2 (self-check: v3 against itself differs by exactly 0)
 - [x] A3 code (`scripts_v4/attack_inpaint.py`, `configs_v4/attacks.yaml`), 1-photo CPU smoke test, notebook 03
-- [ ] A3 on the L4 (user, notebook 03), then "A3 is back"
+- [x] A3 on the L4 (notebook 03), back 2026-12-05, in RESULTS.md
 - [x] A4 guided inpainting: settings (`configs_v4/attacks.yaml`), `scripts_v4/attack_guided.py`, 1-photo CPU smoke
       test (2 steps lowered v3 large's exact head 15.8 -> 4.0 and 16.3 -> 9.3, still counted), notebook 04
-- [ ] A4 on the L4 (user, notebook 04), then "A4 is back"
+- [x] A4 on the L4 (notebook 04), back 2026-12-05, in RESULTS.md
 - [x] Plan A code (2026-12-04): M6, M4, M2 (`is_mlph_v4/changes.py`, `configs_v4/changes.yaml`), judge by the fixed rule
       (`scripts_v4/judge.py`), runner `scripts_v4/run_plan_a.py`, freeze `scripts_v4/freeze_v4.py`, fresh test
       `scripts_v4/final_fresh.py` and `scripts_v4/run_final.sh`
-- [ ] Plan A on the PC: user starts `.venv\Scripts\python.exe -u scripts_v4\run_plan_a.py` in their own window
-      (logs `logs/v4/plan_a_steps.log`, then `logs/v4/final_steps.log`)
-- [ ] After the freeze: A3 and A4 on v4 (Colab), then RESULTS.md, summary PDF
+- [x] Plan A on the PC (run by Claude as a scheduled task): G2, M6, M4, M2 judged; v4 frozen 2026-12-05 08:23
+- [x] After the freeze: A3 and A4 on v4 (Colab notebook 05, back 2026-12-05), in RESULTS.md. Summary PDF after the fresh test

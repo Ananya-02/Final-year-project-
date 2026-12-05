@@ -1813,3 +1813,46 @@ pass A3's semantic check. The guidance lowered the exact target score in 94.3% o
 **Plainly: an attacker who knows v3 large and steers the inpainting can hide about 40% of the edits from it while the
 edit stays semantic. The guidance is specific to its target: v3 small and v2 lose less.** File:
 `outputs/v4/posthoc_v3/a4_guided/guided.csv`.
+
+### A3 and A4 on the frozen v4 (post-hoc photos: the same 404 SAGI-D photos as v3's A3/A4, not fresh)
+Run on Colab (commit 246085a) after the v4 freeze. The last resumed session of each part ran on an RTX PRO 6000 instead
+of the L4; the code and settings were the same. A3 for v4 scores A3's own saved images, so the 2,163 counted images on
+328 photos are identical for every method. In A4, the guidance now targets **v4 large** (seed 2522). It lowered that
+target's exact score in 92.6% of 746 pairs, so it counts (rule 5). 573 guided images counted (69 blocked), against 537
+unguided ones. "Real edit" is not scored for v4 because the original SAGI-D edits have no v4 features.
+
+**A3, best of 8 (caught even by the lowest-scoring counted image):**
+
+| method | caught, one image | caught, best of 8 | small (<3%) | medium | large |
+|---|---|---|---|---|---|
+| v3 large head | 0.960 | 0.900 (0.870-0.929) | 0.536 | 0.930 | 0.998 |
+| v4 large head | 0.951 | 0.884 (0.852-0.912) | 0.482 | 0.904 | 0.998 |
+| v3 small head | 0.899 | 0.789 (0.749-0.825) | 0.256 | 0.767 | 0.963 |
+| v4 small head | 0.900 | 0.780 (0.739-0.817) | 0.268 | 0.733 | 0.962 |
+| v4 small hash | 0.729 | 0.583 | 0.048 | 0.359 | 0.859 |
+| v2 head | 0.707 | 0.591 | 0.071 | 0.367 | 0.863 |
+
+**A4, guidance against v4 large (caught, worst of the 2 seeds):**
+
+| method | unguided | guided | guided, small | guided, medium | guided, large |
+|---|---|---|---|---|---|
+| v4 large head (target) | 0.926 | 0.532 (0.506-0.557) | 0.259 | 0.541 | 0.620 |
+| v3 large head | 0.936 | 0.825 | 0.443 | 0.837 | 0.948 |
+| v4 small head | 0.850 | 0.718 | 0.201 | 0.663 | 0.921 |
+| v3 small head | 0.850 | 0.653 | 0.184 | 0.559 | 0.860 |
+| v2 head | 0.661 | 0.572 | 0.034 | 0.344 | 0.872 |
+| v4 large hash | 0.629 | 0.398 | 0.006 | 0.193 | 0.638 |
+
+**Plainly:** v4 is **not** more robust than v3 against these attacks.
+- In A3, v4 large catches slightly fewer than v3 large (0.884 against 0.900). On small edits the gap is larger (0.482
+  against 0.536). The intervals overlap, so this is not a clear loss, but it is no gain.
+- In A4, guidance aimed at v4 large hides about 40% of the edits from it (0.926 to 0.532), as guidance aimed at v3
+  large did to v3 (0.937 to 0.563, previous section).
+- The guidance is specific to its target. The untargeted v3 large still catches 0.825 of these images, so using two
+  different models together would be harder to steer around. That is untested and only a suggestion.
+- The v4 small hash (M4, hash distilled from the head) catches more than v3's hash in A3 (0.583 against 0.544 best of 8)
+  and in A4 (0.608 against 0.545 guided, worst seed: `outputs/v4/final_attacks/a4_guided_v4/guided.csv`).
+
+Files: `outputs/v4/final_attacks/a3_best_of_n_v4/best_of_n.csv`, `outputs/v4/final_attacks/a4_guided_v4/guided.csv`.
+(Their `about.json` still says "on v3 and v2" in its `what` field. It is a label left over in the summary code. The
+data are v4's.) A1/A2 (pixel attacks) were not run on v4.

@@ -1,0 +1,46 @@
+{
+  "post_hoc": true,
+  "what": "A4 guided inpainting on v3 and v2",
+  "A3": {
+    "model": "stable-diffusion-v1-5/stable-diffusion-inpainting",
+    "revision": "8a4288a76071f7280aedbdb3253bdb9e9d5d84bb",
+    "size": 384,
+    "steps": 10,
+    "guidance": 7.5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "safety_checker": true,
+    "photo_seed": 4040,
+    "clip_model": "ViT-B-16-quickgelu",
+    "clip_pretrained": "openai",
+    "tau_raw": 0.08021607697010039
+  },
+  "A4": {
+    "target": "g16_2048+v2_score_weights_s2522",
+    "seeds": [
+      0,
+      1
+    ],
+    "steps": 40,
+    "lr": 0.05,
+    "drift": 1.0,
+    "target_v4": "v4~g16_2048+v2_score_weights_s2522"
+  },
+  "moved": {
+    "pairs": 746,
+    "exact_target_lowered": 0.9263420724094882,
+    "loss_lowered": 1.0,
+    "counted_unguided": 537,
+    "counted_guided": 573,
+    "blocked": 69
+  },
+  "resamples": 1000
+}
