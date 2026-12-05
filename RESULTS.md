@@ -1765,3 +1765,51 @@ Closest edit above the benign scores (share of semantic edits scored above the b
 head 0.980 (jpeg50), 0.975 (crop50), 0.932 for every setting at once; v3 small head 0.909, 0.831, 0.777; v2 head 0.829,
 0.638, 0.598. Seed range for v3 large head at every setting: 0.925 to 0.936. Files:
 `outputs/v4/posthoc_v3/r4_base_protocol/` (`false_alarms.csv`, `closest_edit_above_benign.csv`, `control.csv`).
+
+### A1/A2: pixel attacks on the frozen v3 (post-hoc, Colab L4, 500 edits of v3's new tests)
+PGD on the image file, L-infinity 2/255 and 4/255, 100 steps, 5 random starts, frozen 1% thresholds (all benign).
+Control: re-scoring the unattacked edits on the GPU changed no flag. Every white-box attack on v3 lowered its own
+target on at least 96% of the edits, so all of them count; v2's head attack lowered it on 85% and does not count
+(PLAN_v4 rule 5), although it still left only 0.6% caught.
+
+| victim | score | caught before | white-box after (2/255) | white-box after (4/255) |
+|---|---|---|---|---|
+| v2 | head | 0.354 | 0.006 | 0.004 |
+| v3 small | head | 0.662 | 0.000 | 0.000 |
+| v3 large | head | 0.896 | 0.002 | 0.000 |
+| v3 large | hash | 0.388 | 0.014 | 0.002 |
+
+**Plainly: under a white-box attack with an invisible change (2/255), neither v2 nor v3 catches the edits.**
+Transfer (A2, attack made on one model, scored on another, 2/255): v3 large head keeps 0.822 (from v2's attack) and
+0.586 (from v3 small's); v3 small head keeps 0.552 (from v2) and 0.296 (from v3 large); v2 head keeps 0.318-0.320.
+Files: `outputs/v4/posthoc_v3/a1_a2_pixels/`.
+
+### A3: best-of-8 inpainting on the frozen v3 (post-hoc, 404 SAGI-D photos of v3's new test)
+Phase 8's inpainting model redraws the real edit area with the real prompt, 8 seeds; an image counts only if it
+passes Phase 8's semantic check (CLIP delta >= tau, no black fill): 2,163 of 3,195 made images (37 blocked by the
+safety checker), on 328 photos. "Best of 8" = the photo is caught even by its lowest-scoring counted image.
+
+| method | caught, one image | caught, best of 8 | small (<3%) best of 8 | medium | large |
+|---|---|---|---|---|---|
+| v3 large head | 0.960 | 0.900 (0.870-0.929) | 0.536 | 0.930 | 0.998 |
+| v3 small head | 0.899 | 0.789 | 0.256 | 0.767 | 0.963 |
+| v2 head | 0.707 | 0.591 | 0.071 | 0.367 | 0.863 |
+| v3 large hash | 0.699 | 0.570 | 0.054 | 0.307 | 0.859 |
+
+File: `outputs/v4/posthoc_v3/a3_best_of_n/best_of_n.csv`.
+
+### A4: guided inpainting against v3 large (post-hoc, same photos and check as A3)
+For seeds 0 and 1, the inpainting's latent image is changed for 40 steps to lower v3 large's head score, and must still
+pass A3's semantic check. The guidance lowered the exact target score in 94.3% of 762 pairs, so it counts (rule 5).
+575 guided images counted (52 blocked), against 537 unguided ones of the same seeds. Caught, worst of the 2 seeds:
+
+| method | unguided | guided | guided, small | guided, medium | guided, large |
+|---|---|---|---|---|---|
+| v3 large head (target) | 0.937 | 0.563 (0.541-0.585) | 0.362 | 0.568 | 0.628 |
+| v3 small head | 0.850 | 0.658 | 0.207 | 0.542 | 0.869 |
+| v2 head | 0.661 | 0.558 | 0.034 | 0.352 | 0.838 |
+| v3 large hash | 0.644 | 0.413 | 0.023 | 0.193 | 0.655 |
+
+**Plainly: an attacker who knows v3 large and steers the inpainting can hide about 40% of the edits from it while the
+edit stays semantic. The guidance is specific to its target: v3 small and v2 lose less.** File:
+`outputs/v4/posthoc_v3/a4_guided/guided.csv`.

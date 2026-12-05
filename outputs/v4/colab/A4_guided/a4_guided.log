@@ -1,0 +1,478 @@
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Fetching 16 files:  12%|█▎        | 2/16 [00:00<00:00, 16.35it/s]Fetching 16 files:  50%|█████     | 8/16 [00:00<00:00, 35.76it/s]Fetching 16 files:  81%|████████▏ | 13/16 [00:02<00:00,  5.03it/s]Fetching 16 files: 100%|██████████| 16/16 [00:11<00:00,  1.05s/it]Fetching 16 files: 100%|██████████| 16/16 [00:11<00:00,  1.41it/s]
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]Loading pipeline components...:  14%|█▍        | 1/7 [00:00<00:01,  5.66it/s]
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 196/196 [00:00<00:00, 11159.30it/s]
+Loading pipeline components...:  57%|█████▋    | 4/7 [00:00<00:00, 12.95it/s]
+Loading weights:   0%|          | 0/396 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 396/396 [00:00<00:00, 9890.46it/s]
+Loading pipeline components...:  86%|████████▌ | 6/7 [00:00<00:00, 15.11it/s]Loading pipeline components...: 100%|██████████| 7/7 [00:00<00:00, 14.89it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 17793.44it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 20793.89it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 17903.79it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 17135.60it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 17133.72it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 16925.68it/s]
+/content/ismlph/scripts_v4/attack_guided.py:104: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  value = float(loss)
+photo 1/404 counted guided 2/2 12.5s per photo
+photo 2/404 counted guided 2/2 11.2s per photo
+photo 3/404 counted guided 2/2 10.8s per photo
+photo 4/404 counted guided 2/2 10.5s per photo
+photo 5/404 counted guided 2/2 10.4s per photo
+photo 6/404 counted guided 0/2 10.3s per photo
+photo 7/404 counted guided 2/2 10.3s per photo
+photo 8/404 counted guided 2/2 10.2s per photo
+photo 9/404 counted guided 2/2 10.2s per photo
+photo 10/404 counted guided 0/2 10.1s per photo
+photo 11/404 counted guided 2/2 10.1s per photo
+photo 12/404 counted guided 2/2 10.1s per photo
+photo 13/404 counted guided 0/2 10.1s per photo
+photo 14/404 counted guided 1/2 10.1s per photo
+photo 15/404 counted guided 2/2 10.1s per photo
+photo 16/404 counted guided 2/2 10.1s per photo
+photo 17/404 counted guided 0/2 10.1s per photo
+photo 18/404 counted guided 2/2 10.0s per photo
+photo 19/404 counted guided 2/2 10.0s per photo
+photo 20/404 counted guided 2/2 10.0s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 21/404 counted guided 1/2 10.0s per photo
+photo 22/404 counted guided 1/2 10.0s per photo
+photo 23/404 counted guided 1/2 10.0s per photo
+photo 24/404 counted guided 2/2 10.0s per photo
+photo 25/404 counted guided 2/2 10.0s per photo
+photo 26/404 counted guided 2/2 10.0s per photo
+photo 27/404 counted guided 1/2 10.0s per photo
+photo 28/404 counted guided 2/2 10.0s per photo
+photo 29/404 counted guided 2/2 10.0s per photo
+photo 30/404 counted guided 2/2 10.0s per photo
+photo 31/404 counted guided 0/2 10.0s per photo
+photo 32/404 counted guided 2/2 10.0s per photo
+photo 33/404 counted guided 2/2 10.0s per photo
+photo 34/404 counted guided 2/2 10.0s per photo
+photo 35/404 counted guided 2/2 10.0s per photo
+photo 36/404 counted guided 0/2 10.0s per photo
+photo 37/404 counted guided 2/2 10.0s per photo
+photo 38/404 counted guided 1/2 10.0s per photo
+photo 39/404 counted guided 2/2 10.0s per photo
+photo 40/404 counted guided 0/2 10.0s per photo
+photo 41/404 counted guided 2/2 10.0s per photo
+photo 42/404 counted guided 2/2 10.0s per photo
+photo 43/404 counted guided 2/2 10.0s per photo
+photo 44/404 counted guided 2/2 10.0s per photo
+photo 45/404 counted guided 2/2 10.0s per photo
+photo 46/404 counted guided 2/2 10.0s per photo
+photo 47/404 counted guided 0/2 10.0s per photo
+photo 48/404 counted guided 2/2 10.0s per photo
+photo 49/404 counted guided 1/2 10.0s per photo
+photo 50/404 counted guided 2/2 10.0s per photo
+photo 51/404 counted guided 2/2 10.0s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 52/404 counted guided 1/2 10.0s per photo
+photo 53/404 counted guided 0/2 9.9s per photo
+photo 54/404 counted guided 2/2 10.0s per photo
+photo 55/404 counted guided 0/2 9.9s per photo
+photo 56/404 counted guided 2/2 9.9s per photo
+photo 57/404 counted guided 2/2 9.9s per photo
+photo 58/404 counted guided 0/2 9.9s per photo
+photo 59/404 counted guided 2/2 9.9s per photo
+photo 60/404 counted guided 2/2 9.9s per photo
+photo 61/404 counted guided 2/2 9.9s per photo
+photo 62/404 counted guided 1/2 9.9s per photo
+photo 63/404 counted guided 0/2 9.9s per photo
+photo 64/404 counted guided 2/2 9.9s per photo
+photo 65/404 counted guided 0/2 9.9s per photo
+photo 66/404 counted guided 2/2 9.9s per photo
+photo 67/404 counted guided 2/2 9.9s per photo
+photo 68/404 counted guided 2/2 9.9s per photo
+photo 69/404 counted guided 1/2 9.9s per photo
+photo 70/404 counted guided 2/2 9.9s per photo
+photo 71/404 counted guided 2/2 9.9s per photo
+photo 72/404 counted guided 2/2 9.9s per photo
+photo 73/404 counted guided 2/2 9.9s per photo
+photo 74/404 counted guided 2/2 9.9s per photo
+photo 75/404 counted guided 2/2 9.9s per photo
+photo 76/404 counted guided 2/2 9.9s per photo
+photo 77/404 counted guided 2/2 9.9s per photo
+photo 78/404 counted guided 2/2 9.9s per photo
+photo 79/404 counted guided 2/2 9.9s per photo
+photo 80/404 counted guided 2/2 9.9s per photo
+photo 81/404 counted guided 0/2 9.9s per photo
+photo 82/404 counted guided 2/2 9.9s per photo
+photo 83/404 counted guided 2/2 9.9s per photo
+photo 84/404 counted guided 2/2 9.9s per photo
+photo 85/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 86/404 counted guided 1/2 9.9s per photo
+photo 87/404 counted guided 0/2 9.9s per photo
+photo 88/404 counted guided 2/2 9.9s per photo
+photo 89/404 counted guided 2/2 9.9s per photo
+photo 90/404 counted guided 1/2 9.9s per photo
+photo 91/404 counted guided 2/2 9.9s per photo
+photo 92/404 counted guided 0/2 9.9s per photo
+photo 93/404 counted guided 0/2 9.9s per photo
+photo 94/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 95/404 counted guided 0/2 9.9s per photo
+photo 96/404 counted guided 2/2 9.9s per photo
+photo 97/404 counted guided 2/2 9.9s per photo
+photo 98/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 99/404 counted guided 1/2 9.9s per photo
+photo 100/404 counted guided 2/2 9.9s per photo
+photo 101/404 counted guided 2/2 9.9s per photo
+photo 102/404 counted guided 2/2 9.9s per photo
+photo 103/404 counted guided 0/2 9.9s per photo
+photo 104/404 counted guided 2/2 9.9s per photo
+photo 105/404 counted guided 2/2 9.9s per photo
+photo 106/404 counted guided 2/2 9.9s per photo
+photo 107/404 counted guided 2/2 9.9s per photo
+photo 108/404 counted guided 2/2 9.9s per photo
+photo 109/404 counted guided 2/2 9.9s per photo
+photo 110/404 counted guided 1/2 9.9s per photo
+photo 111/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 112/404 counted guided 1/2 9.9s per photo
+photo 113/404 counted guided 0/2 9.9s per photo
+photo 114/404 counted guided 2/2 9.9s per photo
+photo 115/404 counted guided 2/2 9.9s per photo
+photo 116/404 counted guided 1/2 9.9s per photo
+photo 117/404 counted guided 2/2 9.9s per photo
+photo 118/404 counted guided 0/2 9.9s per photo
+photo 119/404 counted guided 2/2 9.9s per photo
+photo 120/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 121/404 counted guided 0/2 9.9s per photo
+photo 122/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 123/404 counted guided 1/2 9.9s per photo
+photo 124/404 counted guided 2/2 9.9s per photo
+photo 125/404 counted guided 2/2 9.9s per photo
+photo 126/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 127/404 counted guided 0/2 9.9s per photo
+photo 128/404 counted guided 2/2 9.9s per photo
+photo 129/404 counted guided 0/2 9.9s per photo
+photo 130/404 counted guided 0/2 9.9s per photo
+photo 131/404 counted guided 2/2 9.9s per photo
+photo 132/404 counted guided 2/2 9.9s per photo
+photo 133/404 counted guided 0/2 9.9s per photo
+photo 134/404 counted guided 2/2 9.9s per photo
+photo 135/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 136/404 counted guided 1/2 9.9s per photo
+photo 137/404 counted guided 1/2 9.9s per photo
+photo 138/404 counted guided 2/2 9.9s per photo
+photo 139/404 counted guided 2/2 9.9s per photo
+photo 140/404 counted guided 0/2 9.9s per photo
+photo 141/404 counted guided 1/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 142/404 counted guided 1/2 9.9s per photo
+photo 143/404 counted guided 2/2 9.9s per photo
+photo 144/404 counted guided 0/2 9.9s per photo
+photo 145/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 146/404 counted guided 1/2 9.9s per photo
+photo 147/404 counted guided 2/2 9.9s per photo
+photo 148/404 counted guided 2/2 9.9s per photo
+photo 149/404 counted guided 2/2 9.9s per photo
+photo 150/404 counted guided 2/2 9.9s per photo
+photo 151/404 counted guided 1/2 9.9s per photo
+photo 152/404 counted guided 2/2 9.9s per photo
+photo 153/404 counted guided 2/2 9.9s per photo
+photo 154/404 counted guided 0/2 9.9s per photo
+photo 155/404 counted guided 2/2 9.9s per photo
+photo 156/404 counted guided 2/2 9.9s per photo
+photo 157/404 counted guided 0/2 9.9s per photo
+photo 158/404 counted guided 0/2 9.9s per photo
+photo 159/404 counted guided 2/2 9.9s per photo
+photo 160/404 counted guided 0/2 9.9s per photo
+photo 161/404 counted guided 2/2 9.9s per photo
+photo 162/404 counted guided 2/2 9.9s per photo
+photo 163/404 counted guided 0/2 9.9s per photo
+photo 164/404 counted guided 1/2 9.9s per photo
+photo 165/404 counted guided 2/2 9.9s per photo
+photo 166/404 counted guided 2/2 9.9s per photo
+photo 167/404 counted guided 1/2 9.9s per photo
+photo 168/404 counted guided 2/2 9.9s per photo
+photo 169/404 counted guided 1/2 9.9s per photo
+photo 170/404 counted guided 2/2 9.9s per photo
+photo 171/404 counted guided 2/2 9.9s per photo
+photo 172/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 173/404 counted guided 1/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 174/404 counted guided 0/2 9.9s per photo
+photo 175/404 counted guided 2/2 9.9s per photo
+photo 176/404 counted guided 1/2 9.9s per photo
+photo 177/404 counted guided 2/2 9.9s per photo
+photo 178/404 counted guided 2/2 9.9s per photo
+photo 179/404 counted guided 2/2 9.9s per photo
+photo 180/404 counted guided 2/2 9.9s per photo
+photo 181/404 counted guided 0/2 9.9s per photo
+photo 182/404 counted guided 0/2 9.9s per photo
+photo 183/404 counted guided 2/2 9.9s per photo
+photo 184/404 counted guided 2/2 9.9s per photo
+photo 185/404 counted guided 1/2 9.9s per photo
+photo 186/404 counted guided 1/2 9.9s per photo
+photo 187/404 counted guided 2/2 9.9s per photo
+photo 188/404 counted guided 1/2 9.9s per photo
+photo 189/404 counted guided 0/2 9.9s per photo
+photo 190/404 counted guided 2/2 9.9s per photo
+photo 191/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 192/404 counted guided 0/2 9.9s per photo
+photo 193/404 counted guided 2/2 9.9s per photo
+photo 194/404 counted guided 0/2 9.9s per photo
+photo 195/404 counted guided 2/2 9.9s per photo
+photo 196/404 counted guided 2/2 9.9s per photo
+photo 197/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 198/404 counted guided 1/2 9.9s per photo
+photo 199/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 200/404 counted guided 1/2 9.9s per photo
+photo 201/404 counted guided 2/2 9.9s per photo
+photo 202/404 counted guided 0/2 9.9s per photo
+photo 203/404 counted guided 2/2 9.9s per photo
+photo 204/404 counted guided 2/2 9.9s per photo
+photo 205/404 counted guided 2/2 9.9s per photo
+photo 206/404 counted guided 2/2 9.9s per photo
+photo 207/404 counted guided 2/2 9.9s per photo
+photo 208/404 counted guided 1/2 9.9s per photo
+photo 209/404 counted guided 0/2 9.9s per photo
+photo 210/404 counted guided 2/2 9.9s per photo
+photo 211/404 counted guided 2/2 9.9s per photo
+photo 212/404 counted guided 2/2 9.9s per photo
+photo 213/404 counted guided 1/2 9.9s per photo
+photo 214/404 counted guided 2/2 9.9s per photo
+photo 215/404 counted guided 1/2 9.9s per photo
+photo 216/404 counted guided 2/2 9.9s per photo
+photo 217/404 counted guided 0/2 9.9s per photo
+photo 218/404 counted guided 2/2 9.9s per photo
+photo 219/404 counted guided 0/2 9.9s per photo
+photo 220/404 counted guided 2/2 9.9s per photo
+photo 221/404 counted guided 2/2 9.9s per photo
+photo 222/404 counted guided 1/2 9.9s per photo
+photo 223/404 counted guided 2/2 9.9s per photo
+photo 224/404 counted guided 2/2 9.9s per photo
+photo 225/404 counted guided 2/2 9.9s per photo
+photo 226/404 counted guided 1/2 9.9s per photo
+photo 227/404 counted guided 2/2 9.9s per photo
+photo 228/404 counted guided 2/2 9.9s per photo
+photo 229/404 counted guided 2/2 9.9s per photo
+photo 230/404 counted guided 2/2 9.9s per photo
+photo 231/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 232/404 counted guided 0/2 9.9s per photo
+photo 233/404 counted guided 2/2 9.9s per photo
+photo 234/404 counted guided 0/2 9.9s per photo
+photo 235/404 counted guided 2/2 9.9s per photo
+photo 236/404 counted guided 0/2 9.9s per photo
+photo 237/404 counted guided 2/2 9.9s per photo
+photo 238/404 counted guided 2/2 9.9s per photo
+photo 239/404 counted guided 2/2 9.9s per photo
+photo 240/404 counted guided 2/2 9.9s per photo
+photo 241/404 counted guided 2/2 9.9s per photo
+photo 242/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 243/404 counted guided 1/2 9.9s per photo
+photo 244/404 counted guided 2/2 9.9s per photo
+photo 245/404 counted guided 2/2 9.9s per photo
+photo 246/404 counted guided 2/2 9.9s per photo
+photo 247/404 counted guided 2/2 9.9s per photo
+photo 248/404 counted guided 2/2 9.9s per photo
+photo 249/404 counted guided 1/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 250/404 counted guided 1/2 9.9s per photo
+photo 251/404 counted guided 2/2 9.9s per photo
+photo 252/404 counted guided 1/2 9.9s per photo
+photo 253/404 counted guided 2/2 9.9s per photo
+photo 254/404 counted guided 2/2 9.9s per photo
+photo 255/404 counted guided 2/2 9.9s per photo
+photo 256/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 257/404 counted guided 1/2 9.9s per photo
+photo 258/404 counted guided 2/2 9.9s per photo
+photo 259/404 counted guided 2/2 9.9s per photo
+photo 260/404 counted guided 2/2 9.9s per photo
+photo 261/404 counted guided 2/2 9.9s per photo
+photo 262/404 counted guided 0/2 9.9s per photo
+photo 263/404 counted guided 2/2 9.9s per photo
+photo 264/404 counted guided 2/2 9.9s per photo
+photo 265/404 counted guided 2/2 9.9s per photo
+photo 266/404 counted guided 2/2 9.9s per photo
+photo 267/404 counted guided 2/2 9.9s per photo
+photo 268/404 counted guided 2/2 9.9s per photo
+photo 269/404 counted guided 2/2 9.9s per photo
+photo 270/404 counted guided 0/2 9.9s per photo
+photo 271/404 counted guided 2/2 9.9s per photo
+photo 272/404 counted guided 2/2 9.9s per photo
+photo 273/404 counted guided 2/2 9.9s per photo
+photo 274/404 counted guided 2/2 9.9s per photo
+photo 275/404 counted guided 2/2 9.9s per photo
+photo 276/404 counted guided 2/2 9.9s per photo
+photo 277/404 counted guided 2/2 9.9s per photo
+photo 278/404 counted guided 2/2 9.9s per photo
+photo 279/404 counted guided 2/2 9.9s per photo
+photo 280/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 281/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 282/404 counted guided 0/2 9.9s per photo
+photo 283/404 counted guided 0/2 9.9s per photo
+photo 284/404 counted guided 2/2 9.9s per photo
+photo 285/404 counted guided 2/2 9.9s per photo
+photo 286/404 counted guided 0/2 9.9s per photo
+photo 287/404 counted guided 1/2 9.9s per photo
+photo 288/404 counted guided 0/2 9.9s per photo
+photo 289/404 counted guided 1/2 9.9s per photo
+photo 290/404 counted guided 2/2 9.9s per photo
+photo 291/404 counted guided 2/2 9.9s per photo
+photo 292/404 counted guided 1/2 9.9s per photo
+photo 293/404 counted guided 2/2 9.9s per photo
+photo 294/404 counted guided 2/2 9.9s per photo
+photo 295/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 296/404 counted guided 1/2 9.9s per photo
+photo 297/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 298/404 counted guided 1/2 9.9s per photo
+photo 299/404 counted guided 0/2 9.9s per photo
+photo 300/404 counted guided 0/2 9.9s per photo
+photo 301/404 counted guided 1/2 9.9s per photo
+photo 302/404 counted guided 2/2 9.9s per photo
+photo 303/404 counted guided 2/2 9.9s per photo
+photo 304/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 305/404 counted guided 1/2 9.9s per photo
+photo 306/404 counted guided 2/2 9.9s per photo
+photo 307/404 counted guided 2/2 9.9s per photo
+photo 308/404 counted guided 2/2 9.9s per photo
+photo 309/404 counted guided 2/2 9.9s per photo
+photo 310/404 counted guided 2/2 9.9s per photo
+photo 311/404 counted guided 0/2 9.9s per photo
+photo 312/404 counted guided 0/2 9.9s per photo
+photo 313/404 counted guided 2/2 9.9s per photo
+photo 314/404 counted guided 2/2 9.9s per photo
+photo 315/404 counted guided 2/2 9.9s per photo
+photo 316/404 counted guided 2/2 9.9s per photo
+photo 317/404 counted guided 1/2 9.9s per photo
+photo 318/404 counted guided 1/2 9.9s per photo
+photo 319/404 counted guided 2/2 9.9s per photo
+photo 320/404 counted guided 2/2 9.9s per photo
+photo 321/404 counted guided 0/2 9.9s per photo
+photo 322/404 counted guided 2/2 9.9s per photo
+photo 323/404 counted guided 2/2 9.9s per photo
+photo 324/404 counted guided 2/2 9.9s per photo
+photo 325/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 326/404 counted guided 1/2 9.9s per photo
+photo 327/404 counted guided 2/2 9.9s per photo
+photo 328/404 counted guided 2/2 9.9s per photo
+photo 329/404 counted guided 2/2 9.9s per photo
+photo 330/404 counted guided 0/2 9.9s per photo
+photo 331/404 counted guided 2/2 9.9s per photo
+photo 332/404 counted guided 2/2 9.9s per photo
+photo 333/404 counted guided 1/2 9.9s per photo
+photo 334/404 counted guided 2/2 9.9s per photo
+photo 335/404 counted guided 0/2 9.9s per photo
+photo 336/404 counted guided 0/2 9.9s per photo
+photo 337/404 counted guided 2/2 9.9s per photo
+photo 338/404 counted guided 2/2 9.9s per photo
+photo 339/404 counted guided 0/2 9.9s per photo
+photo 340/404 counted guided 2/2 9.9s per photo
+photo 341/404 counted guided 0/2 9.9s per photo
+photo 342/404 counted guided 2/2 9.9s per photo
+photo 343/404 counted guided 2/2 9.9s per photo
+photo 344/404 counted guided 1/2 9.9s per photo
+photo 345/404 counted guided 2/2 9.9s per photo
+photo 346/404 counted guided 0/2 9.9s per photo
+photo 347/404 counted guided 0/2 9.9s per photo
+photo 348/404 counted guided 1/2 9.9s per photo
+photo 349/404 counted guided 2/2 9.9s per photo
+photo 350/404 counted guided 2/2 9.9s per photo
+photo 351/404 counted guided 1/2 9.9s per photo
+photo 352/404 counted guided 2/2 9.9s per photo
+photo 353/404 counted guided 0/2 9.9s per photo
+photo 354/404 counted guided 0/2 9.9s per photo
+photo 355/404 counted guided 2/2 9.9s per photo
+photo 356/404 counted guided 2/2 9.9s per photo
+photo 357/404 counted guided 2/2 9.9s per photo
+photo 358/404 counted guided 2/2 9.9s per photo
+photo 359/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 360/404 counted guided 1/2 9.9s per photo
+photo 361/404 counted guided 0/2 9.9s per photo
+photo 362/404 counted guided 1/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 363/404 counted guided 0/2 9.9s per photo
+photo 364/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 365/404 counted guided 0/2 9.9s per photo
+photo 366/404 counted guided 2/2 9.9s per photo
+photo 367/404 counted guided 1/2 9.9s per photo
+photo 368/404 counted guided 2/2 9.9s per photo
+photo 369/404 counted guided 0/2 9.9s per photo
+photo 370/404 counted guided 0/2 9.9s per photo
+photo 371/404 counted guided 2/2 9.9s per photo
+photo 372/404 counted guided 0/2 9.9s per photo
+photo 373/404 counted guided 2/2 9.9s per photo
+photo 374/404 counted guided 2/2 9.9s per photo
+photo 375/404 counted guided 2/2 9.9s per photo
+photo 376/404 counted guided 2/2 9.9s per photo
+photo 377/404 counted guided 2/2 9.9s per photo
+photo 378/404 counted guided 2/2 9.9s per photo
+photo 379/404 counted guided 2/2 9.9s per photo
+photo 380/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 381/404 counted guided 0/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 382/404 counted guided 0/2 9.9s per photo
+photo 383/404 counted guided 1/2 9.9s per photo
+photo 384/404 counted guided 2/2 9.9s per photo
+photo 385/404 counted guided 2/2 9.9s per photo
+photo 386/404 counted guided 2/2 9.9s per photo
+photo 387/404 counted guided 2/2 9.9s per photo
+photo 388/404 counted guided 2/2 9.9s per photo
+photo 389/404 counted guided 2/2 9.9s per photo
+photo 390/404 counted guided 2/2 9.9s per photo
+photo 391/404 counted guided 1/2 9.9s per photo
+photo 392/404 counted guided 0/2 9.9s per photo
+photo 393/404 counted guided 2/2 9.9s per photo
+photo 394/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 395/404 counted guided 0/2 9.9s per photo
+photo 396/404 counted guided 2/2 9.9s per photo
+photo 397/404 counted guided 0/2 9.9s per photo
+photo 398/404 counted guided 2/2 9.9s per photo
+Potential NSFW content was detected in one or more images. A black image will be returned instead. Try again with a different prompt and/or seed.
+photo 399/404 counted guided 1/2 9.9s per photo
+photo 400/404 counted guided 2/2 9.9s per photo
+photo 401/404 counted guided 2/2 9.9s per photo
+photo 402/404 counted guided 0/2 9.9s per photo
+photo 403/404 counted guided 2/2 9.9s per photo
+photo 404/404 counted guided 0/2 9.9s per photo
+DONE

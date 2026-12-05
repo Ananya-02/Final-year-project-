@@ -1,0 +1,15 @@
+{
+  "post_hoc": true,
+  "what": "A1 white-box and A2 transfer pixel attacks on the frozen v3 (v3's new tests)",
+  "from": "outputs\\v4\\colab\\A1_pixels",
+  "edits": 500,
+  "photos": 500,
+  "manifests": [
+    "manifest_attack_pixels_20261204T132907Z.json",
+    "manifest_attack_pixels_20261204T133601Z.json",
+    "manifest_attack_pixels_20261204T152611Z.json",
+    "manifest_attack_pixels_20261204T152623Z.json",
+    "manifest_attack_pixels_20261204T205627Z.json",
+    "manifest_attack_pixels_20261204T205636Z.json"
+  ]
+}
