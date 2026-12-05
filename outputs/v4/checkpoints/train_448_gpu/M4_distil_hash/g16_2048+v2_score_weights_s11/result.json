@@ -1,0 +1,55 @@
+{
+  "best_selection": 0.8891362657534317,
+  "epochs": 12,
+  "seconds": 3227.677099100001,
+  "config": {
+    "model": {
+      "dim": 384,
+      "feature_grid": 16,
+      "grid": 16,
+      "hidden": 192,
+      "global_bits": 256,
+      "cell_bits": 7,
+      "mixer": "conv",
+      "rich_head": true,
+      "head_channels": 64,
+      "classes": 3,
+      "top_fraction": 0.1,
+      "global_weight": 0.5
+    },
+    "train": {
+      "seed": 11,
+      "epochs": 12,
+      "photos_per_batch": 24,
+      "benign_per_photo": 4,
+      "edits_per_photo": 4,
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "grad_clip": 1.0,
+      "weights": {
+        "cls": 1.0,
+        "rank": 0.5,
+        "loc": 1.0,
+        "dist": 1.0,
+        "negative": 0.5,
+        "balance": 0.1
+      },
+      "rank_top": 0.1,
+      "margin": 0.25,
+      "negative_margin": 0.3,
+      "feature_attack": 0.0,
+      "drop_datasets": [],
+      "drop_recipes": []
+    },
+    "v4_changes": {
+      "M4_distil_hash": {
+        "weight": 1.0,
+        "target": "hash_tpr"
+      }
+    }
+  },
+  "switches": [
+    "M4_distil_hash"
+  ],
+  "store": "train_448_gpu"
+}

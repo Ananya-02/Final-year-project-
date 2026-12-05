@@ -1,0 +1,76 @@
+{
+  "changes": [
+    "M4_distil_hash"
+  ],
+  "targets": [
+    "hash_tpr"
+  ],
+  "data": "validation only",
+  "baseline": "outputs\\v4\\checkpoints\\train_448_gpu",
+  "sizes": {
+    "g8_640+v2_score_weights": {
+      "targets": {
+        "hash_tpr": {
+          "gains": [
+            0.11333819241982512,
+            0.10459183673469385,
+            0.0973032069970845
+          ],
+          "mean_gain": 0.10507774538386783,
+          "baseline_seed_range": 0.049927113702623926,
+          "pass": true
+        }
+      },
+      "checks": {
+        "head_tpr_drop": {
+          "value": 0.006073858114674535,
+          "limit": 0.01,
+          "pass": true
+        },
+        "harmless_fpr_rise": {
+          "value": 0.006522245515956211,
+          "limit": 0.01,
+          "pass": true
+        },
+        "iou_drop": {
+          "value": 0.009849212806538499,
+          "limit": 0.01,
+          "pass": true
+        }
+      },
+      "keep": true
+    },
+    "g16_2048+v2_score_weights": {
+      "targets": {
+        "hash_tpr": {
+          "gains": [
+            0.13265306122448983,
+            0.08053935860058309,
+            0.168002915451895
+          ],
+          "mean_gain": 0.1270651117589893,
+          "baseline_seed_range": 0.027696793002915443,
+          "pass": true
+        }
+      },
+      "checks": {
+        "head_tpr_drop": {
+          "value": 0.012026239067055577,
+          "limit": 0.01,
+          "pass": false
+        },
+        "harmless_fpr_rise": {
+          "value": 0.006755182855811788,
+          "limit": 0.01,
+          "pass": true
+        },
+        "iou_drop": {
+          "value": 0.03946431439096021,
+          "limit": 0.01,
+          "pass": false
+        }
+      },
+      "keep": false
+    }
+  }
+}

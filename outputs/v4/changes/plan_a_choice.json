@@ -1,0 +1,26 @@
+{
+  "choice": {
+    "g8_640+v2_score_weights": [
+      "M4_distil_hash"
+    ],
+    "g16_2048+v2_score_weights": [
+      "M6_small_edit_iou_loss"
+    ]
+  },
+  "store": "train_448_gpu",
+  "rule": "docs_v4/PLAN_v4.md section 4, configs_v4/changes.yaml",
+  "verdicts": {
+    "M6_small_edit_iou_loss": {
+      "g8_640+v2_score_weights": true,
+      "g16_2048+v2_score_weights": true
+    },
+    "M4_distil_hash": {
+      "g8_640+v2_score_weights": true,
+      "g16_2048+v2_score_weights": false
+    },
+    "M2_alignment_search": {
+      "g8_640+v2_score_weights": false,
+      "g16_2048+v2_score_weights": false
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "changes": [
+    "M6_small_edit_iou_loss"
+  ],
+  "targets": [
+    "iou_small"
+  ],
+  "data": "validation only",
+  "baseline": "outputs\\v4\\checkpoints\\train_448_gpu",
+  "sizes": {
+    "g8_640+v2_score_weights": {
+      "targets": {
+        "iou_small": {
+          "gains": [
+            0.04590395480225995,
+            0.06440677966101693,
+            0.05635593220338975
+          ],
+          "mean_gain": 0.055555555555555546,
+          "baseline_seed_range": 0.023870056497175052,
+          "pass": true
+        }
+      },
+      "checks": {
+        "head_tpr_drop": {
+          "value": -0.0019436345966956647,
+          "limit": 0.01,
+          "pass": true
+        },
+        "harmless_fpr_rise": {
+          "value": -0.0018634987188446347,
+          "limit": 0.01,
+          "pass": true
+        },
+        "iou_drop": {
+          "value": 0.005354426934797041,
+          "limit": 0.01,
+          "pass": true
+        }
+      },
+      "keep": true
+    },
+    "g16_2048+v2_score_weights": {
+      "targets": {
+        "iou_small": {
+          "gains": [
+            0.051521055776375,
+            0.005517743682637299,
+            0.008964336521397942
+          ],
+          "mean_gain": 0.022001045326803415,
+          "baseline_seed_range": 0.005402350076202267,
+          "pass": true
+        }
+      },
+      "checks": {
+        "head_tpr_drop": {
+          "value": -0.003158406219630594,
+          "limit": 0.01,
+          "pass": true
+        },
+        "harmless_fpr_rise": {
+          "value": 0.002329373398555795,
+          "limit": 0.01,
+          "pass": true
+        },
+        "iou_drop": {
+          "value": -0.00019225556121360565,
+          "limit": 0.01,
+          "pass": true
+        }
+      },
+      "keep": true
+    }
+  }
+}

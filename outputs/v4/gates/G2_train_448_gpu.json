@@ -1,0 +1,26 @@
+{
+  "gate": "G2",
+  "store": "train_448_gpu",
+  "seeds": [
+    2522,
+    11,
+    77
+  ],
+  "limit": 0.02,
+  "data": "validation only",
+  "verdict": {
+    "v3_small": {
+      "v4_head_tpr": 0.8140184645286687,
+      "v3_head_tpr": 0.8134110787172011,
+      "difference": 0.0006073858114675756,
+      "pass": true
+    },
+    "v3_large": {
+      "v4_head_tpr": 0.9206754130223519,
+      "v3_head_tpr": 0.9254130223517979,
+      "difference": -0.004737609329446002,
+      "pass": true
+    }
+  },
+  "pass": true
+}

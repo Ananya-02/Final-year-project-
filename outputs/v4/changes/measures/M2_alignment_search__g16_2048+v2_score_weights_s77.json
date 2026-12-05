@@ -1,0 +1,13 @@
+{
+  "checkpoint": "D:\\final ananya\\outputs\\v4\\checkpoints\\train_448_gpu\\g16_2048+v2_score_weights_s77\\best.pt",
+  "checkpoint_mtime": 1796403383.6576705,
+  "measures": {
+    "head_tpr": 0.6443148688046647,
+    "head_tpr_small": 0.22115384615384615,
+    "harmless_fpr": 0.016771488469601678,
+    "fpr_crop_resize": 0.02768424990647213,
+    "hash_tpr": 0.38629737609329445,
+    "iou": 0.32582851459628315,
+    "iou_small": 0.046841708301785794
+  }
+}

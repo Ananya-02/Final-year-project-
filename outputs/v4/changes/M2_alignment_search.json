@@ -1,0 +1,76 @@
+{
+  "changes": [
+    "M2_alignment_search"
+  ],
+  "targets": [
+    "fpr_crop_resize"
+  ],
+  "data": "validation only",
+  "baseline": "outputs\\v4\\checkpoints\\train_448_gpu",
+  "sizes": {
+    "g8_640+v2_score_weights": {
+      "targets": {
+        "fpr_crop_resize": {
+          "gains": [
+            -0.0022446689113355747,
+            -0.005237560793116349,
+            -0.0026187803965581763
+          ],
+          "mean_gain": -0.003367003367003367,
+          "baseline_seed_range": 0.004489337822671153,
+          "pass": false
+        }
+      },
+      "checks": {
+        "head_tpr_drop": {
+          "value": 0.10009718172983484,
+          "limit": 0.01,
+          "pass": false
+        },
+        "harmless_fpr_rise": {
+          "value": -0.012112741672490098,
+          "limit": 0.01,
+          "pass": true
+        },
+        "iou_drop": {
+          "value": 0.17127222786949758,
+          "limit": 0.01,
+          "pass": false
+        }
+      },
+      "keep": false
+    },
+    "g16_2048+v2_score_weights": {
+      "targets": {
+        "fpr_crop_resize": {
+          "gains": [
+            -0.006734006734006731,
+            -0.0022446689113355817,
+            -0.0014964459408903855
+          ],
+          "mean_gain": -0.0034917071954108994,
+          "baseline_seed_range": 0.005611672278338947,
+          "pass": false
+        }
+      },
+      "checks": {
+        "head_tpr_drop": {
+          "value": 0.2729591836734695,
+          "limit": 0.01,
+          "pass": false
+        },
+        "harmless_fpr_rise": {
+          "value": -0.007919869555089679,
+          "limit": 0.01,
+          "pass": true
+        },
+        "iou_drop": {
+          "value": 0.32633015923343583,
+          "limit": 0.01,
+          "pass": false
+        }
+      },
+      "keep": false
+    }
+  }
+}

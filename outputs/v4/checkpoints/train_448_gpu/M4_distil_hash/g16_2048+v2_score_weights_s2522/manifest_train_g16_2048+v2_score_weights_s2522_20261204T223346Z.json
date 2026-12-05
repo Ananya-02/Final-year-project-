@@ -1,0 +1,30 @@
+{
+  "job": "train_g16_2048+v2_score_weights_s2522",
+  "utc": "20261204T223346Z",
+  "commit": "f9bad84c03f758a272d13a616ff9729f4b05efe0",
+  "args": {
+    "run": "g16_2048+v2_score_weights",
+    "seed": 2522,
+    "store": "train_448_gpu",
+    "items": "data/v3/items_clean.parquet",
+    "smoke": 0,
+    "threads": 15,
+    "change": [
+      "M4_distil_hash"
+    ]
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch": "2.15.0+cpu",
+  "cuda": null,
+  "gpu": null,
+  "machine": "pc",
+  "transformers": "5.24.1",
+  "diffusers": "0.43.0",
+  "PIL": "13.0.0",
+  "numpy": "2.5.4",
+  "cv2": "5.1.0",
+  "switches": [
+    "M4_distil_hash"
+  ]
+}
